@@ -115,6 +115,8 @@ default branchはmain。repository metadataはpublic、`has_pages=false`。Pages
 
 tracked workflowは`.github/workflows/maple-leaf-rag-rom.yml`のみ。`workflow_dispatch`とpath-filter付きpushが起動条件で、branch filterはない。成功時は比較ROMをGitHub Actions artifactとして30日保存する。GitHub Pages deploy、Worker deploy、Release作成workflowではない。候補branch pushでpath条件に該当する場合はこのartifact workflowのみが対象となり得る。公開設定・workflowを変更せず、Pages公開も行わない。明示的release手順は確認できなかった。
 
+候補branch初回push `cde8673b72eacbcc83d62a40f0dd10fc12dbe9b2` によりworkflow run [`46682294461`](https://github.com/ak-sekine/pocket-sweeper/actions/runs/46682294461) が実際に起動し、`build-rom` とartifact uploadがsuccessした。artifact `maple-leaf-rag-bridge-comparison-roms`（ID `15505810400`、SHA-256 digest `98732fa59440aeca7b7c1a3a1e3abffea03e5d557f2c5d697e7d3a77969a595d`）は2026-12-31 15:42:38 UTCまで保存される。これは既存Maple Leaf Rag資産から作る比較ROM artifactであり、Pages/Release公開ではない。
+
 ## 今後のbranch運用案と推奨
 
 | 案 | 主な利点 | 主な課題 |
@@ -136,7 +138,7 @@ tracked workflowは`.github/workflows/maple-leaf-rag-rom.yml`のみ。`workflow_
 
 ## 残存事項と承認事項
 
-- main/workへの正式反映と候補branch pushは作業時点で未実施。
+- 候補branch pushは実施済み。main/workへの正式反映は未実施。
 - main branch protection / Actions permissionsは権限不足で未確認。
 - 旧未コミット2ファイルの提示SHA内容はこの環境では見つからず、保存済みとは扱わない。
 - Issue #5をOpenのままユーザーレビューへ提出する。承認対象はmerge commit SHA、候補branch、今後の運用案、正式反映先である。
