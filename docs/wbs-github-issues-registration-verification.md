@@ -86,7 +86,7 @@ Issue #3最終受入コメントの引継ぎにより、BGM統合（承認済み
 - 承認されたWBS対応Issue 38/38件を、親候補を先にする逐次single-registrarで作成。全IssueはOpen。新規Issueでassignee設定なし、既存ラベルのみ使用。
 - 登録用freeze開始: `2026-12-01 16:52:33 UTC`。範囲は`wbs/tasks/*.md`・WBS進捗、対象ゲームIssueの開発進捗、Human試聴/実機結果、候補/対応表の別作業者変更。管理Issueへの報告、今回の登録・関係・照合は許可。
 - 登録開始時点のGitHub work SHA `ada211e852e33d76a3cce5595a66b4bcbe4c304f`。初回のGitHub作業前に開始snapshotはlocal workspace `work` HEAD `2a5fbcbc396c38c3ced8983751dd93b4f8583897`と分けて取得。元workspaceは変更せず、承認SHA起点の隔離worktree `/workspace/pocket-sweeper-issue6` を使った。
-- Issue作成と関係/body同期を終えたwork SHA: `bf5c7dca6924bb55d2fe4dc508af9df31b3c7d89`。最終成果commit/push SHAはGitHub `work` branchを再取得して確定後、本記録の最終監査とIssue報告コメントに記載する。
+- Issue作成と関係/body同期を終えたwork SHA: `bf5c7dca6924bb55d2fe4dc508af9df31b3c7d89`。mapping/candidate/plan/verificationの初回成果commit `7c3a7a7ddd9835fa23875dbe25f57fc1e8f694f5` はGitHub `work`で確認済み。mapping-synced台帳行と本記録のfreeze終了追補を含む最終commitはworkへのpush後、Issue #1/#6報告コメントと最終実行記録に記載する。
 - `main`と`codex/issue-5-integration`は開始SHA `ada211e852e33d76a3cce5595a66b4bcbe4c304f`を維持する。default branch `main`。Issue #1–#8は開始時8件/PR 0。REST state=allで1ページ8件、次ページは0件。開始時の総comments 16。
 - 登録開始時のWBS manifestは773 task Markdown、SHA-256 `ba5ed15c79404dc04428ae6a79680aa130b7fcd5636c4b15140474265f3bec24`（値は承認済み`ba5ed15c79404dc04428ae6a79680aa130b7fcd5636c4b15140474265f3bec24`と一致）。登録開始mapping SHA `c1a8058934bd2070ef53552ac0b5b418c5baa985cb828893eb1f76f479b1fcc4`。candidate freeze SHA-256 `dca3c5820e16e2e9e07826eb11ae266f6acc1e085d16f54e2bb0cec6f637c540`。
 - 既存8 Issueの本文/状態/コメント/labels/assignee/親子/両方向依存 snapshot SHA-256は`f3d602513662d3d1e11dd6402ca432599517b91313c940948c76886c9267d43f`。登録途中に開始時Issue 1–8のゲーム作業範囲、開発状態、コメントの予期しない変更なし。Issue #4はOpenのまま、範囲・受入・依存変更なし。
@@ -258,4 +258,17 @@ Human実作業・試聴・実機確認は今回実施していない。本人結
 - 変更ファイルはmigration plan、candidate register status index、773行 mapping CSV、append-only ledger、registration verification reportの5ファイルだけ。`AGENTS.md`/`PROJECT.md`/WBS正本/生成一覧/詳細仕様/ゲーム実装/tests/assets/validator/generator/CIは未変更。
 - 正本は引き続き`wbs/tasks/*.md`、仕様は`docs/*.md`。GitHub Issuesは移行準備状態で、Issue #7切替前は通常のゲーム進捗更新に使わない。
 - Issue #7へのhandoff: freeze開始後/最終監査後にWBS変更があれば、source WBSと本CSV/Issueの差分を記録し、切替前に対象番号/条件/証跡/親子/依存を再照合する。正本切替用freezeは#7で別途開始する。今回#7の作業には着手していない。
-- Issue #6の登録/照合手順は実行済み。Issue #6の最終チェック項目は3件を完了として記録し、ユーザーの結果レビュー・最終受入1項目は未完了のまま残す。Issue #1/#6はOpen維持。最終受入後にのみユーザーがclose判断する。
+- Issue #6の登録/照合手順は実行済み。Issue #6チェックリストは登録前確認・逐次登録/#4整理・正式関係・全773 IDの対応/照合の4項目を完了とし、ユーザーの結果レビュー/最終受入1項目は未完了のまま残す。Issue #1/#6はOpen維持。最終受入後にのみユーザーがclose判断する。
+
+
+### 全件GET後のfreeze終了記録・成果物hash
+
+- 登録後の最終公式state=all GET (`2026-12-01T18:11:35+00:00`): 1 page、46 Issue、PR 0、Open 43/Closed 3。全46個別Issue本文とコメント一覧をGET。既存8 Issueの本文/状態/updated_at/labels/assigneeと全16 commentのID・本文・日時は登録前snapshotと一致。この時点で登録報告commentは未投稿だった。
+- 新規38個別Issueはmigration ID、title、承認WBS/candidate SHA固定link、全旧WBS ID/checkbox、同期後body hash、Open、label、assignee未設定をGET照合。stable IDは38/38一意、旧WBS taskで115作業checkbox、group acceptance 21件。
+- formal relationsは各新規Issueのparent field、親9件のSub-issues API、全38 Issueのblocked_byとblocking両方向を再取得。32 parent + 37 required dependenciesが完全一致し、existing #1のchildren 6件・phase deps 3件も維持。意図しない辺0、cycle0。combined DAG arcs69。
+- freeze終了条件は、38/38 issue/body、32/37 formal relations、未完了131 ID/115 task work units/21 group acceptanceへの実番号mapping、complete642の履歴のみ、state=all全件とcomment/relation GET一致、WBS manifest再確認が完了すること。終了時刻: `2026-12-01 18:12:47 UTC`。その後のIssue #1/#6 API更新は許可済み移行管理報告だけで、ゲーム進捗/WBSは変更しない。
+- 初回成果commit: `7c3a7a7ddd9835fa23875dbe25f57fc1e8f694f5`。対応表 SHA-256: `ecb411444143b7df307089970cbea8f6643bc3f7f38798d290cc2561688ef879`。candidate result-index SHA-256: `b3a5ba19c9f1715b40e9effee35586e2ec4c0f972fcaa75e43bedbe9095746a3`。migration plan SHA-256: `448bd74a0a639112bc7c271d5c57dd25cc38ff62aa7fde9e54e5fad564f19159`。
+- append-only ledger: 190 rows (38 IDs each with intent/post-response/verified/relations-verified/mapping-synced); SHA-256 `8c344ec00cd931002ea24062112be8216c6cc5e7de126d1b5cdde838a04ae521`。38 mapping-synced entries point to mapping commit `7c3a7a7ddd9835fa23875dbe25f57fc1e8f694f5`; final all-issue inventory pagination is 1 page/46 issues/0 PR. No earlier trial record overwritten.
+- Final all-issue API audit matched existing state and mapping hash. The first comparison used raw comment object ordering and halted; normalized comparison by comment ID/body/created_at/updated_at proved all 16 pre-existing comments unchanged. No issue or relation changes were made during this audit retry.
+- 38 issue body POST results: all HTTP 201; initial and synchronized body SHA-256 stored separately in ledger. All 38 final individual GET results PASS.
+- GitHub branch SHA in this audit: work `7c3a7a7ddd9835fa23875dbe25f57fc1e8f694f5`; main and `codex/issue-5-integration` remain `ada211e852e33d76a3cce5595a66b4bcbe4c304f`.
