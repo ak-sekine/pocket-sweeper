@@ -11,6 +11,14 @@ DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 REQUIRED = ("id", "title", "type", "status", "actor", "parent", "depends_on", "specs", "related_files", "outputs", "blocked_by", "source_wbs", "evidence_required", "updated")
 LIST_FIELDS = ("depends_on", "specs", "related_files", "outputs", "blocked_by", "source_wbs")
 SECTIONS = {"task": ("目的", "作業内容", "入力", "成果物", "完了条件", "完了にしてはいけない条件", "確認結果", "証跡"), "group": ("概要", "配下の作業")}
+HISTORICAL_GENERATED_RELATED_FILES = {
+    "WBS-001-01594": frozenset({
+        "build/generated-candidates/candidate_01/candidate_01.gb",
+        "build/generated-candidates/candidate_02/candidate_02.gb",
+        "build/generated-candidates/candidate_03/candidate_03.gb",
+    }),
+}
+HISTORICAL_GENERATED_EVIDENCE = "docs/generated-song-candidates.md"
 
 def load(directory=TASKS):
     items, issues = [], []
@@ -81,6 +89,17 @@ def validate(directory=TASKS, root=ROOT):
             for ref in _refs(meta.get(field)):
                 matches = list((root / ref).parent.glob((root / ref).name)) if any(c in ref for c in "*?[") else [(root / ref) if (root / ref).exists() else None]
                 if not any(x is not None and x.exists() for x in matches):
+                    # WBS-001-01594 records a completed human listening session.
+                    # Its ROMs are ignored, reproducible build outputs; the
+                    # tracked evidence document contains their hashes and
+                    # preserves the human result. Keep this exception exact.
+                    if (
+                        field == "related_files"
+                        and meta.get("status") == "complete"
+                        and ref in HISTORICAL_GENERATED_RELATED_FILES.get(ident, ())
+                        and HISTORICAL_GENERATED_EVIDENCE in _refs(meta.get("specs"))
+                    ):
+                        continue
                     # This ignored corpus is optional, but once provisioned its
                     # referenced files must exist so stale WBS paths are detected.
                     corpus = root / "local/music-source-candidates"
