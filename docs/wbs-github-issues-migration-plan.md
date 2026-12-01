@@ -226,7 +226,7 @@ GitHub workが作業起点SHA `051282e0a28a69c07f7295579cbee37959c73506`であ�
 
 Issue #2はユーザー承認により完了・Closedであり、固定件数の完了条件は更新済みである。最終評価コメント（https://github.com/ak-sekine/pocket-sweeper/issues/2#issuecomment-7311018009）で移行基準SHA work=051282e0a28a69c07f7295579cbee37959c73506が承認された。本書のIssue #2棚卸し部分に残る「#2 Open」「固定件数未修正」「workは候補」は当時の記録で、現在の状態ではない。
 
-作業開始時のGitHub SHAはmain=2a5fbcbc396c38c3ced8983751dd93b4f8583897、work=fc1919f850d3f933d314ee880a3d0de0441e2fe6。承認済みSHAからwork先端までwbs/tasks/とreports/wbs.mdに差分はなく、ID/status/actor/type/parent/depends_on/完了条件/Human結果に差はなかった。したがって再承認を要する基準変更はない。調査基準SHAは051282e、最新比較SHAはfc1919f、成果物の公開SHAはcommit後に区別して記録する。main固有2件、work固有8件、共通祖先fdad97ff2d0710b79b627a47fcbda1c883ada27aはIssue #2報告時から変わっていない。main固有の移行資料commitはe43f2917a74f9e650348126b3f569e2781ea499b、2a5fbcbc396c38c3ced8983751dd93b4f8583897。mainの履歴・資料は保持し、今回は統合もmainへの反映もしない。作業treeはcodex/issue-3-designで、起点HEADはGitHub work SHAと一致した。
+作業開始時のGitHub SHAはmain=2a5fbcbc396c38c3ced8983751dd93b4f8583897、work=fc1919f850d3f933d314ee880a3d0de0441e2fe6。承認済みSHAからwork先端までwbs/tasks/とreports/wbs.mdに差分はなく、ID/status/actor/type/parent/depends_on/完了条件/Human結果に差はなかった。したがって再承認を要する基準変更はない。調査基準SHAは051282e、最新比較SHAはfc1919f。計画書・候補本文・CSVの初回公開SHAはworkのeba78844f580117526edbcd991a94211094e5710で、WBS基準SHAとは異なる。SHA固定の最新成果物リンクと最終work SHAはIssue #1/#3公開コメントに記録する。main固有2件、work固有8件、共通祖先fdad97ff2d0710b79b627a47fcbda1c883ada27aはIssue #2報告時から変わっていない。main固有の移行資料commitはe43f2917a74f9e650348126b3f569e2781ea499b、2a5fbcbc396c38c3ced8983751dd93b4f8583897。mainの履歴・資料は保持し、今回は統合もmainへの反映もしない。作業treeはcodex/issue-3-designで、起点HEADはGitHub work SHAと一致した。
 
 GitHubから確認したIssue状態は#1 Open、#2 Closed、#3 Open、#4 Open。#1のSub-issue GETで#2と#3を確認し、双方のparent_issue_urlが#1を指す。Issue #3作成時の「親子関係を追加できていない」という本文は当時の記録である。全Issue検索は#1〜#4を返し、それ以外の既存Issueは検索結果になかった。
 
