@@ -47,3 +47,12 @@ Issue #3最終受入コメントの引継ぎにより、BGM統合（承認済み
 - 例外、試行、API応答、投稿後GET、Issue番号/URL、正式関係、対応表同期、最終SHA、テスト、freeze終了時刻、Issue #7引継ぎ: 登録後に追記。
 
 逐次登録台帳: [reports/wbs-github-issues-migration-ledger.csv](../reports/wbs-github-issues-migration-ledger.csv)。初期状態: header only、POST試行なし。
+
+## 登録前検証
+
+- `python3 tools/validate_wbs.py`: PASS、errors 0 / warnings 0。
+- `python3 tools/generate_wbs_markdown.py`: PASS。`reports/wbs.md` SHA-256は`b18e814162b176a8dc5368bfa046d5cb8bca2725a42e4c6114eb8747ca734106`のまま。
+- 標準テスト初回はfresh worktreeの`obj/`生成ASM不足により12件がFileNotFoundError。`tools/README.md`の既存JSON→ASM/SFX生成手順で5 BGM fixtureとSFX fixtureを生成後、標準`python3 -m unittest discover -s tests`は387 passed / 1 skipped。
+- `git diff --check`: PASS。
+- WBS source manifestは773 filesで承認済み値と一致。WBS正本、`reports/wbs.md`、AGENTS.md、PROJECT.md、仕様/実装/assets/tests/CIに差分なし。
+- freeze開始時の候補本文hash `dca3c582…`（上記承認済みBGM境界と#4部分重複の最小明確化を含む）、対応表hash `c1a80589…`。登録済み候補としての最終候補本文はcommit `7d11c8a`でworkへpush済み。Issue POSTはこれから逐次実施する。
