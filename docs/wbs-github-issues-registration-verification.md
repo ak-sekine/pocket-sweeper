@@ -56,3 +56,24 @@ Issue #3最終受入コメントの引継ぎにより、BGM統合（承認済み
 - `git diff --check`: PASS。
 - WBS source manifestは773 filesで承認済み値と一致。WBS正本、`reports/wbs.md`、AGENTS.md、PROJECT.md、仕様/実装/assets/tests/CIに差分なし。
 - freeze開始時の候補本文hash `dca3c582…`（上記承認済みBGM境界と#4部分重複の最小明確化を含む）、対応表hash `c1a80589…`。登録済み候補としての最終候補本文はcommit `7d11c8a`でworkへpush済み。Issue POSTはこれから逐次実施する。
+
+## 検索による重複確認・開始時snapshot
+
+38個すべての仮IDでGitHub issue search（`repo:ak-sekine/pocket-sweeper is:issue <stable-id>`）を実施。検索に現れた17件は移行管理Issue #1/#3/#6の承認済み設計・実施本文/コメント中の参照で、独立したゲーム作業Issueの実体ではない。該当仮ID/参照先は次のとおり。
+
+| 検索仮ID | 管理Issue参照 |
+|---|---|
+| MIG-SOUND-001 | #3, #6 |
+| MIG-BGM-001 | #1, #3, #6 |
+| MIG-BGM-HUMAN-CREATE-001 | #6 |
+| MIG-BGM-CODEX-INTEGRATE-001 | #1 |
+| MIG-BGM-HUMAN-LISTEN-001 | #3, #6 |
+| MIG-SOUND-RUNTIME-001 | #3, #6 |
+| MIG-SOUND-RUNTIME-BGM-001 | #3, #6 |
+| MIG-RELEASE-001 | #1, #6 |
+| MIG-RELEASE-TEST-001 | #1 |
+| MIG-RELEASE-README-001 | #1 |
+
+他の28仮IDはsearch hitなし。全8 Issue本文/全16コメント、state=allの全Issue inventoryも照合し、同じゲーム作業範囲・受入条件を持つ実体は見つからなかった。#4のみ上記Web固有範囲に対する部分重複候補。#1/#3/#6の文書・コメント上の参照は既存Issue重複と数えず、同一Issueを作り直す対象にもしていない。
+
+登録直前の監視snapshotはGitHub上work=`68e30fd91e8148355b23db2ca2130aba8691f546`、main=`ada211e852e33d76a3cce5595a66b4bcbe4c304f`、`codex/issue-5-integration`=`ada211e852e33d76a3cce5595a66b4bcbe4c304f`で、全Issue1ページ8件/コメント合計16件。既存8 Issueごとに本文、状態、ラベル、assignee、親子、両方向依存、全コメントを含む正規化snapshot hashを作成した（freeze監視baseline SHA-256 `f3d602513662d3d1e11dd6402ca432599517b91313c940948c76886c9267d43f`）。各Issue snapshot hash: #1 `d17e39f2…`, #2 `0a679758…`, #3 `001ea084…`, #4 `c448e88a…`, #5 `77727d1c…`, #6 `9663ec7e…`, #7 `151bf6ab…`, #8 `85ddd631…`。登録中は旧8 Issueの状態変化をこのbaselineと比較する。
