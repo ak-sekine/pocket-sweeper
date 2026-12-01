@@ -6,10 +6,10 @@
 - 対象リポジトリ: `ak-sekine/pocket-sweeper`
 - main: `2a5fbcbc396c38c3ced8983751dd93b4f8583897`
 - work: `051282e0a28a69c07f7295579cbee37959c73506`（今回の移行基準SHAとして採用）
-- 成果物の反映先: GitHub `work`。validator専用commit SHA: `77d60bd640926d59c748ca2e975c57e59e9d4c75`。計画書・CSVの初回公開commit SHA: `d20c875c1e917f6322009aea7af76e1b5a7ac611`（[初回公開snapshot](https://github.com/ak-sekine/pocket-sweeper/tree/d20c875c1e917f6322009aea7af76e1b5a7ac611)）。これは移行基準SHA `051282e0a28a69c07f7295579cbee37959c73506`と別の成果物公開SHAである。push後の実refはmain=`2a5fbcbc396c38c3ced8983751dd93b4f8583897`、work=`d20c875c1e917f6322009aea7af76e1b5a7ac611`と確認した。
+- 成果物の反映先: GitHub `work`。validator専用commit SHA: `77d60bd640926d59c748ca2e975c57e59e9d4c75`。計画書・CSVの初回公開commit SHA: `d20c875c1e917f6322009aea7af76e1b5a7ac611`（[初回公開snapshot](https://github.com/ak-sekine/pocket-sweeper/tree/d20c875c1e917f6322009aea7af76e1b5a7ac611)）。これは移行基準SHA `051282e0a28a69c07f7295579cbee37959c73506`と別の成果物公開SHAである。初回push後に計画書参照を追記したcommit `2a26ed600f63c43464c88901a3f89b6fed428c82`もGitHub workで確認済み。main refは`2a5fbcbc396c38c3ced8983751dd93b4f8583897`のまま。
 - 共通祖先: `fdad97ff2d0710b79b627a47fcbda1c883ada27a`
 - GitHubの`git ls-remote`で両ブランチのSHAを再確認した。ローカル`origin/main`はmainの最新と同期済み。`origin/work`も明示refspecで取得してworkの最新と同期した。
-- Issue #1〜#4を再取得した。Open 4件、Closed 0件。全4件のコメントは0件。
+- Issue #1〜#4を作業開始時に再取得した。Open 4件、Closed 0件。開始時点のコメントは全4件0件。投稿後も全件Openであることを再取得した。
 - 作業開始時、既存workspaceの未コミット成果物2件を保全しSHA-256を記録した。計画書は`2073ef63724c78539e7b6ded931823b15900c94a36c6b45a488dbdfe1ab340ba`、対応表は`7cc2212622c6e096197d64083e7d9db273af7247fd111577f71544f25c001cc1`。既存workspaceはbranch名`work`だがHEADはmain SHA `2a5fbcbc396c38c3ced8983751dd93b4f8583897`で、2件とも未コミットの変更として残した。作業は別worktreeの`codex/issue-2-work`（起点`051282…`）で進める。
 - main/workの全WBS詳細ファイルをPyYAMLで解析した。`reports/wbs.md`だけを根拠にしていない。
 
@@ -132,7 +132,7 @@ mainの5件は、WBS-001-01570のGit管理外任意音源2参照とWBS-001-01594
 
 ### Issue #2の正式な親子関係
 
-GitHub REST `GET /repos/ak-sekine/pocket-sweeper/issues/1/sub_issues`を再取得し、空配列を確認した。Issue #2本文にも作成時点で未登録とある。利用可能なGitHub connectorにはSub-issue追加操作がなく、読み取り用`github_fetch`では関係を確認できるが書き込みできない。ローカル`gh auth status`は`GH_TOKEN`無効を報告し、認証済み書込み経路として使えない。これは通信障害ではなく、利用可能な接続にSub-issue書込手段/有効トークンがない状態である。Issue #2を#1の正式Sub-issueとして登録できていない。親Issue #1を開き、Sub-issues欄の`Add sub-issue`から既存Issue #2を選択して追加し、その後REST `GET .../issues/1/sub_issues`で再取得して確認する手順が必要。Issue本文リンクやコメントを正式な親子関係と誤認しない。
+GitHub REST `GET /repos/ak-sekine/pocket-sweeper/issues/1/sub_issues`を再取得し、空配列を確認した。Issue #2本文にも作成時点で未登録とある。GitHubコメント応答のApp metadataは`issues=write`を報告し、#1/#2へのコメント書き込みは成功した。一方、利用可能なconnectorのSub-issue取得はGET専用で、Sub-issue追加のPOST操作は公開されていない。ローカル`gh auth status`は`GH_TOKEN`無効を報告し、ローカルからのAPI認証にも使えない。したがって、通信障害や明示的なGitHub権限拒否ではなく、現セッションにSub-issue POSTを呼べる操作手段がないため未登録である。Issue #2を#1の正式Sub-issueとして登録できていない。親Issue #1を開き、Sub-issues欄の`Add sub-issue`から既存Issue #2を選択して追加し、その後REST `GET .../issues/1/sub_issues`で再取得して確認する手順が必要。Issue本文リンクやコメントを正式な親子関係と誤認しない。
 
 ## 対応表の構成・利用方法
 
@@ -191,7 +191,7 @@ work基準のvalidator/generatorと回帰テストは成功した（標準suite 
 4. 517 taskに一般的な完了条件、514 taskに未登録の証跡がある。Issue本文のどこまでをIssue #3で具体化するか。
 5. 3 groupの本文子一覧と`parent`の差を更新するか。`parent` front matterを現行階層の基準とする。
 6. WBS-001-01660/01664とIssue #4の重複範囲をどのように扱うか。
-7. Issue #2を#1の正式Sub-issueへ登録するUI権限があるか。現在の接続では追加操作がない。
+7. Issue #2は未登録。GitHub Appはissues writeを持つが、現在のconnectorにSub-issue追加API操作がないため、Issue #1のSub-issues欄から既存Issue #2をユーザーUIで追加し、RESTで確認する必要がある。
 8. main/workの将来の文書・validator・WBS整合順序。今回はmainへ反映しない。
 
 ## Issue #3への引継ぎ
@@ -201,10 +201,18 @@ work基準のvalidator/generatorと回帰テストは成功した（標準suite 
 - `parent`と`depends_on`をGitHubのSub-issue/依存関係へどう対応させるか決める。`source_wbs`を現在の階層として扱わない。
 - WBS-001-01608〜01611のCodex/Human担当不一致と、汎用条件・証跡未登録項目を解決または判断待ちとして維持する。
 - 既存Issueとの重複を抑制し、完了WBSは履歴保持する。承認前の大量Issue作成、WBS状態変更、進捗正本切替は行わない。
-- 正式Sub-issue操作の可否・権限を取得し、親子関係をGitHubから再取得して確認する。
+- #2のSub-issue関係は現在未登録。利用可能なGitHub Appのissues write permissionと操作手段を再確認し、UI追加後に親子関係をRESTで再取得して確認する。
 
 **Issue #3で行う詳細な移行設計は未確定であり、今回は実施していない。**
 
 ## GitHub反映状況
 
-GitHub work先端が作業起点SHA `051282e0a28a69c07f7295579cbee37959c73506`のままであることを確認し、通常のfast-forward pushに成功した。validator/schema/testsは専用commit `77d60bd640926d59c748ca2e975c57e59e9d4c75`、棚卸し計画/CSVは別commit `d20c875c1e917f6322009aea7af76e1b5a7ac611`として反映済み。push後のGitHub refはmain=`2a5fbcbc396c38c3ced8983751dd93b4f8583897`、work=`d20c875c1e917f6322009aea7af76e1b5a7ac611`。main側の旧移行資料・履歴を保持し、mainへの統合・更新はしていない。issueコメントを反映する成果物リンクはCSVの初回公開SHAと、push後に確定する本計画の改訂SHAを区別する。Issue #1/#2へ固定リンクと評価をコメントする。Issue #1〜#3はOpenのままとする。
+GitHub workが作業起点SHA `051282e0a28a69c07f7295579cbee37959c73506`であることを確認し、validator/schema/tests commit `77d60bd640926d59c748ca2e975c57e59e9d4c75`と資料/CSV commit `d20c875c1e917f6322009aea7af76e1b5a7ac611`を別々の通常fast-forward pushで反映した。資料SHA追記commit `2a26ed600f63c43464c88901a3f89b6fed428c82`も後続pushし、その時点のGitHub refはmain=`2a5fbcbc396c38c3ced8983751dd93b4f8583897`、work=`2a26ed600f63c43464c88901a3f89b6fed428c82`と確認した。main側の旧移行資料・履歴を保持し、mainへの統合・更新はしていない。Issue #1/#2へ資料リンク・集計・validator対応・検証・完了条件評価・修正案・未確定事項をコメント済み。#1 comment: https://github.com/ak-sekine/pocket-sweeper/issues/1#issuecomment-7310267664、#2 comment: https://github.com/ak-sekine/pocket-sweeper/issues/2#issuecomment-7310289140。コメント後に#1〜#4がOpenであることを再取得した。コメントID、未登録Sub-issueの状態、権限と操作手段の制約は次節に記録する。
+
+### Issueコメント・最終状態
+
+- Issue #1の進捗コメント: [棚卸し・検証障害対応](https://github.com/ak-sekine/pocket-sweeper/issues/1#issuecomment-7310267664)
+- Issue #2の完了条件評価・修正案・未確定事項: [棚卸し結果](https://github.com/ak-sekine/pocket-sweeper/issues/2#issuecomment-7310289140)
+- コメント後にIssue #1〜#4を再取得し、4件ともOpenであることを確認した。コメント数は#1=1、#2=1、#3=0、#4=0。
+- `GET /repos/ak-sekine/pocket-sweeper/issues/1/sub_issues`は空配列。GitHub Appのコメント応答metadataでは`issues=write`だが、利用可能なGitHub connectorにはSub-issueを追加するPOST操作がなく、`github_fetch`はGET専用。ローカル`gh auth status`では`GH_TOKEN`無効。通信は成功し、Appのissues write permissionもコメント応答で確認したが、Sub-issue登録用の呼出手段がないため未登録である。
+- GitHub UIのIssue #1を開き、Sub-issues欄の`Add sub-issue`で既存Issue #2を選択する。その後、REST `GET /repos/ak-sekine/pocket-sweeper/issues/1/sub_issues`で登録を確認する。
