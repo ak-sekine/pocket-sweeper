@@ -6,7 +6,7 @@
 - 対象リポジトリ: `ak-sekine/pocket-sweeper`
 - main: `2a5fbcbc396c38c3ced8983751dd93b4f8583897`
 - work: `051282e0a28a69c07f7295579cbee37959c73506`（今回の移行基準SHAとして採用）
-- 成果物の反映先: GitHub `work`。公開SHAはpush後にGitHubのbranch refから確認して追記する。調査基準SHAと混同しない。
+- 成果物の反映先: GitHub `work`。validator専用commit SHA: `77d60bd640926d59c748ca2e975c57e59e9d4c75`。計画書・CSVの初回公開commit SHA: `d20c875c1e917f6322009aea7af76e1b5a7ac611`（[初回公開snapshot](https://github.com/ak-sekine/pocket-sweeper/tree/d20c875c1e917f6322009aea7af76e1b5a7ac611)）。これは移行基準SHA `051282e0a28a69c07f7295579cbee37959c73506`と別の成果物公開SHAである。push後の実refはmain=`2a5fbcbc396c38c3ced8983751dd93b4f8583897`、work=`d20c875c1e917f6322009aea7af76e1b5a7ac611`と確認した。
 - 共通祖先: `fdad97ff2d0710b79b627a47fcbda1c883ada27a`
 - GitHubの`git ls-remote`で両ブランチのSHAを再確認した。ローカル`origin/main`はmainの最新と同期済み。`origin/work`も明示refspecで取得してworkの最新と同期した。
 - Issue #1〜#4を再取得した。Open 4件、Closed 0件。全4件のコメントは0件。
@@ -207,4 +207,4 @@ work基準のvalidator/generatorと回帰テストは成功した（標準suite 
 
 ## GitHub反映状況
 
-validator/schema/testsは専用commit `77d60bd640926d59c748ca2e975c57e59e9d4c75`に記録済み。棚卸し計画/CSVは別commitとして続ける。GitHub workへのpushはremote先端が作業起点SHA `051282e0a28a69c07f7295579cbee37959c73506`のままであることを確認した後、fast-forwardのみで行う。main側の旧移行資料・履歴は保持し、mainへの統合・更新はしない。調査基準SHAとpush後の実ref SHAを区別して記録し、Issue #1/#2へ公開資料への固定リンクと評価をコメントする。Issue #1〜#3はOpenのままとする。
+GitHub work先端が作業起点SHA `051282e0a28a69c07f7295579cbee37959c73506`のままであることを確認し、通常のfast-forward pushに成功した。validator/schema/testsは専用commit `77d60bd640926d59c748ca2e975c57e59e9d4c75`、棚卸し計画/CSVは別commit `d20c875c1e917f6322009aea7af76e1b5a7ac611`として反映済み。push後のGitHub refはmain=`2a5fbcbc396c38c3ced8983751dd93b4f8583897`、work=`d20c875c1e917f6322009aea7af76e1b5a7ac611`。main側の旧移行資料・履歴を保持し、mainへの統合・更新はしていない。issueコメントを反映する成果物リンクはCSVの初回公開SHAと、push後に確定する本計画の改訂SHAを区別する。Issue #1/#2へ固定リンクと評価をコメントする。Issue #1〜#3はOpenのままとする。
