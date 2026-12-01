@@ -1,8 +1,8 @@
 # GitHub Issues移行設計：登録候補と本文案
 
 > すべて仮IDの未登録案です。実Issue番号ではありません。承認前にIssue作成・更新は行いません。
-> WBS source: work `051282e0a28a69c07f7295579cbee37959c73506`（承認済み）。最新work `fc1919f850d3f933d314ee880a3d0de0441e2fe6`との `wbs/tasks/` 差分なし。
-> WBS移行候補Issue **37件**（うち親Issue候補 9件）、別途移行実施用Sub-issue候補 **4件**。重複WBS mappingを含むtask checklist relationshipは114件。Human担当/確認を含むWBS候補Issueは **11件**。
+> WBS source: approved work `051282e0a28a69c07f7295579cbee37959c73506`. Initial design comparison used work `fc1919f850d3f933d314ee880a3d0de0441e2fe6`; the current review base is work `6751bb25821b91db915a7e6b7c3fd383e16992ed`. Recheck confirmed no `wbs/tasks/` or `reports/wbs.md` difference from the approved baseline through the review base.
+> 設計レビュー反映後のWBS対応候補Issue **38件**（親Issue候補9件、作業Issue候補29件）と、移行実施用候補4件の計**42件**。WBS対応38件は親子32辺・root 6件。task checklist relationshipは115件（unique task110 + 5つの分割WBS関係）。未完了group固有の受入条件は21件。Human担当/確認を含むWBS候補Issueは11件、Human作業単位は14件。
 
 ## 候補一覧
 
@@ -21,30 +21,31 @@
 | MIG-PUZZLE-VERIFY-HUMAN-001 | SameBoy・必要時の実機で固定パズルを確認する | work | Human | 2 | MIG-PUZZLE-VERIFY-001 | MIG-PUZZLE-VERIFY-CODEX-001 | enhancement |
 | MIG-SOUND-001 | ゲームサウンドを完成する | parent | none（親Issue） | 1 | なし | なし | enhancement |
 | MIG-BGM-001 | 初版BGMの制作・統合を完了する | parent | none（親Issue） | 1 | MIG-SOUND-001 | なし | enhancement |
-| MIG-BGM-CODEX-SUPPORT-001 | 人が作る初版BGMの機械的な追跡・ビルド確認を整える | work | Codex | 3 | MIG-BGM-001 | MIG-BGM-HUMAN-CREATE-001 | enhancement |
+| MIG-BGM-CODEX-SUPPORT-001 | 人が作る初版BGM資産の機械的な追跡・入力確認を整える | work | Codex | 3 | MIG-BGM-001 | なし（準備は並行可。資産を使う受入にはHuman作曲完了が必要） | enhancement |
 | MIG-BGM-HUMAN-CREATE-001 | 初版3曲をhUGETrackerで作曲・確定する | work | Human | 3 | MIG-BGM-001 | なし | enhancement |
-| MIG-BGM-HUMAN-REVIEW-001 | 初版3曲の音色・音量・チャンネル構成を人が比較する | work | Human | 1 | MIG-BGM-001 | MIG-BGM-HUMAN-CREATE-001 | enhancement |
-| MIG-BGM-CODEX-INTEGRATE-001 | 確定した初版BGMをゲーム本体へ組み込む | work | Codex | 1 | MIG-BGM-001 | MIG-BGM-CODEX-SUPPORT-001, MIG-BGM-HUMAN-CREATE-001 | enhancement |
-| MIG-BGM-HUMAN-LISTEN-001 | ゲームへ組み込んだ初版BGMをSameBoyで最終確認する | work | Human | 1 | MIG-BGM-001 | MIG-BGM-CODEX-INTEGRATE-001 | enhancement |
-| MIG-MUSIC-RESEARCH-001 | PD曲のGame Boy自動編曲方式を段階的に検証する | parent | none（親Issue） | 1 | MIG-BGM-001 | なし | enhancement |
+| MIG-BGM-HUMAN-REVIEW-001 | 初版3曲の音色・音量・チャンネル構成を人が比較する | work | Human | 1 | MIG-BGM-001 | 必須: MIG-BGM-HUMAN-CREATE-001 | enhancement |
+| MIG-BGM-CODEX-INTEGRATE-001 | 初版BGMの曲データを変換・配置してROMへ組み込む | work | Codex | 1 | MIG-BGM-001 | 必須: MIG-BGM-HUMAN-CREATE-001, MIG-BGM-CODEX-SUPPORT-001, MIG-BGM-HUMAN-REVIEW-001 | enhancement |
+| MIG-BGM-HUMAN-LISTEN-001 | 統合・再生処理済み初版BGMをSameBoyで最終確認する | work | Human | 1 | MIG-BGM-001 | 必須: MIG-BGM-CODEX-INTEGRATE-001, MIG-SOUND-RUNTIME-BGM-001 | enhancement |
+| MIG-MUSIC-RESEARCH-001 | PD曲のGame Boy自動編曲方式を段階的に検証する | parent | none（親Issue） | 1 | なし（独立root） | なし。MIG-BGM-001は関連Issueのみ | enhancement |
 | MIG-MUSIC-ARRANGEMENT-001 | NormalizedScoreからArrangementPlanを説明可能に検証する | parent | none（親Issue） | 1 | MIG-MUSIC-RESEARCH-001 | なし | enhancement |
 | MIG-MUSIC-ARRANGEMENT-LISTEN-001 | 新ArrangementPlan ROMを人がSameBoyで試聴する | work | Human | 1 | MIG-MUSIC-ARRANGEMENT-001 | なし | enhancement |
 | MIG-MUSIC-STRUCTURE-LISTEN-001 | Structure-aware ArrangementPlan ROMを人がSameBoyで試聴する | work | Human | 1 | MIG-MUSIC-ARRANGEMENT-001 | なし | enhancement |
 | MIG-MUSIC-FULLSONG-E2E-001 | full-song JSONからUGE・ASM・ROMまでを機械検証する | work | Codex | 1 | MIG-MUSIC-ARRANGEMENT-001 | なし | enhancement |
 | MIG-MUSIC-FULLSONG-LISTEN-001 | full-song ROMを人がSameBoyで試聴する | work | Human | 1 | MIG-MUSIC-ARRANGEMENT-001 | MIG-MUSIC-FULLSONG-E2E-001 | enhancement |
 | MIG-MUSIC-ROM-LAYOUT-001 | full-song ROMのsong data配置を解決する | parent | none（親Issue） | 1 | MIG-MUSIC-ARRANGEMENT-001 | MIG-MUSIC-FULLSONG-E2E-001 | enhancement |
-| MIG-MUSIC-ROM-LAYOUT-CODEX-001 | full-song song dataの配置を実装・機械検証する | work | Codex | 3 | MIG-MUSIC-ROM-LAYOUT-001 | なし | enhancement |
+| MIG-MUSIC-ROM-LAYOUT-CODEX-001 | full-song song dataの配置を実装・機械検証する | work | Codex | 3 | MIG-MUSIC-ROM-LAYOUT-001 | 必須: MIG-MUSIC-FULLSONG-E2E-001（01754の親依存を実作業issueにも明示） | enhancement |
 | MIG-MUSIC-ROM-LAYOUT-LISTEN-001 | full-song layout ROMを人がSameBoyで試聴する | work | Human | 1 | MIG-MUSIC-ROM-LAYOUT-001 | MIG-MUSIC-ROM-LAYOUT-CODEX-001 | enhancement |
 | MIG-MUSIC-TEMPO-RETEST-001 | tempo修正版抜粋ROMを人が再試聴する | work | Human | 2 | MIG-MUSIC-ARRANGEMENT-001 | なし | enhancement |
 | MIG-MUSIC-16SEC-LISTEN-001 | 承認済み16秒Maple Leaf Rag単旋律ROMを人が試聴する | work | Human | 2 | MIG-MUSIC-RESEARCH-001 | なし | enhancement |
 | MIG-SFX-001 | 初版ゲーム効果音のJSON資産を作成する | work | Codex | 9 | MIG-SOUND-001 | なし | enhancement |
 | MIG-SOUND-RUNTIME-001 | BGM/SFXのゲーム内再生を完了する | parent | none（親Issue） | 1 | MIG-SOUND-001 | なし | enhancement |
-| MIG-SOUND-RUNTIME-BGM-001 | タイトル・プレイ・クリア時のBGMを再生する | work | Codex | 4 | MIG-SOUND-RUNTIME-001 | なし | enhancement |
+| MIG-SOUND-RUNTIME-BGM-001 | タイトル・プレイ・クリア時のBGMを再生する | work | Codex | 4 | MIG-SOUND-RUNTIME-001 | 推奨順序: MIG-BGM-CODEX-INTEGRATE-001（実装は並行可） | enhancement |
 | MIG-SOUND-RUNTIME-SFX-001 | ゲーム操作イベントへ決定/キャンセル/マス/SFXを接続する | work | Codex | 8 | MIG-SOUND-RUNTIME-001 | MIG-SFX-001 | enhancement |
 | MIG-RELEASE-001 | ゲームの最終検証・公開準備を完了する | parent | none（親Issue） | 1 | なし | なし | enhancement |
-| MIG-RELEASE-TEST-001 | ゲーム本体の最終テスト範囲を確定して実施する | work | Codex（範囲要判断） | 1 | MIG-RELEASE-001 | なし | question |
+| MIG-RELEASE-TEST-PLAN-001 | ゲーム全体の最終テスト計画・受入マトリクスを作成する | work | Codex + user decision | 1 | MIG-RELEASE-001 | なし（先行して作成） | question |
+| MIG-RELEASE-TEST-001 | ゲーム本体の最終検証を実施して受入結果を記録する | work | Codex（実行範囲は承認済み計画に従う） | 1 | MIG-RELEASE-001 | 必須: test plan + 対象機能・Human受入（詳細は依存表） | question |
 | MIG-RELEASE-FLASHCART-001 | 実機検証用フラッシュカートの有無と方針を判断する | work | Human | 1 | MIG-RELEASE-001 | なし | question |
-| MIG-RELEASE-README-001 | README最終版をゲーム全体の受入後に整備する | work | Codex | 2 | MIG-RELEASE-001 | なし | documentation |
+| MIG-RELEASE-README-001 | README最終版をゲーム全体の受入後に整備する | work | Codex | 2 | MIG-RELEASE-001 | 必須: MIG-RELEASE-TEST-001 | documentation |
 | MIG-PHASE-ALIGN-001 | main/workの変更を保全して作業基準ブランチを整える | 後続Sub-issue | Codex + user review | 0 | Issue #1 (proposed) | なし | documentation |
 | MIG-PHASE-REGISTER-001 | 承認済み移行計画からIssueを登録して全件照合する | 後続Sub-issue | Codex + user review | 0 | Issue #1 (proposed) | MIG-PHASE-ALIGN-001 | enhancement |
 | MIG-PHASE-CUTOVER-001 | GitHub Issues正本への切替とWBS履歴化を実施する | 後続Sub-issue | Codex + user approval | 0 | Issue #1 (proposed) | MIG-PHASE-REGISTER-001 | documentation |
@@ -53,9 +54,9 @@
 ### 集計の読み方
 
 - WBS対応は131の一意ID。うち642 complete IDは履歴保存だけで、候補Issueへ変換しない。
-- 37件のWBS候補Issue間で親を持つchild nodeは32件、正式Sub-issue edge案も32本。残る5 rootは通常の作業Issue。
-- 4 WBS task（01608–01610、01612）はCodex支援とHuman実作業/確認へ分割するため両方のIssueに対応する。primary CSVはID一行を維持し、仮IDを複数列挙する。
-- WBS task checklist relationshipは114件（unique task 110 + 4 split work items）。WBS group 21件は親Issue独自条件またはgroup acceptance checklistで保持する。
+- 38件のWBS候補Issue間で親を持つchild nodeは32件、正式Sub-issue edge案も32本。残る6 root候補には作業Issueと独立研究parentを含む。移行運営案4件は別途Issue #1配下に置く。
+- 5 WBS task IDs（01608–01610、01612、01660）は分割後の複数作業単位へ対応する。primary CSVはID一行を維持し、全移行先とcheckbox識別子を列挙する。
+- WBS task checklist relationshipは115件（unique task 110 + 5 split work items。01660の計画/実行分離を含む）。WBS group 21件は親Issue独自条件またはgroup acceptance checklistで保持する。
 - Candidate parent / child relationships are proposals. WBS `parent` and `depends_on` are carried separately below; completed `depends_on` targets remain history references.
 - #4との部分重複候補は01660/01664のみ。既存Issue #4に既に含まれると確定したWBS IDは0。Web-specific test/doc scope must not drop the residual game test/README scope.
 
@@ -1067,24 +1068,23 @@ blocked-byのAPI登録は移行実施時に機能・権限を再確認し、承�
 
 ### 目的・背景
 
-初版title/game/clearのhUGETracker曲、3曲の整合性、人の統合/試聴に加え、WBS階層にある自動編曲研究を追跡する。
+初版title/game/clearの3曲を制作・採用し、曲データをROMへ組み込む作業を管理する。ゲーム状態から各曲を呼び出す処理は `MIG-SOUND-RUNTIME-001` の担当とし、音楽研究は別の独立Issueで追跡する。
 
 ### 作業範囲
 
-BGM作成・機械支援・一貫性レビュー・本体統合・最終聴取を子issueにし、WBS-001-01441の目的/集約条件を保持する。
+WBS-001-01441のgroup受入に加え、楽曲作成・機械支援・曲間のHuman品質確認・曲データの変換/配置・最終試聴を子Issueへ分ける。BGM再生イベントの接続はこのIssueの実装範囲に含めない。
 
 **group固有の目的・受入条件**
 
-- [ ] `GROUP-WBS-001-01441-ACCEPTANCE` — `WBS-001-01441`: BGM制作。このgroupの目的/受入条件を親Issue自身の完了判断で確認する。
+- [ ] `GROUP-WBS-001-01441-ACCEPTANCE` — `WBS-001-01441`: 3曲のproduction BGM作成・統合というgroup目的を確認する。
 
 **Sub-issue候補チェックリスト**
 
-- [ ] `MIG-BGM-CODEX-SUPPORT-001` — 人が作る初版BGMの機械的な追跡・ビルド確認を整える
-- [ ] `MIG-BGM-HUMAN-CREATE-001` — 初版3曲をhUGETrackerで作曲・確定する
-- [ ] `MIG-BGM-HUMAN-REVIEW-001` — 初版3曲の音色・音量・チャンネル構成を人が比較する
-- [ ] `MIG-BGM-CODEX-INTEGRATE-001` — 確定した初版BGMをゲーム本体へ組み込む
-- [ ] `MIG-BGM-HUMAN-LISTEN-001` — ゲームへ組み込んだ初版BGMをSameBoyで最終確認する
-- [ ] `MIG-MUSIC-RESEARCH-001` — PD曲のGame Boy自動編曲方式を段階的に検証する
+- [ ] `MIG-BGM-CODEX-SUPPORT-001` — 曲データの追跡・ビルド確認
+- [ ] `MIG-BGM-HUMAN-CREATE-001` — 初版3曲を作曲・確定
+- [ ] `MIG-BGM-HUMAN-REVIEW-001` — 3曲の音色・音量・チャンネル構成を確認
+- [ ] `MIG-BGM-CODEX-INTEGRATE-001` — 確定曲を変換・配置しROMへ組み込む
+- [ ] `MIG-BGM-HUMAN-LISTEN-001` — 再生イベント接続後に最終試聴
 
 ### 対象外
 
@@ -1110,7 +1110,7 @@ WBS front matterのoutputsは未登録。Issueの作業チェックリストと�
 
 ### 受入条件
 
-3曲の `.uge` 正本が追跡され、仕様に沿うexport/buildとHuman品質確認が記録され、子Issueの結果を含むBGM受入を行う。
+3曲の `.uge` 正本、Human作曲・曲間品質判断を追跡し、確定データを変換・配置してROMへ組み込む。ゲーム状態からの再生イベント接続は `MIG-SOUND-RUNTIME-BGM-001` に分ける。統合・再生の両方が揃った後にHuman最終試聴を行う。子IssueのClosedだけでgroup固有受入を満たしたことにしない。
 
 ### 自動検証条件
 
@@ -1126,19 +1126,18 @@ SameBoyの音楽品質・一貫性はHuman承認必須。
 
 ### 未確定事項
 
-WBS groupの集約には01684の研究も含むため、親Issueの完了に必要な範囲をユーザーがレビューする。
+WBS-001-01684は元WBS上では01441の子だが、本文はproduction BGM完成を目的としない研究と明記する。移行後は研究を独立rootにし、01684の元のWBS parentはCSVで保持、BGMとの関係はrelated linkとして残す。研究の未完了を01441/BGMの受入条件に含めない。
 
 ### 既存Issueとの関係
 
-2026-12-01の全Issue検索では同一作業は検出されていない。#1–#3は移行管理Issueであり、このゲーム実作業と同一ではない。
+GitHub全Issue照合で同一作業は検出されていない。`MIG-MUSIC-RESEARCH-001` は目的の異なる研究Issueで、親子・依存ではなく関連Issueとして相互リンクする。
 
 ### 依存関係の解釈
 
 WBSに明示された未完了の別Issue依存はなし。frontmatter `parent`は階層情報として別に保持しdependencyにしない。完了済みWBS prerequisiteは履歴リンク、同じIssue内の前後作業はchecklist順にする。
 blocked-byのAPI登録は移行実施時に機能・権限を再確認し、承認後だけ行う。
 ---
-
-## `MIG-BGM-CODEX-SUPPORT-001` — 人が作る初版BGMの機械的な追跡・ビルド確認を整える
+## `MIG-BGM-CODEX-SUPPORT-001` — 人が作る初版BGM資産の機械的な追跡・入力確認を整える
 
 **仮ID:** `MIG-BGM-CODEX-SUPPORT-001`<br>
 **Issue種類:** 作業Issue案<br>
@@ -1147,22 +1146,22 @@ blocked-byのAPI登録は移行実施時に機能・権限を再確認し、承�
 **担当区分案:** Codex; GitHub assigneeはアカウント対応をユーザーが決めるまで空欄。Codex/Human区分とassigneeを同一視しない。<br>
 **旧WBS ID:** `WBS-001-01608`, `WBS-001-01609`, `WBS-001-01610`<br>
 **親Issue候補:** MIG-BGM-001<br>
-**依存Issue候補:** MIG-BGM-HUMAN-CREATE-001<br>
+**依存Issue候補:** なし（Human資産前に手順準備可。資産を使う受入は作成後）<br>
 **分割・統合理由:** 01608〜01610はWBS actor=codexだが本文の作業主体は人。入力資産作成と機械支援を分離する提案。
 
 ### 目的・背景
 
-HumanがhUGETrackerで作る3つの正本 `.uge` に対して、Codexはファイル追跡、export/build接続、機械的整合の確認を行う。作曲・音楽的修正を代行しない。
+HumanがhUGETrackerで作る3つの正本 `.uge` に対して、Codexはファイル追跡と入力側の機械的整合確認を行う。作曲・音楽的修正・曲データ変換・ROM組込みを代行/重複実装しない。
 
 ### 作業範囲
 
-各3曲の正本の存在・Git追跡、指定名、既存export手順/Makefileとの接続、ビルド可能性を確認する。
+各3曲の正本の存在・Git追跡、指定名、入力形式/メタデータなどの機械検査と必要な入力前提を記録する。曲変換、ROM配置、MakefileのROM組込み変更は統合Issueに限定する。
 
 **作業チェックリスト**
 
-- [ ] `CODEX-SUPPORT-WBS-001-01608` — `WBS-001-01608` 初版用タイトルBGMのhUGETracker正本データ `assets/bgm_title.uge` を人が作成・確定する
-- [ ] `CODEX-SUPPORT-WBS-001-01609` — `WBS-001-01609` 初版用プレイ中BGMのhUGETracker正本データ `assets/bgm_game.uge` を人が作成・確定する
-- [ ] `CODEX-SUPPORT-WBS-001-01610` — `WBS-001-01610` 初版用クリアBGMのhUGETracker正本データ `assets/bgm_clear.uge` を人が作成・確定する
+- [ ] `CODEX-SUPPORT-WBS-001-01608` — 人が作成した `WBS-001-01608` タイトル曲正本の追跡・入力形式確認を機械的に行う
+- [ ] `CODEX-SUPPORT-WBS-001-01609` — 人が作成した `WBS-001-01609` プレイ中曲正本の追跡・入力形式確認を機械的に行う
+- [ ] `CODEX-SUPPORT-WBS-001-01610` — 人が作成した `WBS-001-01610` クリア曲正本の追跡・入力形式確認を機械的に行う
 
 ### 対象外
 
@@ -1176,10 +1175,11 @@ HumanがhUGETrackerで作る3つの正本 `.uge` に対して、Codexはファ�
 
 ### 関連実装・テスト
 
-- `Makefile`
 - `docs/sound-spec.md`
 - `docs/json-format.md`
-- `assets/ (BGM `.uge` が未登録)`
+- `assets/bgm_title.uge`（未登録）
+- `assets/bgm_game.uge`（未登録）
+- `assets/bgm_clear.uge`（未登録）
 
 ### 成果物
 
@@ -1187,15 +1187,15 @@ WBS front matterのoutputsは未登録。Issueの作業チェックリストと�
 
 ### 受入条件
 
-3つの正本が仕様の所定pathにあり、export後のROM buildに入り、追跡可能なcommitと検証ログがある。
+3曲の正本が指定pathで追跡され、入力検査結果と必要な前提が記録されている。実際の変換・ROM組込み・build受入は `MIG-BGM-CODEX-INTEGRATE-001` の責任とする。
 
 ### 自動検証条件
 
-`make` と存在する validation/test を実行。現状Makefileは `obj/bgm_*.asm` を使うが `.uge` を自動exportするruleは見当たらないため手順を記録する。
+存在する入力検証を実行し、path/format/hash等の確認を保存する。`.uge`変換、ROM配置、build target変更はこのIssueに実装しない。
 
 ### Human確認条件
 
-UGe作成/聴取はHuman issueで実施。
+UGe作成と聴取はHuman Issueで実施する。Codexは本人の作曲・品質判断を代替しない。
 
 ### 必要な証跡
 
@@ -1203,7 +1203,7 @@ asset/ROM SHA、export方法、make/test output。
 
 ### 未確定事項
 
-hUGETracker GUI操作の自動化/使用可能版、export ASMの保管/再生成条件を実施時に確定する。
+利用できる機械入力検査が既存test/toolで足りるかは実作業時に確認する。曲変換/生成ASM保管・ROM link条件は統合Issueで確定し、本Issueでは実装しない。
 
 ### 既存Issueとの関係
 
@@ -1211,9 +1211,7 @@ hUGETracker GUI操作の自動化/使用可能版、export ASMの保管/再生�
 
 ### 依存関係の解釈
 
-- 追加の作業順序案（WBSに明記なし、正式登録はユーザー承認待ち）: `MIG-BGM-HUMAN-CREATE-001` を先行作業として提案。
-blocked-byのAPI登録は移行実施時に機能・権限を再確認し、承認後だけ行う。
----
+WBSに明示された未完了依存はない。Human作曲とCodex入力追跡/検査の準備は並行できるため、相互の開始をblocked-byにしない。作成資産はCodex supportによる検査とROM統合に必要。本IssueはROM変換・配置・Makefile統合を行わない。
 
 ## `MIG-BGM-HUMAN-CREATE-001` — 初版3曲をhUGETrackerで作曲・確定する
 
@@ -1262,7 +1260,7 @@ WBS front matterのoutputsは未登録。Issueの作業チェックリストと�
 
 ### 受入条件
 
-3つの正本ファイルと人の確定結果が存在し、各ファイル名/用途が追跡できる。
+3つの `.uge` 正本を人が制作・確定し、ファイル名/用途/実施者/commit SHAを記録する。Codex支援Issueは並行開始できるが、資産を使う受入は正本作成後に行う。
 
 ### 自動検証条件
 
@@ -1299,7 +1297,7 @@ blocked-byのAPI登録は移行実施時に機能・権限を再確認し、承�
 **担当区分案:** Human; GitHub assigneeはアカウント対応をユーザーが決めるまで空欄。Codex/Human区分とassigneeを同一視しない。<br>
 **旧WBS ID:** `WBS-001-01611`<br>
 **親Issue候補:** MIG-BGM-001<br>
-**依存Issue候補:** MIG-BGM-HUMAN-CREATE-001<br>
+**依存Issue候補:** MIG-BGM-HUMAN-CREATE-001（必須）<br>
 **分割・統合理由:** 01611は作品品質を人が確認する内容であり、Codexの客観検査に置き換えない。
 
 ### 目的・背景
@@ -1334,7 +1332,7 @@ WBS front matterのoutputsは未登録。Issueの作業チェックリストと�
 
 ### 受入条件
 
-Humanが比較確認を記録し、問題の有無と次アクションを判断する。
+初版3曲すべてをHumanが比較し、採否・修正点・音色/音量/チャンネル構成の判断を記録する。確認結果または未解決事項が残る場合は完了しない。
 
 ### 自動検証条件
 
@@ -1358,11 +1356,9 @@ WBS actorはcodexだが本文はHuman確認を求める。提案はHuman担当�
 
 ### 依存関係の解釈
 
-- 追加の作業順序案（WBSに明記なし、正式登録はユーザー承認待ち）: `MIG-BGM-HUMAN-CREATE-001` を先行作業として提案。
-blocked-byのAPI登録は移行実施時に機能・権限を再確認し、承認後だけ行う。
----
+必須先行Issue: `MIG-BGM-HUMAN-CREATE-001`。3曲の実ファイルが揃う前に一貫性の判断は完了できない。判断が未完了なら、Codexは未承認のproduction曲をROMへ組み込まない。親Issueの依存関係に頼らず、このHuman作業Issue自身に先行関係を持たせる。
 
-## `MIG-BGM-CODEX-INTEGRATE-001` — 確定した初版BGMをゲーム本体へ組み込む
+## `MIG-BGM-CODEX-INTEGRATE-001` — 初版BGMの曲データを変換・配置してROMへ組み込む
 
 **仮ID:** `MIG-BGM-CODEX-INTEGRATE-001`<br>
 **Issue種類:** 作業Issue案<br>
@@ -1371,20 +1367,20 @@ blocked-byのAPI登録は移行実施時に機能・権限を再確認し、承�
 **担当区分案:** Codex; GitHub assigneeはアカウント対応をユーザーが決めるまで空欄。Codex/Human区分とassigneeを同一視しない。<br>
 **旧WBS ID:** `WBS-001-01612`<br>
 **親Issue候補:** MIG-BGM-001<br>
-**依存Issue候補:** MIG-BGM-CODEX-SUPPORT-001, MIG-BGM-HUMAN-CREATE-001<br>
+**依存Issue候補:** MIG-BGM-HUMAN-CREATE-001, MIG-BGM-CODEX-SUPPORT-001, MIG-BGM-HUMAN-REVIEW-001（すべて必須）<br>
 **分割・統合理由:** WBS-001-01612をCodex実装とHumanの実音確認へ分割。
 
 ### 目的・背景
 
-人が確定した3曲を仕様のexport/ROM build手順で本体へ接続する。
+Humanが確定・品質確認したproduction BGMの曲データ変換、アセット配置、ROMへの組み込みを一つのCodex実装Issueとして管理する。ゲーム状態から再生routineを呼ぶイベント接続は `MIG-SOUND-RUNTIME-BGM-001` が担当し、同じ処理を重ねて実装しない。
 
 ### 作業範囲
 
-各曲の出力をゲーム状態へ対応させ、タイトル/プレイ中/クリアで起動するためのコード/資産リンクを実装する。
+WBS-001-01612のCodex側作業のみを管理する。Humanが作成し承認した `.uge` から既存仕様に沿って再生データを出力し、ROMへ配置・リンクする。title/game/clear状態判定やBGM再生開始routineのイベント接続は対象外。
 
 **作業チェックリスト**
 
-- [ ] `CODEX-INTEGRATE-WBS-001-01612` — `WBS-001-01612` 初版BGM3曲をゲームへ組み込み、SameBoyで最終確認する
+- [ ] `CODEX-INTEGRATE-WBS-001-01612` — `WBS-001-01612` 確定した初版3曲の曲データ変換・配置とROM組み込みを行う。イベントroutingは含めない。
 
 ### 対象外
 
@@ -1410,23 +1406,23 @@ WBS front matterのoutputsは未登録。Issueの作業チェックリストと�
 
 ### 受入条件
 
-3曲の対応するゲーム状態で正しいBGMが開始し、build/testが成功する。
+3曲の承認済み正本から再生データを生成でき、データ配置・ROM bank/section・build結果が既存仕様と一致する。ゲーム状態から再生を呼ぶ処理は変更せず、このIssueの差分がasset conversion/placement/ROM incorporationに限られる。Human試聴は後続Issueで実施する。
 
 ### 自動検証条件
 
-ROM build、サウンド関連tests、状態ごとの開始イベント確認。
+既存のexport手順、asset validation、`make`/ROM buildを実行し、入力asset SHA、出力データ、ROM SHAとログを保存する。イベント発火の試験は `MIG-SOUND-RUNTIME-BGM-001` に分ける。
 
 ### Human確認条件
 
-SameBoy音声の品質受入はHuman listen issue。
+Humanによる曲間の音質判断は `MIG-BGM-HUMAN-REVIEW-001`、ゲーム内再生の最終試聴は `MIG-BGM-HUMAN-LISTEN-001` で行う。本IssueをHuman確認済みにしない。
 
 ### 必要な証跡
 
-変更SHA、build/test logs、ROM SHA、曲/状態対応表。
+入力 `.uge` のSHA、変換方法/コマンド、生成再生データ、ROM SHA、build/testログ。
 
 ### 未確定事項
 
-WBS-01612の広い本文は「組み込みとSameBoy確認」。実装と聴取を分ける提案。
+現行のexport契約・配置先・asset symbolが確定していない場合は、`docs/sound-spec.md` と実装から確認し、推測せず設計判断を記録する。
 
 ### 既存Issueとの関係
 
@@ -1434,12 +1430,9 @@ WBS-01612の広い本文は「組み込みとSameBoy確認」。実装と聴取�
 
 ### 依存関係の解釈
 
-- 追加の作業順序案（WBSに明記なし、正式登録はユーザー承認待ち）: `MIG-BGM-CODEX-SUPPORT-001` を先行作業として提案。
-- 追加の作業順序案（WBSに明記なし、正式登録はユーザー承認待ち）: `MIG-BGM-HUMAN-CREATE-001` を先行作業として提案。
-blocked-byのAPI登録は移行実施時に機能・権限を再確認し、承認後だけ行う。
----
+必須先行Issue: `MIG-BGM-HUMAN-CREATE-001`（組み込む曲データの実体）、`MIG-BGM-CODEX-SUPPORT-001`（入力追跡/機械検査の完了）、`MIG-BGM-HUMAN-REVIEW-001`（production曲のHuman品質判断）。Codex支援はHuman作曲と並行して準備できるが、3曲がない間はその入力検査の最終受入も統合もできない。再生イベント接続は別Issueで、同じ処理を重複実装しない。
 
-## `MIG-BGM-HUMAN-LISTEN-001` — ゲームへ組み込んだ初版BGMをSameBoyで最終確認する
+## `MIG-BGM-HUMAN-LISTEN-001` — 統合・再生処理済み初版BGMをSameBoyで最終確認する
 
 **仮ID:** `MIG-BGM-HUMAN-LISTEN-001`<br>
 **Issue種類:** 作業Issue案<br>
@@ -1448,20 +1441,20 @@ blocked-byのAPI登録は移行実施時に機能・権限を再確認し、承�
 **担当区分案:** Human; GitHub assigneeはアカウント対応をユーザーが決めるまで空欄。Codex/Human区分とassigneeを同一視しない。<br>
 **旧WBS ID:** `WBS-001-01612`<br>
 **親Issue候補:** MIG-BGM-001<br>
-**依存Issue候補:** MIG-BGM-CODEX-INTEGRATE-001<br>
+**依存Issue候補:** MIG-BGM-CODEX-INTEGRATE-001, MIG-SOUND-RUNTIME-BGM-001（双方必須）<br>
 **分割・統合理由:** 一つのWBSにCodex integrationとHuman listeningが混在するため分割。
 
 ### 目的・背景
 
-本体ROMでtitle/game/clearの各BGMが意図した状態で鳴ることと聴感を本人が確認する。
+確定した曲データとtitle/game/clearの再生イベントroutingを備えたROMを、HumanがSameBoyで実際に確認する。曲間の抽象的な音色比較は別のHuman review Issueで扱う。
 
 ### 作業範囲
 
-3状態を実際に操作して再生し、再生開始/遷移/終了に問題がないか記録する。
+WBS-001-01612のHuman側作業のみを管理する。最新版のintegrated ROMでtitle/game/clearへ遷移し、それぞれ適切なBGMが開始・切替・終了することを聴取する。
 
 **作業チェックリスト**
 
-- [ ] `HUMAN-LISTEN-WBS-001-01612` — `WBS-001-01612` 初版BGM3曲をゲームへ組み込み、SameBoyで最終確認する
+- [ ] `HUMAN-LISTEN-WBS-001-01612` — `WBS-001-01612` 統合済み3曲をゲーム状態から再生し、SameBoyで最終確認する。
 
 ### 対象外
 
@@ -1484,19 +1477,19 @@ WBS front matterのoutputsは未登録。Issueの作業チェックリストと�
 
 ### 受入条件
 
-Human本人のSameBoy確認結果が報告される。
+同じcommit/ROM SHAを用いてtitle/game/clearの各状態で正しい曲が再生されることをHuman本人が確認し、音切れ・重複再生・切替不具合を含む結果を記録する。どちらかの先行Issueが未完了、または本人結果がない場合は完了しない。
 
 ### 自動検証条件
 
-Codex buildと関連testsが成功し、ROM SHAが固定されていることを確認する。
+GitHub上で `MIG-BGM-CODEX-INTEGRATE-001` と `MIG-SOUND-RUNTIME-BGM-001` の受入済みcommitを確認し、試聴ROM SHAがその統合結果と一致することを確認する。
 
 ### Human確認条件
 
-SameBoyでゲームを操作し、3曲と切替を試聴する。
+SameBoyでtitle/game/clear各状態を操作・試聴し、本人が所見を記録する。Codexは試聴結果を代行しない。
 
 ### 必要な証跡
 
-実施者・SameBoy version・ROM SHA・操作手順・曲別結果。
+実施者、実施日、SameBoy version、commit/ROM SHA、操作手順、各状態の曲名と試聴結果、未解決事項。
 
 ### 未確定事項
 
@@ -1508,9 +1501,7 @@ WBSのactor humanを維持しつつCodex部分を新issueとして提案。
 
 ### 依存関係の解釈
 
-- 追加の作業順序案（WBSに明記なし、正式登録はユーザー承認待ち）: `MIG-BGM-CODEX-INTEGRATE-001` を先行作業として提案。
-blocked-byのAPI登録は移行実施時に機能・権限を再確認し、承認後だけ行う。
----
+必須先行Issueは `MIG-BGM-CODEX-INTEGRATE-001` と `MIG-SOUND-RUNTIME-BGM-001`。前者は同一ROMに曲データがあること、後者はgame-state event routingがあることを保証する。どちらか未完了なら対象ROMを作れず、Human確認を開始/完了しない。親Issueの状態は依存として扱わない。
 
 ## `MIG-MUSIC-RESEARCH-001` — PD曲のGame Boy自動編曲方式を段階的に検証する
 
@@ -1520,26 +1511,24 @@ blocked-byのAPI登録は移行実施時に機能・権限を再確認し、承�
 **推奨ラベル:** `enhancement`（既存ラベル）<br>
 **担当区分案:** none（親Issue）; GitHub assigneeはアカウント対応をユーザーが決めるまで空欄。Codex/Human区分とassigneeを同一視しない。<br>
 **旧WBS ID:** `WBS-001-01684`<br>
-**親Issue候補:** MIG-BGM-001<br>
-**依存Issue候補:** なし<br>
+**親Issue候補:** なし（独立root。元WBS parentはCSVに保持）<br>
+**依存Issue候補:** なし。`MIG-BGM-001`はrelated linkのみ<br>
 **分割・統合理由:** 同一の成果物・実行担当・検証受入に属するWBS群を、個別WBS IDを残したissue checklistへまとめる。
 
 ### 目的・背景
 
-パブリックドメイン曲を入力としてGame Boy BGMへ自動編曲する方式を、既存の完了済み研究から続けて検証する。これはproduction BGM完成を目的としない。
+パブリックドメイン曲を入力としたGame Boy向け自動編曲方式を、要件、権利/provenance、4ch設計、prototype、end-to-end生成、Human試聴、実用性評価まで独立して調査する。WBS本文どおり、production BGM完成は目的ではなく、研究結果は初版3曲の完成条件ではない。
 
 ### 作業範囲
 
-`docs/generated-pd-*`等の既存成果を履歴保持し、未完了の説明可能Plan・full-song・tempo・16秒単旋律作業を子issueとして進める。
+WBS-001-01684固有の目的・group受入と、正式なparent metadataに属するresearch子Issueを管理する。source WBSでは01684のparentは01441だが、GitHub移行後は独立rootにする。本文に列挙された子作業は各WBSのfrontmatter parentを再確認して候補へ割り当てる。
 
 **group固有の目的・受入条件**
 
-- [ ] `GROUP-WBS-001-01684-ACCEPTANCE` — `WBS-001-01684`: パブリックドメイン曲を入力としてGame Boy向けBGMへ自動編曲する方式を、要件整理、入力・権利確認、4ch編曲設計、prototype、end-to-end生成、Human試聴、実用性評価まで段階的に検証する。Humanが選択した方式を具体化するgroupであり、production版BGM完成や新方式の先行決定は目的としない。このgroupの目的/受入条件を親Issue自身の完了判断で確認する。
+- [ ] `GROUP-WBS-001-01684-ACCEPTANCE` — `WBS-001-01684`: 要件、入力・権利、4ch設計、prototype、生成、Human試聴、実用性評価を段階的に確認する。production BGMを完成させる条件にはしない。
 
-**Sub-issue候補チェックリスト**
-
-- [ ] `MIG-MUSIC-ARRANGEMENT-001` — NormalizedScoreからArrangementPlanを説明可能に検証する
-- [ ] `MIG-MUSIC-16SEC-LISTEN-001` — 承認済み16秒Maple Leaf Rag単旋律ROMを人が試聴する
+- [ ] `MIG-MUSIC-ARRANGEMENT-001` — NormalizedScore/ArrangementPlan研究
+- [ ] `MIG-MUSIC-16SEC-LISTEN-001` — 16秒Maple Leaf Rag研究ROMのHuman確認
 
 ### 対象外
 
@@ -1565,7 +1554,7 @@ WBS front matterのoutputsは未登録。Issueの作業チェックリストと�
 
 ### 受入条件
 
-各未完了研究項目の目的と機械/Human結果が保存され、結果が採用済み仕様と混同されない。
+WBS-001-01684に記された研究範囲とHuman選択・評価を記録し、各研究work itemの根拠・結果・未解決事項を追跡できる。研究成果が否定的または未完了でも、そのことだけでproduction BGMやreleaseをblockしない。
 
 ### 自動検証条件
 
@@ -1581,17 +1570,15 @@ Human listen項目は実際の本人のSameBoy結果が必要。
 
 ### 未確定事項
 
-group本文に明記のとおりproduction版BGM完成や新方式の先行決定は目的外。front-matter parentを採用する。
+研究方式・権利・入力形式・Human評価は研究Issue内の判断事項として残す。WBS上の元parent 01441は対応表に保存し、移行先parentに再利用しない。`MIG-BGM-001` とは関連Issueリンクで相互参照し、dependency/sub-issue関係は作らない。
 
 ### 既存Issueとの関係
 
-2026-12-01の全Issue検索では同一作業は検出されていない。#1–#3は移行管理Issueであり、このゲーム実作業と同一ではない。
+`MIG-BGM-001`とは音楽分野で関連するが、本Issueは自動編曲研究、同Issueはproduction BGMであり成果・受入が異なる。研究が初版production BGMに必須である仕様根拠はWBS-001-01684本文にない。related linkのみを設け、相互にblockしない。
 
 ### 依存関係の解釈
 
-WBSに明示された未完了の別Issue依存はなし。frontmatter `parent`は階層情報として別に保持しdependencyにしない。完了済みWBS prerequisiteは履歴リンク、同じIssue内の前後作業はchecklist順にする。
-blocked-byのAPI登録は移行実施時に機能・権限を再確認し、承認後だけ行う。
----
+未完了production BGM候補へのdependencyは設けない。WBS source columnsには元parent `WBS-001-01441`を履歴として保持する。Issue hierarchy/depends_onはWBSの移行判断として独立させ、`source_wbs`同様に流用元関係と現行親子・依存を混同しない。
 
 ## `MIG-MUSIC-ARRANGEMENT-001` — NormalizedScoreからArrangementPlanを説明可能に検証する
 
@@ -2052,7 +2039,7 @@ blocked-byのAPI登録は移行実施時に機能・権限を再確認し、承�
 **担当区分案:** Codex; GitHub assigneeはアカウント対応をユーザーが決めるまで空欄。Codex/Human区分とassigneeを同一視しない。<br>
 **旧WBS ID:** `WBS-001-01757`, `WBS-001-01758`, `WBS-001-01759`<br>
 **親Issue候補:** MIG-MUSIC-ROM-LAYOUT-001<br>
-**依存Issue候補:** なし<br>
+**依存Issue候補:** MIG-MUSIC-FULLSONG-E2E-001（WBS-001-01754の先行条件をこの実作業Issueにも直接設定）<br>
 **分割・統合理由:** 同一の成果物・実行担当・検証受入に属するWBS群を、個別WBS IDを残したissue checklistへまとめる。
 
 ### 目的・背景
@@ -2115,11 +2102,9 @@ commit SHA、machine log、map/ROM SHA、生成コマンド。
 
 ### 依存関係の解釈
 
-- `WBS-001-01757` → `WBS-001-01756`: 承認済み基準SHA時点で完了済み。履歴参照として保持し、GitHub blocked-byは作らない。
-- `WBS-001-01758` → `WBS-001-01757`: 同一Issue内の作業順として保持。self-dependencyは作らない。
-- `WBS-001-01759` → `WBS-001-01758`: 同一Issue内の作業順として保持。self-dependencyは作らない。
-blocked-byのAPI登録は移行実施時に機能・権限を再確認し、承認後だけ行う。
----
+- `MIG-MUSIC-FULLSONG-E2E-001` はWBS-001-01754 groupの明示depends_on 01752を満たす必須先行作業。group parentのblocked-byはこの子Issueへ自動継承されないため、実装Issue自身にも直接関係を設定する。
+- 同一Issue内で01757→01758→01759の順を維持し、self-dependencyは作らない。
+- E2E先行作業が未完了なら、layout仕様を実装/検証する根拠が未確定となるため作業受入をblockする。
 
 ## `MIG-MUSIC-ROM-LAYOUT-LISTEN-001` — full-song layout ROMを人がSameBoyで試聴する
 
@@ -2526,23 +2511,23 @@ blocked-byのAPI登録は移行実施時に機能・権限を再確認し、承�
 **担当区分案:** Codex; GitHub assigneeはアカウント対応をユーザーが決めるまで空欄。Codex/Human区分とassigneeを同一視しない。<br>
 **旧WBS ID:** `WBS-001-01643`, `WBS-001-01648`, `WBS-001-01649`, `WBS-001-01650`<br>
 **親Issue候補:** MIG-SOUND-RUNTIME-001<br>
-**依存Issue候補:** なし<br>
+**依存Issue候補:** なし（曲データ統合後にend-to-end受入。実装開始は並行可）<br>
 **分割・統合理由:** 同一の成果物・実行担当・検証受入に属するWBS群を、個別WBS IDを残したissue checklistへまとめる。
 
 ### 目的・背景
 
-ゲーム状態に応じてBGM開始処理を本体から呼ぶ。
+title/game/clearのゲーム状態と既存BGM play routineを接続する。曲データ変換・asset配置・ROM inclusionは `MIG-BGM-CODEX-INTEGRATE-001` の責務であり、本Issueでは同じ実装を重複しない。
 
 ### 作業範囲
 
-BGM start routine、タイトル、通常play、clear/jingleの3 eventを実装/確認する。
+WBS-001-01643/01648/01649/01650のイベント接続のみを行う。イベント時に適切な既存または統合済みcueを呼ぶ。
 
 **作業チェックリスト**
 
-- [ ] `WBS-001-01643` — `WBS-001-01643` BGM再生開始処理を実装する
-- [ ] `WBS-001-01648` — `WBS-001-01648` タイトル画面でタイトルBGMを再生する
-- [ ] `WBS-001-01649` — `WBS-001-01649` 通常プレイ中にプレイ中BGMを再生する
-- [ ] `WBS-001-01650` — `WBS-001-01650` クリア時にクリアBGMまたはクリアジングルを再生する
+- [ ] `WBS-001-01643` — BGM再生開始routineへの呼出を実装する
+- [ ] `WBS-001-01648` — title状態でtitle BGMを開始/切替する
+- [ ] `WBS-001-01649` — gameplay状態でgame BGMを開始/継続する
+- [ ] `WBS-001-01650` — clear状態でclear BGMまたはclear jingleを開始する。候補選択は仕様で未確定なら判断待ちとして記録する
 
 ### 対象外
 
@@ -2567,7 +2552,7 @@ WBS front matterのoutputsは未登録。Issueの作業チェックリストと�
 
 ### 受入条件
 
-タイトル/ゲーム/クリア状態で正しい用意済み曲が開始し、終了/再入が仕様に従う。
+state/event mapで各状態とcueの関係を示し、title/game/clearで意図した再生routineが一度だけ呼ばれる。遷移・再開・停止時の挙動は既存 `docs/sound-spec.md` に合わせ、自動テスト/buildが成功する。曲データ変換・ROM配置の差分はこのIssueに含めない。
 
 ### 自動検証条件
 
@@ -2591,9 +2576,7 @@ clear時にfull BGMかjingleかの細部はsound specで確認。
 
 ### 依存関係の解釈
 
-WBSに明示された未完了の別Issue依存はなし。frontmatter `parent`は階層情報として別に保持しdependencyにしない。完了済みWBS prerequisiteは履歴リンク、同じIssue内の前後作業はchecklist順にする。
-blocked-byのAPI登録は移行実施時に機能・権限を再確認し、承認後だけ行う。
----
+WBSには別Issueへのdepends_onはない。`MIG-BGM-CODEX-INTEGRATE-001` はイベント実装開始の必須blockerにはせず、event hookは並行実装できる。ただしend-to-end acceptanceでは同Issueの統合済みassetを使う。最終Human listenerは双方を直接blockerに指定する。integrationが遅れる場合、実イベントを含む最終ROM検証とHuman確認だけが遅れる。
 
 ## `MIG-SOUND-RUNTIME-SFX-001` — ゲーム操作イベントへ決定/キャンセル/マス/SFXを接続する
 
@@ -2698,17 +2681,18 @@ blocked-byのAPI登録は移行実施時に機能・権限を再確認し、承�
 
 ### 作業範囲
 
-各候補の結果を集約し、親固有のリリース準備状態をレビューする。
+WBS-001-01659の最終検証・公開準備を集約し、計画作成と最終検証実行を分ける。
 
 **group固有の目的・受入条件**
 
-- [ ] `GROUP-WBS-001-01659-ACCEPTANCE` — `WBS-001-01659`: 検証・公開準備。このgroupの目的/受入条件を親Issue自身の完了判断で確認する。
+- [ ] `GROUP-WBS-001-01659-ACCEPTANCE` — `WBS-001-01659`: ゲームのrelease対象を確認し、完了条件とユーザー判断を記録する。
 
 **Sub-issue候補チェックリスト**
 
-- [ ] `MIG-RELEASE-TEST-001` — ゲーム本体の最終テスト範囲を確定して実施する
-- [ ] `MIG-RELEASE-FLASHCART-001` — 実機検証用フラッシュカートの有無と方針を判断する
-- [ ] `MIG-RELEASE-README-001` — README最終版をゲーム全体の受入後に整備する
+- [ ] `MIG-RELEASE-TEST-PLAN-001` — 対象範囲と受入マトリクスを先行作成
+- [ ] `MIG-RELEASE-TEST-001` — 対象機能完成後の最終検証を実行
+- [ ] `MIG-RELEASE-FLASHCART-001` — Humanが実機検証用flash cartridge可用性を判断
+- [ ] `MIG-RELEASE-README-001` — 最終テスト結果を反映してREADMEを仕上げる
 
 ### 対象外
 
@@ -2732,7 +2716,7 @@ WBS front matterのoutputsは未登録。Issueの作業チェックリストと�
 
 ### 受入条件
 
-ゲーム本体の一般受入・README・実機確認計画を確認し、Release group固有の受入を行う。
+テスト計画と最終実行が別Issueで追跡され、対象機能が受け入れ可能な状態で最終検証とHuman判断を行う。READMEに確定済みの仕様・受入結果が反映される。音楽研究の未完了をrelease parentの必須条件にしない。子IssueのClosedだけでgroup固有受入を満たしたことにしない。
 
 ### 自動検証条件
 
@@ -2759,8 +2743,78 @@ WBS-01660「テスト」の対象は未記載。#4のweb-specific testsだけで
 WBSに明示された未完了の別Issue依存はなし。frontmatter `parent`は階層情報として別に保持しdependencyにしない。完了済みWBS prerequisiteは履歴リンク、同じIssue内の前後作業はchecklist順にする。
 blocked-byのAPI登録は移行実施時に機能・権限を再確認し、承認後だけ行う。
 ---
+## `MIG-RELEASE-TEST-PLAN-001` — ゲーム全体の最終テスト計画・受入マトリクスを作成する
 
-## `MIG-RELEASE-TEST-001` — ゲーム本体の最終テスト範囲を確定して実施する
+**仮ID:** `MIG-RELEASE-TEST-PLAN-001`<br>
+**Issue種類:** 作業Issue案<br>
+**移行登録:** 未登録・ユーザー承認待ち<br>
+**推奨ラベル:** `question`（既存ラベル）<br>
+**担当区分案:** Codexが既存仕様/実装/テストから計画案を作成し、テスト範囲はユーザーが承認。GitHub assigneeは未設定。<br>
+**旧WBS ID:** `WBS-001-01660`<br>
+**親Issue候補:** MIG-RELEASE-001<br>
+**依存Issue候補:** なし。計画は機能実装と並行して先行可能<br>
+**分割・統合理由:** WBS-001-01660の曖昧な「テスト」を、事前に独立レビューできる計画成果物と、feature-complete後の実行Issueへ分割する。
+
+### 目的・背景
+
+最終検証より先に、release scope・test matrix・自動/Human検証・受入の境界を可視化する。機能完成を待たず計画・仕様判断を先行できるようにする。
+
+### 作業範囲
+
+- [ ] `RELEASE-TEST-PLAN-WBS-001-01660` — WBS-001-01660に基づき、対象機能、ROM/build、通常/固定パズル、ゲーム終了・clear・restart、soundなど既存の仕様・実装・testから確認できる範囲を一覧化する。
+- Issue #4に属するWeb固有testと一般ゲームtestの境界を明記する。Web testを全体テストの代替としない。
+- 各test itemに実行者、再現手順、期待結果、必要なROM/commit SHA、証跡先を割り当てる。仕様で確定していない対象/期待結果は推測せず判断質問にする。
+
+### 対象外
+
+最終testの実行、ゲーム仕様追加、Issue #4本文変更、未実装機能の完了判定。
+
+### 参照仕様
+
+- 現時点でWBS-001-01660にspecs参照なし。候補作成時の関連仕様は `docs/game-spec.md` 等を再確認する。
+
+### 関連実装・テスト
+
+- `tests/`
+- `Makefile`
+- `src/`
+- `docs/game-spec.md`
+- Issue #4のWeb固有検証（参照のみ）
+
+### 成果物
+
+承認待ちtest matrix（対象、方法、expected result、actor、証跡、関連Issue）と未確定事項。
+
+### 受入条件
+
+Codex案がWBS/既存仕様/実装・testに追跡可能で、ゲーム本体全体とIssue #4のWeb固有testの境界が分かる。推測した仕様を追加せず、未確定範囲に対するユーザーの採否・期待結果を記録する。
+
+### 自動検証条件
+
+候補matrixの各項目に参照先、test method、実行者、期待結果または判断待ちが揃うことを機械的にlint/表計算で確認する。ゲームtest suite自体は後続issueで実行。
+
+### Human確認条件
+
+ユーザーがrelease scope、実機検証範囲、曖昧な期待結果をレビューする。計画のユーザー承認はHumanによるゲーム実行結果とは区別する。
+
+### 必要な証跡
+
+承認済みmatrix、判断コメント/Issue記録、参照したWBS SHAと関連spec/test SHA。
+
+### 未確定事項
+
+WBS-001-01660には実行範囲・期待結果がない。固定パズルとWeb appのrelease範囲は明示承認まで確定しない。
+
+### 既存Issueとの関係
+
+Issue #4との関係は01660のWeb-specific testsだけを分ける部分重複候補。Issue #4全体に依存しない。
+
+### 依存関係の解釈
+
+先行Issueなし。実装Issueへのdependencyを設けずに計画を先行できる。承認後の最終実行Issue `MIG-RELEASE-TEST-001` はこの計画を必須先行作業とする。
+---
+
+## `MIG-RELEASE-TEST-001` — ゲーム本体の最終検証を実施して受入結果を記録する
 
 **仮ID:** `MIG-RELEASE-TEST-001`<br>
 **Issue種類:** 作業Issue案<br>
@@ -2769,24 +2823,25 @@ blocked-byのAPI登録は移行実施時に機能・権限を再確認し、承�
 **担当区分案:** Codex（範囲要判断）; GitHub assigneeはアカウント対応をユーザーが決めるまで空欄。Codex/Human区分とassigneeを同一視しない。<br>
 **旧WBS ID:** `WBS-001-01660`<br>
 **親Issue候補:** MIG-RELEASE-001<br>
-**依存Issue候補:** なし<br>
+**依存Issue候補:** MIG-RELEASE-TEST-PLAN-001、対象機能Issue、必要なHuman受入Issue（必須。詳細は依存関係一覧）<br>
 **分割・統合理由:** 同一の成果物・実行担当・検証受入に属するWBS群を、個別WBS IDを残したissue checklistへまとめる。
 
 ### 目的・背景
 
-リリース前に実施するゲーム全体テストを定義し、仕様・対応ゲーム状態ごとに結果を記録する。
+承認済みのtest matrixに従い、対象feature群が揃った後でゲーム全体の最終検証を実施し結果を保存する。計画策定とは別Issueであり、feature完了前は最終実行を開始しない。
 
 ### 作業範囲
 
-WBS「テスト」の実行範囲を先に明確化し、ROM build、通常モード、難易度、ゲームオーバー/clear/restart/音声等の該当対象を整理する。
+WBS-001-01660の実行・結果記録を担当する。事前にtest plan Issueで承認されたscopeに限定する。対象実装の完了後、ROM/build、通常モード、固定パズル、入力/UI、game over/clear/restart、sound等のmatrix項目を実行し、失敗は不具合Issueまたは既存candidateに紐付ける。
 
 **作業チェックリスト**
 
-- [ ] `WBS-001-01660` — `WBS-001-01660` テスト
+- [ ] `WBS-001-01660` — 承認済み計画に基づく最終検証を実施し、対象・期待値・結果・ROM/commit SHAを記録する。
+- web固有のPages/ブラウザtestはIssue #4で管理する。ユーザーがWeb版をrelease gateに含めると承認した場合のみ、その範囲と#4依存を別途追加する。
 
 ### 対象外
 
-Issue #4で指定されたWeb app browser/Pages testsだけで全ゲームテストを完了扱いしない。
+test plan作成（`MIG-RELEASE-TEST-PLAN-001`）、Issue #4のWebアプリ全体受入、未承認の仕様追加、実装担当Issue内の開発作業。
 
 ### 参照仕様
 
@@ -2805,33 +2860,39 @@ WBS front matterのoutputsは未登録。Issueの作業チェックリストと�
 
 ### 受入条件
 
-範囲と方法が合意され、対象ケースの結果が記録され、失敗が追跡される。
+必須先行Issueが完了し、承認済みtest matrixの対象項目がすべて実行される。期待結果、実結果、失敗/例外、commit/ROM SHA、auto/Human実施者、ログ/証跡を記録する。既知の失敗やHuman未実施があればCloseせず、次の対処と判断者を示す。
 
 ### 自動検証条件
 
-`python3 -m unittest discover -s tests`; `make` with RGBDS; test harness may need game-ROM integration coverage.
+AGENTS.mdで定めたvalidator/generator、関連テスト、ROM buildおよびmatrixの機械testを実施し、exit statusとログを保存する。ツール未使用/実機未実施を成功扱いしない。
 
 ### Human確認条件
 
-Human手動テストが含まれる場合は本人が実施。
+必須Human先行Issueの本人証跡を再取得する。matrixが指定する追加のGUI/実機/操作感確認もHuman自身が実施し、Codexは結果を補完・代行しない。
 
 ### 必要な証跡
 
-test matrix, logs, build SHA, manual results.
+承認済みmatrix、各ケースのpass/fail/skipと根拠、環境/機器、commit/ROM SHA、テストログ、Human実施者/日付/所見、未解決バグへのリンク。
 
 ### 未確定事項
 
-WBS title/fieldsに範囲がない。issue #4との重複範囲は確認後に狭める。
+WBS-001-01660の元のscopeは曖昧。最終テスト対象機能とWeb版をrelease gateにするかはtest planでユーザー判断を得る。
 
 ### 既存Issueとの関係
 
-Issue #4とはWeb向けテスト/公開説明の範囲だけが部分重複候補。#4の対象だけでゲーム全体のテスト・READMEを完了扱いしない。残存範囲と対応する重複タスクは実施前に確認する。
+WBS-001-01660とIssue #4はWeb-specific test部分だけが重複候補。一般GB game validationはこのIssueに残す。Issue #4全体をblockerにしない。
 
 ### 依存関係の解釈
 
-WBSに明示された未完了の別Issue依存はなし。frontmatter `parent`は階層情報として別に保持しdependencyにしない。完了済みWBS prerequisiteは履歴リンク、同じIssue内の前後作業はchecklist順にする。
-blocked-byのAPI登録は移行実施時に機能・権限を再確認し、承認後だけ行う。
----
+最終検証Issue自身に以下の必須先行関係を設定する（parent issueの依存は継承を仮定しない）。対象機能/独立Human受入/計画/実機可用性が未完了ならfinal testを開始せず、plan issueはこれらのfeatureと並行して実行できる。
+
+- `MIG-RELEASE-TEST-PLAN-001` — scopeと受入matrixの承認済み成果物がないと実行・結果の完全性を判定できない。
+- `MIG-GAME-BOARD-001`, `MIG-UI-001` — 基本ゲーム/入力機能が不安定なら最終結果を採用できない。
+- `MIG-PUZZLE-001`, `MIG-PUZZLE-RUNTIME-001`, `MIG-PUZZLE-VERIFY-001`, `MIG-PUZZLE-VERIFY-HUMAN-001` — fixed-puzzle親固有受入、runtime、検証group/Human受入を最終対象にする。親Issueの依存を子へ継承しない。
+- `MIG-SOUND-001`, `MIG-BGM-001`, `MIG-SOUND-RUNTIME-001`, `MIG-SOUND-RUNTIME-BGM-001`, `MIG-SOUND-RUNTIME-SFX-001`, `MIG-BGM-HUMAN-LISTEN-001` — sound/BGM親固有受入、runtime group/個別event routing、BGM最終聴取を確認後に全体testを行う。親Issueの依存は自動継承しない。
+- `MIG-RELEASE-FLASHCART-001` — Humanによる機器可用性判断がないと、承認済みmatrixの実機範囲を確定できない。
+
+音楽研究・Maple Leaf Rag実験はproduction/release必須とする明確な根拠がないためblockerに含めない。Issue #4は関連候補であり、Web版をrelease gateに含むか承認されるまで全体dependencyにしない。
 
 ## `MIG-RELEASE-FLASHCART-001` — 実機検証用フラッシュカートの有無と方針を判断する
 
@@ -2913,7 +2974,7 @@ blocked-byのAPI登録は移行実施時に機能・権限を再確認し、承�
 **担当区分案:** Codex; GitHub assigneeはアカウント対応をユーザーが決めるまで空欄。Codex/Human区分とassigneeを同一視しない。<br>
 **旧WBS ID:** `WBS-001-01662`, `WBS-001-01664`<br>
 **親Issue候補:** MIG-RELEASE-001<br>
-**依存Issue候補:** なし<br>
+**依存Issue候補:** MIG-RELEASE-TEST-001（必須）<br>
 **分割・統合理由:** 同一の成果物・実行担当・検証受入に属するWBS群を、個別WBS IDを残したissue checklistへまとめる。
 
 ### 目的・背景
@@ -2953,7 +3014,7 @@ WBS front matterのoutputsは未登録。Issueの作業チェックリストと�
 
 ### 受入条件
 
-目的の利用者がsetup/build/run/operation/source-of-truth informationを誤解なく参照し、ユーザーが求めた最終版内容が揃う。
+ゲーム全体の承認済み最終test結果・実行環境・既知制限がREADMEに正確に反映され、リンクとbuild手順が検証される。WBS-001-01664の範囲は維持し、Issue #4のWeb sectionはWeb作業が確定した部分だけ連携する。
 
 ### 自動検証条件
 
@@ -2977,9 +3038,7 @@ Issue #4とはWeb向けテスト/公開説明の範囲だけが部分重複候�
 
 ### 依存関係の解釈
 
-WBSに明示された未完了の別Issue依存はなし。frontmatter `parent`は階層情報として別に保持しdependencyにしない。完了済みWBS prerequisiteは履歴リンク、同じIssue内の前後作業はchecklist順にする。
-blocked-byのAPI登録は移行実施時に機能・権限を再確認し、承認後だけ行う。
----
+必須先行Issueは `MIG-RELEASE-TEST-001`。最終の対象範囲、実行結果、ROM/commit SHA、既知の問題を受け取ってREADMEの最終版に反映する。READMEの下書き準備は先行可能だが、受入結果が欠ける状態では最終化/受入をしない。テストIssueが未完了ならREADMEは古い結果を固定するリスクがあるためblockする。
 
 ## `MIG-PHASE-ALIGN-001` — main/workの変更を保全して作業基準ブランチを整える
 
@@ -3017,7 +3076,7 @@ force push/rebase/reset、履歴/資料の削除、Pages publish、mainの直接
 
 ### 成果物
 
-移行Sub-issueの作業結果と、以下に記載する受入/証跡をまとめた監査記録。
+移行記録、逐次登録台帳、GitHub再取得結果、未完了131 ID全件の移行先、完了642 IDの履歴参照と既存Human証跡、Human未完了作業の担当/条件/証跡手順をまとめる。ゲーム開発作業自体の完了は要求しない。
 
 ### 受入条件
 
@@ -3083,11 +3142,11 @@ blocked-byのAPI登録は移行実施時に機能・権限を再確認し、承�
 
 ### 成果物
 
-移行Sub-issueの作業結果と、以下に記載する受入/証跡をまとめた監査記録。
+移行記録、逐次登録台帳、GitHub再取得結果、未完了131 ID全件の移行先、完了642 IDの履歴参照と既存Human証跡、Human未完了作業の担当/条件/証跡手順をまとめる。ゲーム開発作業自体の完了は要求しない。
 
 ### 受入条件
 
-新規Issue件数と作成番号を再取得し、未完了131 ID/110 task/21 groupを漏れなく対応、完了642 IDsをhistory only保持する。
+GitHubの全Open/Closed対象Issueを再取得し、未完了131 ID（task110/group21）すべての移行先・担当・完了条件・証跡条件を照合する。完了642 IDと既存Human証跡は履歴参照可能に保持し、未完了Human作業は本人結果未提供の状態のままIssueへ移す。登録結果と対応表の同期・全件照合を記録し、移行結果のレビューを受ける。BGM制作/試聴、未実装機能の実機確認、研究完了、ゲームreleaseはこの移行Issueの受入条件にしない.
 
 ### 自動検証条件
 
@@ -3129,11 +3188,11 @@ blocked-byのAPI登録は移行実施時に機能・権限を再確認し、承�
 
 ### 目的・背景
 
-最終登録/照合済みのIssue setを使って、進捗管理の正本をWBSからGitHub Issuesへ一度だけ安全に切り替える。
+登録済みIssueとWBSの最終照合をfreeze下で完了し、切替前検証とユーザー承認を得た後、進捗管理の正本を一度だけ安全に切り替える。
 
 ### 作業範囲
 
-freeze window、WBS hash/ID/state diff、AGENTS/PROJECT workflow update, WBS archive link, generated report/validator/test/CI history handling and docs policy.
+WBSと移行先ゲームIssueの進捗freeze、WBS最終SHA/ハッシュと全Issue API snapshot、全件/親子/依存/Human条件/証跡/テスト/運用文書の切替前検証、ユーザー切替承認、承認済み運用文書の通常commit反映、成立記録作成。
 
 ### 対象外
 
@@ -3154,11 +3213,11 @@ freeze window、WBS hash/ID/state diff、AGENTS/PROJECT workflow update, WBS arc
 
 ### 成果物
 
-移行Sub-issueの作業結果と、以下に記載する受入/証跡をまとめた監査記録。
+移行記録、逐次登録台帳、GitHub再取得結果、未完了131 ID全件の移行先、完了642 IDの履歴参照と既存Human証跡、Human未完了作業の担当/条件/証跡手順をまとめる。ゲーム開発作業自体の完了は要求しない。
 
 ### 受入条件
 
-WBS final snapshot is immutable/history-reachable; mapping fully matches open/closed candidate issues; no dual updating remains; the new source-of-truth directions are accurate.
+ユーザー承認後に限り、WBS/Issue双方をfreezeし、基準SHA・ハッシュ/API snapshot・全件照合・Human条件/既存証跡・親子/依存・運用変更案を検証して運用文書を反映する。成立記録にUTC日時、対象branch/commit SHA、WBS最終SHA/全ファイルSHA-256、mapping commit/blob SHA/SHA-256、GitHub API取得日時/件数/Open-Closed/グラフ監査結果、承認permalink、未完了Human作業一覧と進捗再開時刻を含める。未完了ゲーム作業や新規Human実施結果は切替条件にしない。すべて揃い、Issues唯一の進捗正本を宣言してからゲーム進捗を再開する。
 
 ### 自動検証条件
 
@@ -3166,15 +3225,15 @@ validate final WBS snapshot and CSV, issue GET/search, CI checks, `git diff --ch
 
 ### Human確認条件
 
-切替そのものにユーザーの明示承認を得る。
+移行内容のレビューとは別に、cutover前検証結果を示してユーザーの明示切替承認を得る。未完了ゲームの実機/GUI/試聴結果は要求せず、既存Human証跡の保持と未完了Human条件の正確なIssue移行を確認する。
 
 ### 必要な証跡
 
-before/after SHA, frozen WBS archive commit, updated operation docs, check logs, approval record.
+成立UTC日時、対象branchと運用文書commit SHA、WBS最終commit SHA/総合SHA-256、mapping commit/blob SHA/SHA-256、GitHub API snapshot日時・ページ/Issue件数・状態/親子/依存の照合結果、既存Human証跡の履歴参照、未完了Human作業一覧、ユーザー承認permalink、進捗更新再開時刻。
 
 ### 未確定事項
 
-切替日/停止期間/Issue states and permissions owner; only after complete migration registration.
+切替日・停止期間・移行後の担当体制。切替成立とIssue #1 closeは別判定とし、#1は親固有受入とユーザー承認を得るまでcloseしない。
 
 ### 既存Issueとの関係
 
@@ -3220,11 +3279,11 @@ blocked-byのAPI登録は移行実施時に機能・権限を再確認し、承�
 
 ### 成果物
 
-移行Sub-issueの作業結果と、以下に記載する受入/証跡をまとめた監査記録。
+移行記録、逐次登録台帳、GitHub再取得結果、未完了131 ID全件の移行先、完了642 IDの履歴参照と既存Human証跡、Human未完了作業の担当/条件/証跡手順をまとめる。ゲーム開発作業自体の完了は要求しない。
 
 ### 受入条件
 
-一致率100%、例外が明示、必要なHuman結果あり、レビュー/承認を保存し、Issue #1をユーザーがClose可能と判断する。
+切替後に全Issue/WBS ID/状態/担当/条件/証跡/親子/依存/台帳を再取得・監査し、完了642 IDと既存Human証跡を保持、未完了Human作業を未完了として維持した移行結果をユーザーが受け入れる。未完了ゲーム作業のHuman結果は条件にしない。Issue #1のcloseは独立した親受入・承認判断とする。
 
 ### 自動検証条件
 
@@ -3232,15 +3291,15 @@ re-run final audit scripts, validation/generator/suite; API re-fetch all created
 
 ### Human確認条件
 
-Human実機/GUI/listening and final release assessment must be submitted by reviewer.
+ユーザーは移行記録・例外・運用切替成立をレビューする。ゲーム側Human作業が未完了でも移行受入を妨げない。
 
 ### 必要な証跡
 
-audit report, result table, issue API snapshot, test/CI SHA, human acceptance record.
+監査報告、全件対応表、GitHub API snapshot、検証/CI SHA、既存Human証跡の参照、未完了Human条件の保持結果、ユーザー移行受入permalink。
 
 ### 未確定事項
 
-final acceptance authority stays with user; Issue #1 is never auto-closed.
+Humanが実施すべき未完了ゲーム作業は結果がなくても正確な受入条件/手順/証跡/担当を保持して未完了で引き継げばよい。移行受入にゲーム作業の結果を要求しない。Issue #1のCloseは本Issueの切替成立と別判定であり、親固有受入と明示的ユーザー承認後だけ行う。
 
 ### 既存Issueとの関係
 
@@ -3256,16 +3315,16 @@ blocked-byのAPI登録は移行実施時に機能・権限を再確認し、承�
 
 ### WBS parentから提案するSub-issue階層
 
-正式Sub-issue候補は、この表の32 edge。parentとdependencyは別に扱う。
+設計レビュー反映後の正式Sub-issue候補は32 edge（WBS候補38件中の親子関係）。6件はroot。parentとdependencyは別に扱う。`MIG-MUSIC-RESEARCH-001` は独立rootで `MIG-BGM-001` とは関連Issueのみ。
 - `MIG-PUZZLE-001` ← children: `MIG-PUZZLE-MODE-SPEC-001`, `MIG-PUZZLE-DATA-SPEC-001`, `MIG-PUZZLE-GEN-001`, `MIG-PUZZLE-CONTENT-001`, `MIG-PUZZLE-RUNTIME-001`, `MIG-PUZZLE-VERIFY-001`
 - `MIG-PUZZLE-VERIFY-001` ← children: `MIG-PUZZLE-VERIFY-CODEX-001`, `MIG-PUZZLE-VERIFY-HUMAN-001`
 - `MIG-SOUND-001` ← children: `MIG-BGM-001`, `MIG-SFX-001`, `MIG-SOUND-RUNTIME-001`
-- `MIG-BGM-001` ← children: `MIG-BGM-CODEX-SUPPORT-001`, `MIG-BGM-HUMAN-CREATE-001`, `MIG-BGM-HUMAN-REVIEW-001`, `MIG-BGM-CODEX-INTEGRATE-001`, `MIG-BGM-HUMAN-LISTEN-001`, `MIG-MUSIC-RESEARCH-001`
+- `MIG-BGM-001` ← children: `MIG-BGM-CODEX-SUPPORT-001`, `MIG-BGM-HUMAN-CREATE-001`, `MIG-BGM-HUMAN-REVIEW-001`, `MIG-BGM-CODEX-INTEGRATE-001`, `MIG-BGM-HUMAN-LISTEN-001`
 - `MIG-MUSIC-RESEARCH-001` ← children: `MIG-MUSIC-ARRANGEMENT-001`, `MIG-MUSIC-16SEC-LISTEN-001`
 - `MIG-MUSIC-ARRANGEMENT-001` ← children: `MIG-MUSIC-ARRANGEMENT-LISTEN-001`, `MIG-MUSIC-STRUCTURE-LISTEN-001`, `MIG-MUSIC-FULLSONG-E2E-001`, `MIG-MUSIC-FULLSONG-LISTEN-001`, `MIG-MUSIC-ROM-LAYOUT-001`, `MIG-MUSIC-TEMPO-RETEST-001`
 - `MIG-MUSIC-ROM-LAYOUT-001` ← children: `MIG-MUSIC-ROM-LAYOUT-CODEX-001`, `MIG-MUSIC-ROM-LAYOUT-LISTEN-001`
 - `MIG-SOUND-RUNTIME-001` ← children: `MIG-SOUND-RUNTIME-BGM-001`, `MIG-SOUND-RUNTIME-SFX-001`
-- `MIG-RELEASE-001` ← children: `MIG-RELEASE-TEST-001`, `MIG-RELEASE-FLASHCART-001`, `MIG-RELEASE-README-001`
+- `MIG-RELEASE-001` ← children: `MIG-RELEASE-TEST-PLAN-001`, `MIG-RELEASE-TEST-001`, `MIG-RELEASE-FLASHCART-001`, `MIG-RELEASE-README-001`
 
 ### 明示WBS `depends_on` の移行判断
 
@@ -3277,6 +3336,7 @@ blocked-byのAPI登録は移行実施時に機能・権限を再確認し、承�
 | `WBS-001-01752` → `WBS-001-01751` | `MIG-MUSIC-FULLSONG-E2E-001` → `履歴` | 完了済みWBSのhistory link。GitHub blocked-byなし。 |
 | `WBS-001-01753` → `WBS-001-01752` | `MIG-MUSIC-FULLSONG-LISTEN-001` → `MIG-MUSIC-FULLSONG-E2E-001` | 異なる未完了Issueへのformal blocked-by候補。 |
 | `WBS-001-01754` → `WBS-001-01752` | `MIG-MUSIC-ROM-LAYOUT-001` → `MIG-MUSIC-FULLSONG-E2E-001` | 異なる未完了Issueへのformal blocked-by候補。 |
+| `WBS-001-01754` → `WBS-001-01752` を実作業へ明示 | `MIG-MUSIC-ROM-LAYOUT-CODEX-001` → `MIG-MUSIC-FULLSONG-E2E-001` | 親group依存は子に継承されないため、実作業Issueにも必須依存を設定。 |
 | `WBS-001-01757` → `WBS-001-01756` | `MIG-MUSIC-ROM-LAYOUT-CODEX-001` → `履歴` | 完了済みWBSのhistory link。GitHub blocked-byなし。 |
 | `WBS-001-01758` → `WBS-001-01757` | `MIG-MUSIC-ROM-LAYOUT-CODEX-001` → `MIG-MUSIC-ROM-LAYOUT-CODEX-001` | 同一Issue内のchecklist順序。self-dependencyは作らない。 |
 | `WBS-001-01759` → `WBS-001-01758` | `MIG-MUSIC-ROM-LAYOUT-CODEX-001` → `MIG-MUSIC-ROM-LAYOUT-CODEX-001` | 同一Issue内のchecklist順序。self-dependencyは作らない。 |
@@ -3288,16 +3348,16 @@ blocked-byのAPI登録は移行実施時に機能・権限を再確認し、承�
 - WBS `blocked_by` は全773件でなし。WBS `source_wbs` は全773件で空であり、現行のparent/depends_onやIssue hierarchyに使用しない。
 - 完了済みWBS prerequisite はsha固定されたhistory reference。WBS `parent` はIssue階層案を決める独立入力。
 - Fixed puzzleのspec→generator→content/runtime→verificationに追加する段階依存は作業順序案であり、現在のWBSに明記されたdependencyではない。approvalで依存要否を決めてからAPI登録する。
-- `MIG-MUSIC-FULLSONG-LISTEN-001`と`MIG-MUSIC-ROM-LAYOUT-001`は明示WBS dependencyに基づくblocked-by候補。ROM layout codex issue内の01757→01758→01759は同一issue checklist順。Human 01760はCodex layout後。
+- `MIG-MUSIC-FULLSONG-LISTEN-001`と`MIG-MUSIC-ROM-LAYOUT-001`は明示WBS dependencyに基づくblocked-by候補。ROM layout実作業の`MIG-MUSIC-ROM-LAYOUT-CODEX-001`にもE2E dependencyを直接設定し、parentからの自動継承は仮定しない。01757→01758→01759は同一issue checklist順、Human 01760はCodex layout後。
 
 ## 後続Sub-issue案（Issue #1配下）
 
 | 仮ID | タイトル | 目的/受入条件 | 依存 |
 |---|---|---|---|
 | `MIG-PHASE-ALIGN-001` | main/workの変更を保全して作業基準ブランチを整える | 承認された方針に沿ってmain固有2コミットとwork固有8コミットを失わず、統合候補を再現可能に検証する。 Acceptance: 両branchのunique commitが到達可能で、最新WBS 773件を保持し、main既存migration recordを歴史として残し、統合した場合のテスト/validator結果が記録される。 | ユーザー承認 |
-| `MIG-PHASE-REGISTER-001` | 承認済み移行計画からIssueを登録して全件照合する | 本格移行承認後、安定仮IDを使い未完了WBS候補をissue/register/reconcileし、必要なSub-issueとdependencyを構成する。 Acceptance: 新規Issue件数と作成番号を再取得し、未完了131 ID/110 task/21 groupを漏れなく対応、完了642 IDsをhistory only保持する。 | MIG-PHASE-ALIGN-001 |
-| `MIG-PHASE-CUTOVER-001` | GitHub Issues正本への切替とWBS履歴化を実施する | 最終登録/照合済みのIssue setを使って、進捗管理の正本をWBSからGitHub Issuesへ一度だけ安全に切り替える。 Acceptance: WBS final snapshot is immutable/history-reachable; mapping fully matches open/closed candidate issues; no dual updating remains; the new source-of-truth directions are accurate. | MIG-PHASE-REGISTER-001 |
-| `MIG-PHASE-ACCEPT-001` | 移行結果の最終検証・ユーザー受入を完了する | 登録と切替後にGitHubから実体を全件取得し、Mapping, hierarchy, dependencies, human evidence, user approvalを確認する。 Acceptance: 一致率100%、例外が明示、必要なHuman結果あり、レビュー/承認を保存し、Issue #1をユーザーがClose可能と判断する。 | MIG-PHASE-CUTOVER-001 |
+| `MIG-PHASE-REGISTER-001` | 承認済み移行計画からIssueを登録して全件照合する | 本格移行承認後、安定仮IDを使い未完了WBS候補をissue/register/reconcileし、必要なSub-issueとdependencyを構成する。 Acceptance: GitHubの全Open/Closed対象Issueを再取得し、未完了131 ID（task110/group21）すべての移行先・担当・完了条件・証跡条件を照合する。完了642 IDと既存Human証跡は履歴参照可能に保持し、未完了Human作業は本人結果未提供の状態のままIssueへ移す。移行結果に対するユーザー承認を保存する。BGM制作/試聴、未実装機能の実機確認、研究完了、ゲームreleaseはこの移行Issueの受入条件にしない。 | MIG-PHASE-ALIGN-001 |
+| `MIG-PHASE-CUTOVER-001` | GitHub Issues正本への切替とWBS履歴化を実施する | Cutover前にWBS/移行先のゲーム進捗をfreezeし、final SHA/hashとIssue snapshotを固定、差分/全件/階層/依存/Human条件/既存Human証跡/運用文書を検証する。ユーザーが切替を承認した後に限り、source-of-truth文書を反映し、記録項目一式を残して切替成立を宣言する。ゲーム側の未完了Human作業結果は要求しない。 | MIG-PHASE-REGISTER-001 |
+| `MIG-PHASE-ACCEPT-001` | 移行結果の最終検証・ユーザー受入を完了する | Cutover後の全件監査を行い、WBS履歴/既存Human証跡/未完了Human条件・担当/受入・証跡・Issue状態/階層/依存/台帳を照合し、移行結果をユーザーが受入する。ゲーム開発の完了や新規Human実施結果は移行受入に含めない。Issue #1のCloseは別途、親固有条件の評価とユーザー承認を得た後に行う。 | MIG-PHASE-CUTOVER-001 |
 
 - 今回、実際に作成するのはIssue #3の設計成果だけ。上記4件は承認後に#1配下へ登録する後続Issue案であり未登録。
 
@@ -3331,76 +3391,105 @@ Close an individual issue only after scope/acceptance, required auto tests, Huma
 
 ## 移行実施手順・安全な再開
 
-1. Issue #3 design review, including this candidate document and mapping CSV.
-2. User approves candidate count, content, human role splits, existing #4 overlap, dependencies, and work/main policy.
-3. Create four migration-operation Sub-issues under #1; record their official numbers and order.
-4. If approved, preserve main/work branches with backup refs and a non-destructive worktree. Integrate main history into work only by a normal merge on an integration branch; resolve migration-doc add/add by retaining main version in history and current work report as current, without losing any unique commits. Validate the 5 old-main errors are corrected by the work validator on the integrated tree.
-5. Re-read WBS at the final target SHA. No WBS diff from approved `051282e` to current `fc1919f`; if state/ID/actor/parent/dependency/criteria changes at migration time, stop, recalculate, and request approval for new baseline/impact.
-6. Freeze WBS changes for an agreed short window. Store final SHA/ID list; inspect ID/status/type/actor and candidate vs issue mapping diff.
-7. Search exact `MIG-...` IDs in all Open/Closed issues before each POST. Create the parent/work issues sequentially only after approval. Put stable MIG ID, old WBS IDs, user-facing issue body, and history references in each issue.
-8. Immediately append each response number to a staging migration ledger/CSV and re-fetch the created issue. After timeout, search/re-fetch by stable MIG ID before retrying POST. Never blind-retry a create.
-9. GET subissue list before POST; add only if missing and if existing parent is correct. Verify each `parent_issue_url`. Add dependency with official endpoint only after GET check; no self/cycle. If write capability is not available at execution, retain relationship in body and stop for permission/user decision.
-10. Update CSV issue numbers from re-fetched GitHub state; re-sync created issue body hashes, labels, parent/dependency and Open/Closed status.
-11. Compare 773 unique base WBS IDs: 642 complete → history only, 131 incomplete → candidate issue/checklist, including 110 tasks/21 groups and split mapping; reconcile #4 exact web-specific overlap separately.
-12. User reviews resulting issues, group acceptance, human steps, issue states/links. Do not cut over progress source before explicit acceptance.
-13. In a separate cutover window, freeze and hash WBS; compare to approved baseline; only after successful full reconciliation update AGENTS/PROJECT and archive WBS by normal commit. Keep docs specifications as source of truth. Do not dual update WBS/Issues during the window.
-14. Run final API, graph, WBS archive/hash, CI/tests, links, human evidence checks. User accepts. Close #1 only with explicit user approval.
+1. 本Issueの移行計画、候補本文、CSV、Issue #4の境界、未確定事項をユーザーがレビューする。
+2. ユーザーが候補件数・本文・担当分離・親子・依存・main/work整合方針・登録/切替手順を承認する。承認前は作業Issueを大量登録しない。
+3. 承認後、Issue #1配下に移行運営用Sub-issue 4件を登録し、GETで正式parentを検証する。
+4. 専用のbranch整合作業でmain/work固有履歴を保全し、ユーザー承認済みの通常merge方針のみ実施する。rebase/force/resetは行わない。今回は統合しない。
+5. 移行直前のwork WBS最終SHAを承認基準`051282e0a28a69c07f7295579cbee37959c73506`と比較する。ID/status/actor/parent/dependency/本文/完了条件/証跡に差があれば登録を止め、CSV/候補/集計を更新して基準変更の影響を示しユーザー再承認を得る。
+6. 登録用の短期freezeに入り、WBSと候補Issueのゲーム進捗更新を双方停止する。commit/blob SHA、WBSファイル一覧/hash、対応表hash、全対象IssueとOpen/Closed/本文/comments/assignee/親子/依存のAPI snapshotをページ総数付きで固定する。移行運営Issueの監査コメントのみ進捗更新と分離して許可する。
+7. 候補ごとにstable MIG ID/WBS IDs/body hash/親依存を台帳へ`intent`として保存し、commitする。Issue searchとOpen/Closed全件listをページネーションして候補ID・旧WBS・作業範囲を照合し、二重登録がないことを確認する。
+8. 親候補/rootから1件ずつPOSTする。各成功直後にissue number/URL/response/timeを台帳commitし、GET本文と状態を検証する。台帳への記録を完了してから次候補へ進む。同時登録は禁止する。
+9. Issue #4はWeb固有test/READMEの部分重複として照合し、同一task全体を#4へ二重登録しない。#4で完了済みと確認されていない範囲は別Issueに残し、既存Issue番号を実在確認後のみ記録する。
+10. Sub-issue/依存登録前にGETし、欠落している合意済み関係だけを追加して再GETする。WBS parentをSub-issue、depends_onをdependencyとして別々に扱い、parent dependencyの子への継承を仮定しない。自己依存/循環なしを確認する。
+11. 実Issue番号/URL/状態/親/依存をAPIの再取得結果からCSVへ同期してcommitする。POST後CSV更新失敗時は登録を再実行せず、既存Issue/ledgerから番号と関係を復元する。
+12. 全IssueをOpen/Closed両状態・全ページから再取得し、仮ID/WBS IDs/本文/状態/親子/依存/コメント/証跡リンクを照合する。全件、完了履歴、既存Human証跡、未完了131 ID/110 task/21 group、Human未完了条件、統合/分割/#4境界を監査する。
+13. 登録結果をユーザーがレビューする。不一致や要件不足はIssue/CSVを監査付きで修正し、ユーザーが登録状態を承認する。ここでもWBSは唯一の進捗正本であり、候補Issueをゲーム進捗更新に使わない。
+14. 別のcutover freezeを開始し、WBSと対象Issueのゲーム進捗を停止。再び最終SHA/hash/API snapshotと差分を固定し、親子/依存/Human条件/証跡/運用文書/必要な検証を照合する。結果をユーザーが明示承認するまで切替しない。
+15. 承認済み運用文書を通常commitで更新し、A-Eに記載した成立記録を保存する。切替成立はIssue #1のCloseと別判定。
+16. 承認された方法でWBSを履歴化し、旧WBS ID・状態・Human証跡・commitへのリンクを保つ。schema/reports/tools/tests/CIの停止・履歴化は承認済み変更に限る。docs/*.mdは仕様正本のまま。
+17. GitHub Issuesを全ページ再取得して切替後監査を行い、Issueを唯一の進捗正本として運用開始する。未完了ゲーム/Human作業は未完了のまま保つ。
+18. 移行結果と切替後監査をユーザーが受入れた後、親固有受入を別評価する。Issue #1のCloseは明示的なユーザー承認後のみ行う。
 
-### Partial success, retry and recovery
+### 大量登録台帳・重複防止・再実行
 
-- Stable MIG ID + WBS IDs are duplicate keys. Before each creation, search all states and inspect exact stable ID/body; a title match alone is not sufficient.
-- Record create operation response immediately in a durable ledger/CSV. Store final target issue number and server URL, current state, parent and dependencies. Commit ledger checkpoints per batch if approved.
-- If create POST response is lost, do GET/search on all issue pages and exact MIG ID; do not re-send until absence is confirmed. Respect rate limit/Retry-After and back off. Separate HTTP network/proxy failure, 401/403 permission, validation 422, and rate-limit errors.
-- For successful issue create but failed CSV update: reconstruct the CSV from exact MIG ID and API GET; preserve the issue number, do not recreate. For CSV update but failed subissue/dependency: GET relationship, add idempotently only when absent.
-- Before cutover: pause and preserve all created open issues and mappings; post an audit comment that migration batch is paused. Correct issue body/update in place. Detach a demonstrably wrong relation only after review, preserving audit. Do not delete/close automatically.
-- If cutover validation fails before switch, keep WBS as authoritative and postpone switch. If a post-cutover blocking defect appears, stop issue updates, restore the immutable archived WBS snapshot as a temporary source by a normal forward commit, record why, and require user approval before restarting; do not force-push or keep two authoritative trackers.
+登録台帳案は`reports/wbs-github-issues-migration-ledger.csv`（Issue #3では作成しない）。一行にmigration batch、stable MIG ID、旧WBS ID list、normalized body SHA-256、親/依存、状態（intent/post-response/verified/relations-verified/mapping-synced）、試行日時、API issue number/URL、GET結果、response class、CSV反映commit、pagination cursor/全ページ件数を記録する。秘密情報は台帳へ含めない。POST前にintent rowを通常commitし、POST結果ごとにledgerをcommitする。registrarは単一担当/lockとし同じ候補の並行POSTを防ぐ。
 
-## 正本切替条件とWBS履歴
+POST応答が失われた場合は、stable MIG IDでOpen/Closedを含むIssue検索をし、続けて公式Issue list APIを`state=all`かつ全ページpaginationで再取得する。MIG ID、旧WBS IDs、本文scope/body hash、親/関係を照合し、既存候補を確認できたらGETの番号・URL・状態を台帳とCSVへ復旧し、再POSTしない。検索に出ないことだけでは不存在とみなさない。全ページが成功し最新一覧を照合しても登録有無が曖昧、権限/応答/ページが欠ける場合はPOSTを再試行せず停止し、GitHub状態とledgerを保全して判断を得る。再POSTできるのは全ページ取得・検索・仮ID/WBS/scope照合のすべてが成功し、候補の不存在を確定できたときだけとする。
 
-Until explicit user acceptance, `wbs/tasks/*.md` remains progress source. After migration, GitHub Issues only becomes progress source; `docs/*.md` remains specification source. Proposed history treatment: keep `wbs/tasks/` unchanged in an archival path/commit or preserve the exact source tree and SHA; keep WBS IDs as searchable references in every issue; retain `wbs/schema.md`, `reports/wbs.md`, tools/tests/CI until final switch verification and a separate user-approved cleanup/change. Disable dual updates at an announced freeze point, store final WBS snapshot hash/SHA, compare full ID/status/actor/parent/dependency/data before switch, and record switch approval. No deletion or tool/CI retirement in Issue #3.
+CSV更新失敗時はGitHub API/ledgerから実Issue番号を再同期する。親子/依存追加失敗時はGETで実状態を取得してから不足関係だけを冪等に追加する。rate limitはRetry-Afterを尊重し、network/proxy、401/403 authentication/permission、422 validation、partial responseを区別する。解消しない場合は再試行せず停止する。作成済みIssueを部分成功時に自動close/deleteしない。
 
-## Branch alignment recommendation
+## 正本切替条件とWBS履歴（レビュー修正版）
 
-- Current progress/migration source stays `work` because it has approved WBS and latest sound/validator/doc artifacts. Keep `main` as existing public/default/release ref until user approves a separate integration/release decision.
-- Record existing refs: common ancestor `fdad97ff2d0710b79b627a47fcbda1c883ada27a`, main unique commits `e43f291...`, `2a5fbcbc...` (2), work unique commits 8 including validator fixes, current Issue #2 docs, music and WBS additions. Do not replace work with main.
-- When aligned, make backup refs, merge main into a temporary integration branch based on current work with ordinary merge, retain both commit sets and work-only WBS/music/assets/tests/workflow. Resolve docs with current work report + explicit provenance of main historic document, not by overwrite.
-- Compare commit reachability/changed files, re-run work validator/generator/full tests; confirm the five old-main reference errors are no longer present. Only after accepted validation push a normal fast-forward on work; switch main/default or Pages settings only via separate approval and PR/merge plan.
-- If merge cannot cleanly preserve both versions, stop without deleting branches; save merge tree in a review branch and resolve through a user-approved patch. Restore from refs using new commits, never rebase/reset/force-push.
+### A. 移行準備
 
-## GitHub functionality / permission recheck
+`wbs/tasks/*.md` は唯一の進捗正本。登録済みの移行先Issueは候補・照合準備状態であり、ゲーム開発進捗の更新には使わない。移行運営Issueへの登録ログ/監査コメントはゲーム進捗から分離する。完了642 WBSと既存Human証跡は履歴として保持し、未完了131 IDのHuman作業は未完了のまま条件・担当・証跡をIssueへ移す。
 
-- Repository issue search returned only #1–#4 (Open #1/#3/#4; Closed #2). #3 is Open. #2 is Closed. All current states fetched from GitHub, not inferred from the CSV.
-- Current repository label GET returned nine stock labels: `bug`, `documentation`, `duplicate`, `enhancement`, `good first issue`, `help wanted`, `invalid`, `question`, `wontfix`. Candidate labels use only existing `enhancement`, `documentation`, or `question`; label creation/assignment was not exercised because no issue was being created.
-- GitHub connector exposes issue create/update/comment, search/status fetch and label add tools; actual creation/update/label write is deliberately not exercised in design phase. Comments are the only new write planned for this task.
-- Official REST Sub-issues GET shows #2 Closed and #3 Open under #1; both have parent URL #1. #3 association was already created with official REST POST in this task context and was re-read. Repository GitHub App metadata reports `issues: write`; comment posting will also validate current comment-write path.
-- Official REST dependency GET for #3 `blocked_by` and `blocking` returned empty arrays. Official GitHub docs describe GET/POST dependency endpoints and label, issue, and sub-issue endpoints. No dependency write was tested because no meaningful issue relationship should be created just to test permissions.
-- GitHub REST read endpoints used in this task succeeded. If an actual write later returns 403, distinguish permission from network/transport failure; do not claim dependency creation capability based on GET.
+### B. 切替準備・freeze
 
-## Verification evidence
+合意したfreeze時点でWBSと移行先候補Issue双方のゲーム進捗更新を停止する。移行Issueへの監査報告だけは許可し、ゲーム側の進捗、受入条件、Human結果更新とは区別する。次を固定する。
 
-- Latest refs fetched: `main=2a5fbcbc396c38c3ced8983751dd93b4f8583897`, `work=fc1919f850d3f933d314ee880a3d0de0441e2fe6`; local Issue3 worktree HEAD/`origin/work` both `fc1919f...`.
-- Approved WBS basis: work `051282e0a28a69c07f7295579cbee37959c73506`. `git diff 051282e..fc1919f -- wbs/tasks reports/wbs.md` is empty. Therefore no new baseline SHA request is needed; do final WBS re-scan at execution time.
-- Work base: 773 unique items; complete 642, incomplete 131, group 128/task 645, incomplete group/task 21/110; incomplete Codex/Human tasks 100/10. Main `2a5fb...`: 769, complete 640/incomplete 129, group127/task642, incomplete group/task20/109, Codex/Human task100/9.
-- Incomplete WBS: 21 group and 110 task; current incomplete task fields have generic completion condition 110/110, no registered evidence 110/110, and `evidence_required=true` with no registered evidence 110/110. Work issue2 historical all-task counts: 517 generic completion, 514 evidence unregistered, 100 evidence_required true+unregistered.
-- WBS `actor_review_required` key is absent in all 773 items (0 present, 0 true); `blocked_by` and `source_wbs` arrays empty in all items. Do not read absence as `false`/a current dependency.
-- Existing work tree shows partial implementation risk: first-mine call passes cursor index but excludes only that cell; fixed puzzle implementation is not in `src/`; sound manager/BGM/SFX low-level routines and cursor SFX exist, while production cue wiring and specified outputs still need verification. Several supporting music pipeline tools/tests exist for work already underway. WBS status not changed.
-- Issue #4 is `[Web]` and requires fixed ROM browser load, PC/iPhone controls, Pages deployment, web-specific auto tests and web publication docs. WBS 01660 is generic and 01664 is final README; only the web-specific subset may overlap. Both remain separately tracked pending exact scope; Issue #4 was not changed.
-- Related Issue #2 final acceptance is [issuecomment-7311018009](https://github.com/ak-sekine/pocket-sweeper/issues/2#issuecomment-7311018009): #2 completed/closed, work baseline `051282e...` approved; old 769 condition adjusted. Historic contrary status lines in the Issue2 report refer to the time of its initial task.
+- 対象ブランチ名、Git commit SHA、`wbs/tasks/`全体のファイル名一覧と各blob SHA/総合SHA-256。
+- 対応表のSHA-256とcommit/blob SHA、候補本文・運用文書のSHA。
+- GitHub APIで取得した対象Issue全件（Open/Closed）、本文、コメント、assignee、labels、親子、依存、取得時刻、ページ総数/件数。
+- 移行基準SHAとの差分、完了642履歴・既存Human証跡・未完了131 IDの対応関係。
 
+freeze中にWBSまたはゲームIssueが更新されたらfreezeは無効。登録を停止し、更新前後のSHA/API snapshotを保存、差分を対応表と候補本文へ反映し、ID/状態/担当/親/依存/完了条件/Human条件を再検証する。基準に影響する変更はユーザーの再承認を得た後で新しいfreezeを開始する。登録後レビュー期間中もWBSは唯一の正本であり、変更があれば該当Issueを特定して修正し、全体の差分監査と必要なユーザー再承認が済むまでcutoverしない。
+
+### C. 切替前検証と承認
+
+cutover前に、全WBS対応、完了642履歴、既存Human証跡、未完了Human条件/担当/証跡、全task/group作業項目、統合/分割、#4境界、親子・依存・cycle、Open/Closed状態、Issue本文・コメント・台帳を照合する。AGENTS/PROJECT/関連文書の切替案、WBS履歴化案、CI/validator/testsの扱いもレビュー対象とする。必須自動検証が通り、例外が明記され、ユーザーが切替を明示承認するまでcutoverしない。ゲーム側の未完了BGM制作/試聴、固定機能・未実装機能の実機確認、研究、ゲームreleaseは移行cutoverの条件ではない。
+
+### D. 正本切替と成立記録
+
+ユーザー承認後、通常commitで承認済みAGENTS/PROJECT等の運用文書を反映する。二重更新を避け、cutover成立記録を同一commit/記録に残す。最低限の記録項目は以下。
+
+1. 成立日時（UTC）。
+2. 対象branch名と運用文書反映commit SHA。
+3. WBS最終commit SHA、全ファイル総合SHA-256。
+4. 移行対応表のcommit/blob SHAとSHA-256。
+5. GitHub Issues snapshot取得日時、全ページ総数、Open/Closed件数、全ID照合/親子/依存/Human条件/証跡監査結果。
+6. 切替前に残る未完了作業とその担当区分、Human証跡待ち状態。
+7. ユーザー承認のGitHub comment/Issue permalinkと承認範囲。
+8. ゲーム進捗更新を再開した日時とGitHub Issuesが唯一の進捗正本である宣言。
+
+上記のいずれかが欠けた場合は切替不成立。成立記録の完了まではゲーム進捗更新を再開しない。切替成立はIssue #1のClose判定とは別であり、#1は親固有受入と別途ユーザー承認を得るまでOpenのまま。
+
+### E. 切替後監査
+
+GitHub Issuesを唯一の進捗正本として運用開始し、WBSは変更せず履歴として扱う。切替後監査でIssue状態・関係・証跡と固定WBS/対応表を照合する。例外は監査Issue/commentに記録し、WBS履歴を書き換えない。Issue #1の最終受入・Close判断はこの監査後に独立して行う。
+
+旧WBS snapshot/SHAは保持するが、通常の復旧を理由に古い状態へ強制復元しない。`wbs/schema.md`、`reports/wbs.md`、validator/generator、test、CIの履歴化/停止は別途承認された運用変更でのみ実施する。仕様正本は引き続き `docs/*.md`。
+
+## 正本切替後のロールバック設計
+
+重大障害が切替後に見つかっても、過去WBS snapshotを単純に復元しない。次を順に行う。
+
+1. GitHub Issuesへのゲーム進捗更新を停止し、停止時刻を記録する。移行監査コメントは別扱いで許可する。
+2. 全Open/Closed Issueの最新本文、全コメント、state、assignee、labels、親子、依存、関連リンクをページネーション込みで取得して保全する。
+3. cutover後に発生した進捗、着手/完了、新規作業、受入条件変更、担当変更、Human試聴/GUI/実機証跡を抽出する。
+4. cutover時WBS/対応表snapshotと現在状態を旧WBS ID/仮ID単位で差分照合する。
+5. 分割/統合されたIssue、WBSチェックリストに戻せない状態・コメント・条件、WBSに表現できない履歴を列挙する。
+6. 新規Issue/更新/作業証跡を失わない復旧案を作る。安全にWBSへ逆変換できない情報はGitHub側の状態を保持する。
+7. 差分、損失リスク、候補となる復旧後の正本・対応表をユーザーへ提示し、明示承認を得る。
+8. 承認済み案を通常の前進commitで反映する。履歴巻戻し、force push、切替前 snapshot の上書きは禁止。
+9. 復旧後の正本と全Issue/WBS ID・状態・証跡・親子・依存・対応表を再検証する。
+10. ユーザーが復旧記録と正本を承認した後にだけ更新停止を解除する。
+
+情報を安全に復元できない場合はWBSへ戻さず、GitHub Issuesとsnapshotを保全したままユーザー判断を待つ。
 ## Issue #3完了条件との対応
 
 1. **移行対象件数、Issue粒度/階層、順序、正本切替条件、運用、検証、中断方法**: 本計画書と候補本文に設計案を記載。各候補はユーザー判断待ちを明記。
-2. **全WBS ID・分割/統合の追跡**: primary CSVは773 ID一意行。完了642を履歴保持し、未完了131 IDを候補へ、4 task splitsを複数仮IDとcheckbox識別子で追跡。
-3. **GitHub Sub-issue/依存登録の可否と権限・操作手段**: #3の#1親登録をGETで確認。Sub-issue API read/write contextとdependency GET endpointsを記載。Actual dependency POST/issue candidate writesは未実施で、その制約も記載。
-4. **大量登録前のレビュー可能性**: all 37 WBS candidates/4 phase candidates have body drafts; no bulk issue was registered. User review/approval is pending.
+2. **全WBS ID・分割/統合の追跡**: primary CSVは773 ID一意行。完了642を履歴保持し、未完了131 IDを候補へ、5 split task IDsを複数仮IDとcheckbox識別子で追跡。
+3. **GitHub Sub-issue/依存登録の可否と権限・操作手段**: #3の#1親登録をGETで確認。Sub-issue API read/write contextとdependency GET endpointsを記載。候補Issue/依存POSTは未実施で、その制約も記載。
+4. **大量登録前のレビュー可能性**: all 38 WBS candidates/4 phase candidates (42 draft bodies) are prepared; no bulk issue was registered. User review/approval is pending.
 5. **計画/CSV・issue links, duplicate, validation**: mapping verifier report and issue search show no duplicate candidate IDs or fictitious new issue numbers. Existing #4 partial overlap is open decision.
 6. **git diff --check**: run before publication.
 7. **Issue #1 Open and parent relation re-fetch**: #1 Open, #3 parent relation present under #1 GET and #3 is Open.
 
 ### Users review/approval before migration
 
-- Approve 37 WBS issue candidates plus four migration phase Sub-issues (41 future issue drafts); 32 formal child edges under 9 parent candidates; exact milestone/labels.
-- Approve actor proposal for WBS-001-01608–01611 and split of 01612; decide if codex support is needed for 01608–10.
+- Approve 38 WBS issue candidates plus four migration phase Sub-issues (42 future issue drafts); 32 formal child edges under 9 parent candidates and 6 roots; exact milestone/labels.
+- Approve actor proposal for WBS-001-01608–01611 and the WBS-001-01612 Codex integration/Human listening split. The Codex file-tracking/input-check support remains a candidate work unit; no game progress or WBS actor/status has been changed.
 - Confirm #4 partial overlap boundary for 01660/01664; no WBS ID is considered fully fulfilled by #4.
 - Confirm fixed puzzle product decisions and generic test/README acceptance scope; do not invent these.
 - Approve the future work/main branch alignment sequence and whether/when to merge `main` into `work`.
@@ -3413,31 +3502,70 @@ The Issue #2 report text below/above preserves its time-of-investigation notes. 
 
 ## User review decision requested
 
-This design reaches the review stage only. The recommended scope is 37 WBS-backed candidate issues (32 child issue nodes under 9 group parent candidates plus 5 root issues) and 4 additional migration process issue drafts, not 131 issues. The 131 unfinished WBS IDs map to 114 task checklist work entries plus 21 group acceptance records; the 642 complete WBS IDs remain searchable historical records. The four split task IDs create 4 extra checklist entries and remain one row each in the primary mapping CSV. No new candidate issue was created and WBS/project implementation/specification were not changed.
+This design reaches the review stage only. The current reviewed scope is 38 WBS-backed candidate issues (29 work issues + 9 group parents; 32 child edges and 6 roots) plus 4 migration process issue drafts, 42 draft issue bodies total, not 131 issues. The 131 unfinished WBS IDs map to 115 task checklist work entries plus 21 group acceptance records; the 642 complete WBS IDs remain searchable historical records. Five split task IDs create five extra checklist entries and remain one row each in the primary mapping CSV. No new candidate issue was created and WBS/project implementation/specification were not changed.
 
-## 追加の作業順序案（WBS depends_onに明記されていない関係）
+## 追加依存関係・推奨順序（WBS明示dependencyとは区別）
 
-以下の関係は候補Issue案から導いた作業順序です。WBS正本には依存として記録されていません。正式な GitHub blocked-by 登録はユーザー承認後に限ります。
+以下はcandidate design上の追加関係で、WBSの`depends_on`ではありません。「必須」は後続Issue自身の正式blocked-by候補、「推奨順序」は作業開始は並行可能だが、記載理由が満たされるまで最終受入をしない関係です。parentの依存はchildへ継承されません。正式な書込は移行実施時の権限確認とユーザー承認後に限定します。
 
-| 先行Issue案 | 後続Issue案 | 根拠 |
-|---|---|---|
-| `MIG-BGM-CODEX-INTEGRATE-001` | `MIG-BGM-HUMAN-LISTEN-001` | 候補本文で成果物/仕様の先行順として提案。WBS外の案。 |
-| `MIG-BGM-CODEX-SUPPORT-001` | `MIG-BGM-CODEX-INTEGRATE-001` | 候補本文で成果物/仕様の先行順として提案。WBS外の案。 |
-| `MIG-BGM-HUMAN-CREATE-001` | `MIG-BGM-CODEX-INTEGRATE-001` | 候補本文で成果物/仕様の先行順として提案。WBS外の案。 |
-| `MIG-BGM-HUMAN-CREATE-001` | `MIG-BGM-CODEX-SUPPORT-001` | 候補本文で成果物/仕様の先行順として提案。WBS外の案。 |
-| `MIG-BGM-HUMAN-CREATE-001` | `MIG-BGM-HUMAN-REVIEW-001` | 候補本文で成果物/仕様の先行順として提案。WBS外の案。 |
-| `MIG-PHASE-ALIGN-001` | `MIG-PHASE-REGISTER-001` | 候補本文で成果物/仕様の先行順として提案。WBS外の案。 |
-| `MIG-PHASE-CUTOVER-001` | `MIG-PHASE-ACCEPT-001` | 候補本文で成果物/仕様の先行順として提案。WBS外の案。 |
-| `MIG-PHASE-REGISTER-001` | `MIG-PHASE-CUTOVER-001` | 候補本文で成果物/仕様の先行順として提案。WBS外の案。 |
-| `MIG-PUZZLE-CONTENT-001` | `MIG-PUZZLE-RUNTIME-001` | 候補本文で成果物/仕様の先行順として提案。WBS外の案。 |
-| `MIG-PUZZLE-DATA-SPEC-001` | `MIG-PUZZLE-CONTENT-001` | 候補本文で成果物/仕様の先行順として提案。WBS外の案。 |
-| `MIG-PUZZLE-DATA-SPEC-001` | `MIG-PUZZLE-GEN-001` | 候補本文で成果物/仕様の先行順として提案。WBS外の案。 |
-| `MIG-PUZZLE-DATA-SPEC-001` | `MIG-PUZZLE-RUNTIME-001` | 候補本文で成果物/仕様の先行順として提案。WBS外の案。 |
-| `MIG-PUZZLE-GEN-001` | `MIG-PUZZLE-CONTENT-001` | 候補本文で成果物/仕様の先行順として提案。WBS外の案。 |
-| `MIG-PUZZLE-GEN-001` | `MIG-PUZZLE-RUNTIME-001` | 候補本文で成果物/仕様の先行順として提案。WBS外の案。 |
-| `MIG-PUZZLE-MODE-SPEC-001` | `MIG-PUZZLE-DATA-SPEC-001` | 候補本文で成果物/仕様の先行順として提案。WBS外の案。 |
-| `MIG-PUZZLE-MODE-SPEC-001` | `MIG-PUZZLE-RUNTIME-001` | 候補本文で成果物/仕様の先行順として提案。WBS外の案。 |
-| `MIG-PUZZLE-RUNTIME-001` | `MIG-PUZZLE-VERIFY-001` | 候補本文で成果物/仕様の先行順として提案。WBS外の案。 |
-| `MIG-PUZZLE-RUNTIME-001` | `MIG-PUZZLE-VERIFY-CODEX-001` | 候補本文で成果物/仕様の先行順として提案。WBS外の案。 |
-| `MIG-PUZZLE-VERIFY-CODEX-001` | `MIG-PUZZLE-VERIFY-HUMAN-001` | 候補本文で成果物/仕様の先行順として提案。WBS外の案。 |
-| `MIG-SFX-001` | `MIG-SOUND-RUNTIME-SFX-001` | 候補本文で成果物/仕様の先行順として提案。WBS外の案。 |
+| 先行Issue候補 | 後続Issue候補 | 種別 | 理由 | 先行未完了時の影響 |
+|---|---|---|---|---|
+| `MIG-BGM-HUMAN-CREATE-001` | `MIG-BGM-CODEX-INTEGRATE-001` | 必須 | ROMへ組み込む曲データが存在し、Humanによる制作確定が済んでいる必要がある。 | 組込みを開始・受入できない。 |
+| `MIG-BGM-HUMAN-CREATE-001` | `MIG-BGM-HUMAN-REVIEW-001` | 必須 | 実曲がなければ音色/音量/channelの比較判断ができない。 | Human品質判断は未完了となり、production曲を確定できない。 |
+| `MIG-BGM-CODEX-SUPPORT-001` | `MIG-BGM-CODEX-INTEGRATE-001` | 必須 | 検査済み入力/資産追跡情報を使ってデータ変換・配置・ROM組込みを行う。 | 入力追跡/機械検査が未確定のままではROM統合を受入しない。 |
+| `MIG-BGM-HUMAN-REVIEW-001` | `MIG-BGM-CODEX-INTEGRATE-001` | 必須 | production曲のHuman品質判断後にROMへ入れる。 | 未承認曲をproduction ROMに組み込まない。 |
+| `MIG-BGM-CODEX-INTEGRATE-001` | `MIG-SOUND-RUNTIME-BGM-001` | 推奨順序 | game-state event routingは先行開発可能だが、実assetを使うsystem validationは統合後。 | routing codeは進められるが、実音end-to-end受入は後続。 |
+| `MIG-BGM-CODEX-INTEGRATE-001` | `MIG-BGM-HUMAN-LISTEN-001` | 必須 | SameBoy listenerは統合済みROMの音を確認する。 | 試聴対象ROMがなくHuman確認不可。 |
+| `MIG-SOUND-RUNTIME-BGM-001` | `MIG-BGM-HUMAN-LISTEN-001` | 必須 | title/game/clear event routingがなければ状態別試聴ができない。 | Human最終試聴は保留し、WBS-001-01612を完了にしない。 |
+| `MIG-PHASE-ALIGN-001` | `MIG-PHASE-REGISTER-001` | 必須 | 移行対象branch/SHAを決めてから大量登録する。 | 誤基準への登録を防ぐため登録を開始しない。 |
+| `MIG-PHASE-REGISTER-001` | `MIG-PHASE-CUTOVER-001` | 必須 | 登録済みIssues/ID照合なしに正本を切り替えない。 | WBSを唯一の進捗正本として維持する。 |
+| `MIG-PHASE-CUTOVER-001` | `MIG-PHASE-ACCEPT-001` | 必須 | 切替後の状態を監査してから移行を受入する。 | 移行受入と#1最終判断を保留する。 |
+| `MIG-PUZZLE-MODE-SPEC-001` | `MIG-PUZZLE-DATA-SPEC-001` | 必須 | data contractは承認されたmode/transitionを表す必要がある。 | データ形式を確定しない。 |
+| `MIG-PUZZLE-MODE-SPEC-001` | `MIG-PUZZLE-RUNTIME-001` | 必須 | runtime flowは未確定mode仕様に依存する。 | runtime受入を止め、推測実装を避ける。 |
+| `MIG-PUZZLE-DATA-SPEC-001` | `MIG-PUZZLE-GEN-001` | 必須 | generatorは承認済みdata schemaを使う。 | 生成形式を検証できない。 |
+| `MIG-PUZZLE-DATA-SPEC-001` | `MIG-PUZZLE-CONTENT-001` | 必須 | 問題コンテンツはdata contractに従う。 | 受入可能な問題assetを作らない。 |
+| `MIG-PUZZLE-DATA-SPEC-001` | `MIG-PUZZLE-RUNTIME-001` | 必須 | runtimeが読むdata formatを先に確定する。 | runtime受入は未確定形式に依存する。 |
+| `MIG-PUZZLE-GEN-001` | `MIG-PUZZLE-CONTENT-001` | 必須 | 問題assetを確定validatorで検査する。 | content受入を実施できない。 |
+| `MIG-PUZZLE-GEN-001` | `MIG-PUZZLE-RUNTIME-001` | 必須 | runtime用dataを再現可能に生成・検査する。 | build/runtime testを完了できない。 |
+| `MIG-PUZZLE-CONTENT-001` | `MIG-PUZZLE-RUNTIME-001` | 必須 | 実際の承認済み問題assetがruntimeに必要。 | feature受入を保留する。 |
+| `MIG-PUZZLE-RUNTIME-001` | `MIG-PUZZLE-VERIFY-001` | 必須 | group受入は完成したfeatureを対象とする。 | 全体verificationを始めない。 |
+| `MIG-PUZZLE-RUNTIME-001` | `MIG-PUZZLE-VERIFY-CODEX-001` | 必須 | 自動/機械testは実装後に対象ROMを検証する。 | Codex acceptanceを保留する。 |
+| `MIG-PUZZLE-VERIFY-CODEX-001` | `MIG-PUZZLE-VERIFY-HUMAN-001` | 必須 | Human試聴/操作対象は機械検証済みbuildに固定する。 | 人へ安全な検証buildを渡せない。 |
+| `MIG-SFX-001` | `MIG-SOUND-RUNTIME-SFX-001` | 必須 | runtime eventは生成済みSFX asset/IDを使う。 | 正しい音/IDでevent wiringを受入できない。 |
+| `MIG-RELEASE-TEST-PLAN-001` | `MIG-RELEASE-TEST-001` | 必須 | 実行範囲・期待値を承認した後で最終検証を行う。 | test runは開始しない。計画Issue自体はfeature完成を待たない。 |
+| `MIG-PUZZLE-001` | `MIG-RELEASE-TEST-001` | 必須 | fixed-puzzle親Issue固有の受入を最終対象機能へ含める。 | fixed-puzzle group固有条件が未確定のまま最終結果を採用しない。 |
+| `MIG-SOUND-001` | `MIG-RELEASE-TEST-001` | 必須 | sound親Issue固有の全体受入を最終対象機能へ含める。 | sound group条件を含む最終受入を保留する。 |
+| `MIG-BGM-001` | `MIG-RELEASE-TEST-001` | 必須 | production BGM親Issue固有の制作・統合受入を最終対象機能へ含める。 | BGM group条件を含む最終受入を保留する。 |
+| `MIG-GAME-BOARD-001` | `MIG-RELEASE-TEST-001` | 必須 | 盤面の完成状態を最終テストする。 | 機能test結果が暫定となる。 |
+| `MIG-UI-001` | `MIG-RELEASE-TEST-001` | 必須 | 入力/UIの完成状態を最終テストする。 | 入力/表示の受入を完了できない。 |
+| `MIG-PUZZLE-RUNTIME-001` | `MIG-RELEASE-TEST-001` | 必須 | release対象runtimeを全体matrixに含める。 | fixed puzzle結果が最終版を代表しない。 |
+| `MIG-PUZZLE-VERIFY-001` | `MIG-RELEASE-TEST-001` | 必須 | fixed-puzzle group固有受入を完了して最終検証へ渡す。 | group acceptance漏れの恐れがある。 |
+| `MIG-PUZZLE-VERIFY-HUMAN-001` | `MIG-RELEASE-TEST-001` | 必須 | 独立Human checkがrelease matrixの前提。 | Human未確認をゲーム受入と誤認する。 |
+| `MIG-SOUND-RUNTIME-001` | `MIG-RELEASE-TEST-001` | 必須 | BGM/SFX共存・制御方針のsound-group受入を先に終える。 | sound systemの最終動作を評価できない。 |
+| `MIG-SOUND-RUNTIME-BGM-001` | `MIG-RELEASE-TEST-001` | 必須 | title/game/clear BGM routingを全体testに含む。 | release testが音楽eventを確認できない。 |
+| `MIG-SOUND-RUNTIME-SFX-001` | `MIG-RELEASE-TEST-001` | 必須 | input/game event SFX routingを全体testに含む。 | release testがSFX/eventを確認できない。 |
+| `MIG-BGM-HUMAN-LISTEN-001` | `MIG-RELEASE-TEST-001` | 必須 | Humanが実音を受け入れた統合ROMを最終検証する。 | BGM未確認のまま全体受入にしない。 |
+| `MIG-RELEASE-FLASHCART-001` | `MIG-RELEASE-TEST-001` | 必須 | 利用可能な実機/flashcartに合わせて承認済みmatrixの実行方法を確定する。 | 実機部分の期待範囲が曖昧なためfinal acceptanceを保留する。 |
+| `MIG-RELEASE-TEST-001` | `MIG-RELEASE-README-001` | 必須 | 最終READMEは確定したtest scope/results/limitationsを反映する。 | READMEの結果・制限は確定できず、最終化を保留する。 |
+
+追加順序は37関係（うち必須36、推奨1）。WBS由来の既存依存とは別集計する。WBS group 01754→task 01752の明示依存はgroup candidateに残し、同じgateを実装子 `MIG-MUSIC-ROM-LAYOUT-CODEX-001` 自身にも直接設定する。release final testは実装・Human受入だけをblockし、音楽研究・Maple Leaf Rag実験やIssue #4全体には依存しない。計画Issueは先行して準備でき、最終test実行Issueは承認済みrelease scopeに含まれる対象機能/Human gate完了後に開始する。
+
+
+## 設計レビュー修正履歴（2026-12-01）
+
+公開SHA `6751bb25821b91db915a7e6b7c3fd383e16992ed` のIssue #3設計を基礎に部分修正した。WBS元データ、状態、担当、既存Issueは変更しない。
+
+| 集計 | 公開時 | レビュー後 | 変更理由 |
+|---|---:|---:|---|
+| WBS対応Issue案 | 37（親9/作業28） | 38（親9/作業29） | WBS-001-01660の事前テスト計画と最終実行を別Issueに分離。 |
+| 移行実施Issue案 | 4 | 4 | 変更なし。 |
+| 全仮Issue本文 | 41 | 42 | テスト計画案を1件追加。登録実績ではなく下書き数。 |
+| WBS候補の親子辺 / root | 32 / 5 | 32 / 6 | 01684研究をBGM親から独立rootへ移し、追加TEST-PLANをRELEASE親配下へ置いた。 |
+| 親候補 / 作業候補 | 9 / 28 | 9 / 29 | 親Issue数は維持。 |
+| task checklist work units | 114 | 115 | WBS-001-01660を計画/実行へ分割（unique taskは110のまま）。 |
+| group受入条件 | 21 | 21 | 変更なし。 |
+| Human担当/確認を含む候補Issue / Human work units | 11 / 14 | 11 / 14 | BGM責務の再配置だけでHuman単位は増減しない。 |
+| WBS依存のIssue blocker提案 | 3 | 4 | WBS-001-01754の親依存を実作業ROM-layout childにも直接設定。 |
+| WBSにない追加順序関係 | 20 | 37 | BGM asset制作・統合/再生/試聴、feature/group受入→release-test/READMEの関係を明示。不要なHuman-create→Codex-support blockerは設けず、作曲→ROM統合と対象group固有受入→最終テストを必須化。 |
+
+仮IDの追加は `MIG-RELEASE-TEST-PLAN-001` のみ。統合/削除したWBS候補Issueはない。WBS-001-01660の唯一の主対応表行は維持し、移行先を計画Issueと実行Issueへ分割、チェック項目IDも両方記録する。BGMの01612はCodex data integrationとHuman final listeningに分割済みの2 relationを維持し、01643/01648/01649/01650はevent routingの単一runtime Issueに保持する。
