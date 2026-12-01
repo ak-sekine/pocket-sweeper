@@ -1,4 +1,6 @@
-# WBS棚卸しとGitHub Issues移行対応表（Issue #2レビュー用）
+# WBS棚卸し・GitHub Issues移行設計と実施計画（Issue #2/#3）
+
+> **現在の状態（Issue #3設計、2026-12-01）:** Issue #2は承認後Closedで、固定件数条件は更新済みです。移行基準は承認済みwork SHA `051282e0a28a69c07f7295579cbee37959c73506`。最新work調査SHAは `fc1919f850d3f933d314ee880a3d0de0441e2fe6` で、WBS差分はありません。Issue #1/#3はOpen、#4はOpenです。以下のIssue #2棚卸し節は当時の調査記録として保持し、その後の状態はIssue #3設計追補に記します。
 
 ## 状態と調査基準
 
@@ -215,3 +217,122 @@ GitHub workが作業起点SHA `051282e0a28a69c07f7295579cbee37959c73506`であ�
 - Issue #2の完了条件評価コメント: [初回コメント](https://github.com/ak-sekine/pocket-sweeper/issues/2#issuecomment-7310289140)、[Sub-issue登録の追記](https://github.com/ak-sekine/pocket-sweeper/issues/2#issuecomment-7310553578)。
 - 追記コメント後にIssue #1〜#4を再取得し、4件ともOpenを確認した。コメント数は#1=2、#2=2、#3=0、#4=0。
 - Sub-issue追加前の`GET /repos/ak-sekine/pocket-sweeper/issues/1/sub_issues`は空配列。Cloud管理API経由の認証済み`GET /user`はHTTP 200、GitHub App metadataは`issues=write`。公式REST POSTはHTTP 201。追加後のGETはIssue #2を返し、`parent_issue_url`はIssue #1。Sub-issue登録を確認済み。
+
+---
+
+## Issue #3 設計追補（2026-12-01）
+
+### 現在の状態と基準
+
+Issue #2はユーザー承認により完了・Closedであり、固定件数の完了条件は更新済みである。最終評価コメント（https://github.com/ak-sekine/pocket-sweeper/issues/2#issuecomment-7311018009）で移行基準SHA work=051282e0a28a69c07f7295579cbee37959c73506が承認された。本書のIssue #2棚卸し部分に残る「#2 Open」「固定件数未修正」「workは候補」は当時の記録で、現在の状態ではない。
+
+作業開始時のGitHub SHAはmain=2a5fbcbc396c38c3ced8983751dd93b4f8583897、work=fc1919f850d3f933d314ee880a3d0de0441e2fe6。承認済みSHAからwork先端までwbs/tasks/とreports/wbs.mdに差分はなく、ID/status/actor/type/parent/depends_on/完了条件/Human結果に差はなかった。したがって再承認を要する基準変更はない。調査基準SHAは051282e、最新比較SHAはfc1919f、成果物の公開SHAはcommit後に区別して記録する。main固有2件、work固有8件、共通祖先fdad97ff2d0710b79b627a47fcbda1c883ada27aはIssue #2報告時から変わっていない。main固有の移行資料commitはe43f2917a74f9e650348126b3f569e2781ea499b、2a5fbcbc396c38c3ced8983751dd93b4f8583897。mainの履歴・資料は保持し、今回は統合もmainへの反映もしない。作業treeはcodex/issue-3-designで、起点HEADはGitHub work SHAと一致した。
+
+GitHubから確認したIssue状態は#1 Open、#2 Closed、#3 Open、#4 Open。#1のSub-issue GETで#2と#3を確認し、双方のparent_issue_urlが#1を指す。Issue #3作成時の「親子関係を追加できていない」という本文は当時の記録である。全Issue検索は#1〜#4を返し、それ以外の既存Issueは検索結果になかった。
+
+### WBS基準と件数
+
+| 項目 | main | work（承認基準） |
+|---|---:|---:|
+| 全件 | 769 | 773 |
+| 完了 / 未完了 | 640 / 129 | 642 / 131 |
+| group / task | 127 / 642 | 128 / 645 |
+| 未完了group / task | 20 / 109 | 21 / 110 |
+| 未完了Codex task / Human task | 100 / 9 | 100 / 10 |
+
+workだけの4 IDは01769〜01772で、完了2・未完了2。main固有IDはない。完了642 IDはClosed Issueに変換せず、基準SHAと当時の条件/証跡への履歴参照を残す。未完了131 IDは37 WBS候補Issueとchecklistへ追跡する。taskは一意110 IDだが、4件をCodex支援とHuman作業へ分割するためtask checklist relationは114。group 21件は目的・固有受入を保持する。
+
+Issue #2の517 task（一般的完了条件）、514 task（証跡未登録）、100 task（evidence_required=trueかつ証跡未登録）は全taskの過去集計。workの未完了taskに限定すると110件すべて完了条件が一般文、証跡未登録、evidence_required=trueである。各候補で現行仕様/コード/テストから根拠を取れる範囲を具体化し、未確定な条件は仕様/受入判断待ちとして残す。完了済み項目を証跡不足だけで再開しない。
+
+WBS outputsは未登録が未完了131 ID中129件（taskでは108/110、groupは21/21）。outputs登録のある未完了taskは01768/01771の2件。01768のHuman評価文書は調査SHA時点で未作成。01771のHuman評価文書は存在し、結果は記録済みだが候補双方に未解決の聴感NGが残り、WBS自身もincompleteを維持する記録である。対応表と候補本文にはパス有無・残存確認を記載し、完了状態は変更しない。
+
+### Issue粒度と候補数
+
+登録用本文案はdocs/wbs-github-issues-issue-candidates.md、ID別の主対応表はreports/wbs-github-issues-mapping.csv。本文案に仮ID、タイトル、目的、背景、範囲、対象外、仕様、実装/テスト、成果物、担当、チェックリスト、受入条件、自動検証、Human確認、証跡、旧WBS ID、親、依存、未確定事項、既存ラベル案を含めた。全仮IDは未登録案である。
+
+| 数え方 | 件数 | 含むもの |
+|---|---:|---|
+| WBS対応候補 | 37 | 親Issue候補9、作業Issue候補28 |
+| WBS由来Sub-issue関係 | 32 | 親候補9件配下。5件はroot |
+| Issue #1配下の移行実施案 | 4 | ブランチ整合、登録・照合、切替、最終受入。未登録 |
+| 将来の候補本文案合計 | 41 | WBS候補37 + 移行実施案4。現時点のIssue新規登録は0 |
+| 未完了group受入 | 21 | 親固有の受入、または親本文内のgroupチェックリスト |
+| task checklist relation | 114 | 一意task 110 + 4分割による追加関係 |
+| Human作業/確認を含む候補Issue | 11 | Human専用とCodex/Human分離を含む |
+| Human作業単位 | 14 | 既存Human task 10 + actor不整合のHuman側4単位 |
+| 完了WBS履歴 | 642 | 履歴保持し、新規Closed Issueは作らない |
+| 既存Issue流用候補 | #4に2 WBS | 01660/01664の一部重複候補。完全包含と確定したIDは0 |
+
+分野別には、初回開封3×3安全領域、UI仕様判断、固定パズル（仕様/データ契約/生成器/問題コンテンツ/ランタイム/自動検証/Human確認）、BGM/SFX資産とゲーム再生、Maple Leaf Rag研究、ArrangementPlan検証、full-song E2E/ROM配置/tempo/16秒試聴、一般テスト/実機判断/READMEを別の成果・受入単位にした。PD曲研究や音楽実験は目的・成果物の違いを残し、1つへ無理に統合していない。5つのroot作業案はIssue #1の移行運営とは別にし、#1をゲーム全体の親Issueとは仮定しない。
+
+現行実装の確認ではsrc/board.asmは初回位置だけを除外し、周囲8マスの安全領域は確認できない。固定パズルのランタイムは現行srcから確認できない。低水準sound処理・ツール・一部テストはあるが、全production BGM/SFX event接続の達成は確認できない。既存テストやbuildの存在だけで未完了WBSをcompleteにしない。仕様判断が必要なUI/固定パズル要件は推測せず先行判断Issueに分けた。
+
+Issue #4は固定ROM Webアプリ、PC/iPhone操作、GitHub Pages自動公開、Web専用テスト・説明を対象とする。01660はWebのブラウザ起動/ROM読込/入力テストの一部だけが重なる可能性があり、ゲーム全体テストは残す。01664はWeb公開のREADME節が一部重なる可能性があるが、README全体は残る。2 IDとも#4へ完全包含とは判定せず、Issue #4の本文変更・実装・Closeはしていない。
+
+### Human/Codex分離、証跡、構造差
+
+WBS-001-01608〜01610は本文がHumanによるhUGETracker曲制作・確定を求めるがactor=codex。Codexの取込・形式/ビルド検査支援とHumanの作曲/確定へ分ける案。01611は人の曲間整合判断としてHuman確認候補。01612はactor=humanだが本文に本体統合とSameBoy試聴があるため、Codex統合とHuman最終試聴に分ける。WBS actor/statusは一切変更していない。人の試聴・実機・GUI・操作感・仕様判断はCodex支援や自動検証と別条件にし、実施者、日時、環境/機器、ROM SHA、手順、結果、未解決事項を保存し本人結果前に完了/Closeしない。assigneeはGitHub上のアカウント責任者、Codex/Humanは本文上の作業区分として分離する。
+
+01519、01684、01734は本文の子作業列挙とfront matter parentに差がある。現行の階層はschemaどおりparentを基準にし、本文固有目的/条件は親受入やchecklistに移す案。source_wbsは流用元専用で親子/依存にしない。work全773件でblocked_byは空、source_wbsも空。
+
+明示depends_onの未完了間5辺は、2辺を同じ候補Issue内のchecklist順、3辺を別候補間のblocked-by候補として保持する。完了済み先行WBSはSHA固定履歴参照。WBSに明記されていない追加の順序20辺は別表にし、ユーザー承認前の正式依存登録をしない。parentとdependencyを区別する。候補グラフは欠落、自己依存、循環がないことを最終検証する。
+
+### GitHub API・権限・運用案
+
+Issue検索/GETと親子取得が成功。GitHub App metadataはissues:writeで、連携にはissue create/update/comment/searchツールがあるが、候補issue作成・更新の書込みはレビュー段階では実行しない。実Issueコメントは公開後#1/#3へ投稿する。現行ラベルGETではbug, documentation, duplicate, enhancement, good first issue, help wanted, invalid, question, wontfixを確認。候補は既存のenhancement/documentation/questionから選び、状態/担当用ラベルを増やさない。
+
+#3のblocked_by/blocking GETは空。Sub-issue POST/GETは#3の#1登録で成功・再取得済み。依存GETは確認したが依存POST権限は未試験。issue作成・ラベル付与も実際の候補を作らず権限の実地書込みを試していない。無関係なIssue/誤った依存関係は作らず、実移行時に公式API・権限を再確認する。参照: https://docs.github.com/en/rest/issues/sub-issues 、https://docs.github.com/en/rest/issues/issue-dependencies 、https://docs.github.com/en/rest/issues/issues 、https://docs.github.com/en/rest/issues/labels
+
+標準依頼を「Issue #NNを実施してください。」とし、着手時にissue本文/全コメント/親子/依存/参照仕様/実装・テスト/現在のGit branch・SHAを再取得する。本文構成は目的、背景、範囲、対象外、仕様、checklist、成果物、受入、自動検証、Human確認、依存、既存Issue/旧WBS ID。Openの中の未着手/作業中はassigneeや作業コメント、依存待ちは正式dependency、仕様判断待ちは必要な場合だけquestion label/comment、レビュー待ちはPR/commitリンク、Human確認待ちは手順と結果待ちコメントで表す。状態ラベルによる二重管理は避ける。
+
+Closeは範囲/受入、自動検証、必要なHuman確認、GitHub反映、証跡、必要なreview/approvalが揃った後。Codex単独で機械判定できる作業のみrepo規則内でClose候補とし、Human確認・仕様判断・公開/branch変更/正本切替・親issueはユーザー承認を得る。親独自受入を子のClosedだけで満たしたことにしない。
+
+### main/work整合案
+
+当面workを移行基準・作業反映先、mainは既存public/default/releaseの役割として別承認まで維持。両branchのbackup refを作り、workを基点とする隔離integration branchで通常mergeする。rebase/force/resetは行わず、main固有資料commitとwork固有4 WBS ID、音楽成果物/文書/テスト、validator修正、Issue #2資料をすべて到達可能に保つ。資料add/addはmain版を消さず、Issue #2の履歴としてSHA参照し、work現行版を現在の資料とする解決案をレビューする。統合後はunique commit、WBS全ID/state/actor/parent/dependency、実装/テスト/CI、validator/generatorを再検査し、main旧validatorの参照エラー5件が統合後に解消することを確認する。main/default/Pages変更は別承認。安全に解けないときはbranch/refを維持して停止し、通常の前進commitで復旧する。今回統合しない。
+
+### 登録、切替、再開手順案
+
+1. Issue #3成果物・候補本文・CSV・Issue #4範囲・未確定事項をユーザーがレビューする。
+2. 候補件数/本文/担当分割/仕様判断/親子/依存/main-work方針を承認する。承認前に候補issueを作らない。
+3. #1配下に移行実施用Sub-issue案4件を登録し、正式番号と依存をGETで確認する（本Issueでは未登録）。
+4. 専用Sub-issueでmain/work整合を行う。WBS基準の変更が必要なら再集計し承認を得る。
+5. 短期WBS freeze期間を決め、final SHA・ハッシュ・ID/status/type/actor/parent/depends_on/完了条件/Human記録を保存。承認基準051282eから差分があれば再設計を止め、候補表更新と承認を得る。
+6. GitHub全Open/Closed Issueで安定仮IDを検索し、親候補/rootを作成後に子を逐次作成。Issue本文に仮IDと旧WBS IDを含める。
+7. 各POST直後に実Issue番号/URLをledgerへ記録してGETする。親子関係はGET後、未登録の場合のみ追加して再GET。グラフ検査と承認後に依存関係を追加。
+8. POST応答紛失時は仮IDで再検索し、見つからないと確認するまで再POSTしない。作成成功/CSV更新失敗ならAPI状態から対応表を復旧する。429/Retry-After、通信、401/403、422を区別し、部分成功で中断したら作成済みIssueを残して位置を記録する。
+9. GitHubから全候補を再取得し、正式番号、URL、Open/Closed、親/依存を表へ同期。完了642履歴、未完了131、task110、group21、Human、分割/統合、#4重複範囲を照合する。
+10. ユーザーが移行結果をレビューする。正本切替承認まではWBSを進捗正本として維持し、二重更新しない。
+11. 別のfreezeで最終WBS SHA/hashを固定し、全件照合後にAGENTS/PROJECT/関連文書を更新。WBSはhistory参照可能に保存、docs/*.mdは仕様正本のまま。ツール/CIの廃止は別承認にする。
+12. validator/generator/tests/CI/API/リンク/Human証跡監査とユーザー最終受入の後にだけ正本切替成立。Issue #1は親固有受入とユーザー承認後にCloseする。
+
+切替成立にはfinal snapshot固定、773 ID全件追跡、完了642履歴維持、未完了131のGitHub再取得可能性、group/Human/分割/階層/依存突合、対応表同期、全検証成功、Human結果、明示承認、WBS更新停止とIssue運用開始が必要。欠ければ切替延期。途中で失敗したら作成済みIssueを削除/Closeせず、ledgerとGitHubを仮IDで照合し、対応表をサーバー状態から修復する。切替前失敗ならWBSを正本のままにする。切替後に重大障害があればIssue更新を停止し、保存WBS snapshotへ通常commitで一時復帰しユーザー承認を得る。force pushや履歴巻戻しはしない。WBS/tasks、schema、reports/wbs.md、ツール、テスト、CIは本設計では変更/削除/履歴化しない。
+
+### Issue #3の完了条件評価とユーザー判断
+
+| Issue #3条件 | 設計上の結果 | 評価 |
+|---|---|---|
+| 件数/階層/粒度/順序/切替/運用/検証/中断 | 本書と41候補本文で設計案を記載 | ユーザーレビュー待ち |
+| 全WBS IDと分割/統合時の旧ID保持 | 773一意行、完了642履歴、未完了131候補、分割先を主CSVに記録 | 機械検証待ち |
+| Sub-issue/依存の操作と権限を記録 | #3親子をGET確認、API/権限/未試験範囲を記載 | 依存書込は未検証 |
+| 大量登録前のレビュー可能性 | 全41候補の本文案、CSV、未確定事項を用意、候補issue未作成 | ユーザー承認待ち |
+| 計画とCSVの照合、Issue番号/リンク/参照/重複 | 今回の機械検証で照合 | PASS: 773 unique rows、41 unique virtual IDs、親edge32、relation135、実在issue番号#4のみ、仕様参照切れ0 |
+| git diff --check | 実行する | PASS（最終差分） |
+| Issue #1 Openと正式親子関係の再取得 | #1/#3 Open、#3 parent URL=#1 | 確認済み |
+
+### 最終検証記録（work、調査SHA fc1919f）
+
+- python3 tools/validate_wbs.py: PASS、errors=0、warnings=0。
+- python3 tools/generate_wbs_markdown.py: PASS。reports/wbs.mdのSHA-256は生成前後ともb18e814162b176a8dc5368bfa046d5cb8bca2725a42e4c6114eb8747ca734106で、既存生成物に差分なし。
+- main既存validator（SHA 2a5fbcbc396c38c3ced8983751dd93b4f8583897）: errors=5/warnings=0。01570の任意local音源2参照と01594の履歴生成ROM3参照。main generatorはvalidation failureで生成を拒否し、WBS一覧は更新されなかった。workのPASSと区別して記録する。
+- 標準テスト: 387件PASS、skip 1。fresh worktreeで最初に走らせた際は.gitignore対象obj/の手動生成ASMがなく12件がFileNotFoundErrorとなった。tools/README.mdの既存生成手順で5つのBGM fixtureとSFX ASMをobj/に生成して再実行し全件成功。tests/codeの変更や緩和はしていない。
+- git diff --check: PASS。
+- 機械突合: WBS 773 ID unique、complete642/incomplete131、group/task128/645、未完了group/task21/110、Codex/Human task100/10。CSVのwork/main状態・種別・担当・parent・depends_onは対応する基準SHA snapshotと一致。main-only ID 0、work-only 4。仕様参照切れ0。
+- 候補・関係検査: 仮ID41件一意、WBS対応候補37件、正式親子案32辺、自己依存/欠落参照/親子循環/依存循環0、未完了131全件に移行候補、完了642全件は履歴で候補なし。candidate linkに実在しない新規Issue番号なし。
+- CSV内のmain/work WBS source/completion/evidence固定URL 4,626件は正しいブランチ基準SHAと一致し、ファイル・行anchor範囲が存在することを確認。仕様参照切れ0。関連ファイル不在は01570の任意音源2件、01594の履歴ROM3件。
+- 関連ファイルの不存在5件は未解決の実行障害ではなく、Issue #2の記録と同じ任意local音源2参照およびGit管理外の履歴ROM3件（01594）。その一方でspec参照切れは0。
+- wbs/tasks、reports/wbs.md、src/、ゲーム詳細仕様docs、validator/generator、AGENTS.md、PROJECT.mdに変更なし。
+
+設計上の未決事項と実作業/通信失敗は区別する。レビュー・承認待ちは設計成果の失敗ではない。
+
+ユーザー承認事項は、37 WBS候補+4移行実施候補の件数/本文、01608〜01612の担当分離、固定パズル製品判断、#4の部分重複範囲、5件の未完了WBS依存と20件の追加順序案、候補ラベル/assignee/close方針、main/work通常merge時期、WBS freeze window/新SHA時の再承認、正本切替・WBS履歴方式・AGENTS/PROJECT/validator/CI変更。Issue #3では候補登録・ゲーム/仕様/WBS変更・ブランチ統合・正本切替・Issue #4変更をしない。#1/#3 Open、#2 Closedを維持する。
