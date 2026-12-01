@@ -1,75 +1,89 @@
-# Pocket Sweeper AI作業ガイド
+# Pocket Sweeper AI作業ガイド（Issue運用候補）
 
-## 正本
+> この文書は `codex/issue-7-cutover` 上のPhase A候補です。作成時点では正本切替は成立していません。Issue #7に切替成立記録と進捗更新再開日時が記録されるまでは、この候補を現行運用として適用せず、WBSを進捗正本とする現行ルールを維持してください。
 
-- `PROJECT.md`: プロジェクト概要・主要方針
-- `wbs/tasks/*.md`: WBS詳細・状態の正本
-- `wbs/schema.md`: WBS記述規則
-- `docs/*.md`: 分野別仕様の正本
-- `reports/wbs.md`: 自動生成一覧（直接編集しない）
+## 正本（切替成立後）
 
-WBSを指定された場合、標準依頼は `WBS-001-01003を実施してください。` とする。タイトル指定より完全なWBS IDを優先し、同名候補が複数なら推測しない。
+- プロジェクト概要・主要方針: `PROJECT.md`
+- 進捗管理: GitHub Issuesのみ
+- 詳細仕様: `docs/*.md`
+- AI作業ルール: `AGENTS.md`
+- WBS: 移行前の読み取り専用履歴。Issue切替成立後は状態・担当・本文・証跡を進捗更新しない。
+
+仕様・受入条件が未確定なら、実装前に対象Issueで確認・判断を記録する。WBSのID、ファイル、一覧は履歴として維持する。
+
+## 標準作業依頼と旧WBS ID
+
+標準依頼は `Issue #NNを実施してください。` とする。
+
+旧WBS IDで指定された場合は `reports/wbs-github-issues-mapping.csv` から移行先Issueとchecklist項目を調べる。旧WBSを更新しない。1つのWBS IDに複数の移行先がある場合はIssueごとの担当範囲を確認し、推測で対象を選ばない。
 
 ## 作業開始時
 
-1. `git status --short --branch`
-2. `git fetch`
-3. 最新コミットとリモート状態を確認する
-4. 未コミット変更を確認し、必要な場合だけ `git pull --ff-only`
-5. 指定IDから `wbs/tasks/<WBS ID>.md` を開く
-6. YAML front matterを確認する
-7. 本文の目的、作業内容、完了条件、証跡条件を確認する
-8. `specs` の仕様書、`related_files` の実装・テスト、`depends_on` の完了状態を確認する
+1. `git status --short --branch` でbranch、HEAD、未コミット変更を確認する。
+2. `git fetch` でremote-tracking refを更新する。失敗した場合は、古いremote-tracking refを最新と扱わない。
+3. GitHub APIまたは `git ls-remote` でGitHub上の実branch SHAを取得し、ローカルHEAD・remote-tracking refと区別する。
+4. 共有checkoutの既存変更を保全する。作業は対象branchから独立したworktreeで行う。
+5. 対象Issueの本文、全コメント、判断・承認記録、Open/Closed状態を確認する。
+6. 正式な親Issue/Sub-issue、blocked-by、blocking、関連IssueをGitHubから取得する。
+7. 参照仕様 `docs/*.md`、関連実装・テストを読む。
+8. 対象範囲、対象外、受入条件、証跡条件を整理する。
+9. Human確認が必要か、必要なROM/commit SHA・実施環境・結果の記録方法を確認する。
+10. 必須依存の状態を確認する。未完了の必須依存がある場合は独断で実装を始めず、依存状況と着手可能範囲を確認する。
 
-仕様を推測で補完しない。未確定事項や仕様書間の矛盾は記録して報告する。
+依存Issueの準備・下書きは、実作業の受入完了と区別してIssueコメント等に記録する。freezeが宣言されている場合は、許可された管理・監査作業以外の進捗変更を行わない。
 
-## 担当別の処理
+## Codex・Human・親Issueの担当
 
-- `actor: codex`: Codexが実装、文書更新、自動テストを行う。
-- `actor: human`: AIは人が実施する具体的な手順を提示し、人の結果が提供されるまで完了にしない。
-- `actor: none`: groupとして未完了の子タスクを案内する。
-- `actor_review_required: true`: 担当を推測せず、要確認として報告する。
+- Codex: 設計、実装、文書更新、自動テスト、機械検証。
+- Human: GUI、実機・エミュレータの聴感、画像、操作感、仕様・品質の判断。
+- 親Issue: 配下作業に加えて、親固有の受入判断を管理する。
 
-人のGUI、実機、エミュレータ、音声、画像、操作感確認はAIだけで完了扱いにしない。
+GitHub assigneeはアカウント上の割当であり、Codex/Human担当区分と同一ではない。人による結果が必要な作業は、本人結果・実施者・環境・必要なROM SHA・結果記録が揃うまで完了にしない。
 
-## WBS更新
+## 進捗記録
 
-WBSを変更した場合は、対象Markdownを更新し、必要な確認結果と証跡を本文へ記録する。その後、次を順に実行する。
+Issue本文のchecklist、作業結果コメント、commit・検証記録、Open/Closed状態、正式なSub-issue・依存関係、必要に応じた既存ラベルで進捗を記録する。未着手、作業中、レビュー待ち、Human確認待ち、仕様判断待ちはコメント等で区別する。
 
-1. `python3 tools/validate_wbs.py`
-2. `python3 tools/generate_wbs_markdown.py`
-3. `reports/wbs.md` と正本Markdownの整合性を確認する
-4. 正本Markdownと生成Markdownを一緒にcommitする
+WBSや移行対応表へゲーム進捗を二重記録しない。移行対応表・登録台帳・WBS一覧は監査・移行履歴であり、進捗正本ではない。
 
-WBSの状態は対象Markdownだけで管理する。`type: group` は、明示的な追加完了条件がない限り、配下の子孫WBSがすべて `complete` になった時点で `complete` とする。1件でも `incomplete` の子孫があれば `incomplete` とする。生成一覧と正本が不一致なら正本Markdownを正とする。
+## 完了・Close
 
-## 仕様・変更範囲
+作業範囲と受入条件、必要な自動検証、Human確認、GitHubへの変更反映、証跡、必要なユーザーレビュー・承認を揃えて完了と判断する。Issueは原則としてユーザー承認後にCloseする。親IssueはSub-issueがClosedというだけでCloseしない。
 
-- 詳細仕様は分野別仕様書を正本とし、WBS移行や実装の都合で無関係な仕様を変更しない。
-- 既存WBSのID、title、status、parent、depends_onを根拠なく変更しない。
-- `source_wbs` は流用元専用であり、現行の`parent`や`depends_on`に使用しない。
-- 無関係な実装、生成物、テスト、未コミット変更を変更しない。
+## main / workの運用
 
-## テストとGit
+- `work`: 通常開発、Codex作業の基準、実装・仕様・テスト・開発文書の変更先、公開候補の作成元。
+- `main`: GitHub既定branch、レビュー・検証・承認済み変更を反映する公開・release用branch。
+- 通常開発を`main`へ直接反映しない。`work`から`main`へは必要なreviewと承認を経て反映する。
+- `main`固有変更は履歴書換えをせず、安全な通常mergeまたはfast-forwardで`work`へ取り込む。
+- `main`/`work`の差分を定期確認する。作業依頼では対象Issueと合わせて基準branchを明記する。
+- GitHub default branch上の運用文書が古い状態では、default branchで新規作業を開始せず、承認済み`work`の運用文書とGitHub上のSHAを確認する。mainの文書を変える場合は公開・release・Pages・Actionsへの影響を確認し、別途承認を得る。
 
-- 変更内容に応じた既存テストと標準テストを実行する。
-- 検証・テストが失敗した場合は修正するまでcommit・pushしない。
-- RGBDS、SameBoy、BGB、hUGETracker等を実行できない場合、実行したと報告しない。
-- Gitコマンドは1コマンドずつ実行し、対象ファイルを明示してstageする。`git add .`と`git add -A`は禁止する。
-- `git reset --hard`、`git clean -fd`、amend、force push、rebase、変更破棄目的のcheckoutは禁止する。
-- WBS作業では、検証・テスト成功後にcommit・pushする。pushがnon-fast-forwardならforce pushせず報告する。
+## 旧WBS・検証ツール
+
+`wbs/tasks/*.md`、`wbs/schema.md`、`reports/wbs.md`は履歴として同じpathで保持する。通常Issueの進捗更新ではWBSを編集せず、validator実行や一覧再生成も行わない。履歴監査・再現性確認では `tools/validate_wbs.py`、`tools/generate_wbs_markdown.py` とそのテストを利用できる。既存ツール、テスト、CIを削除・除外する変更は、依存関係と代替検証を示して別途承認を得る。
+
+## 安全なGit運用
+
+- 未コミット変更を保全し、無断で上書き・破棄しない。
+- 共有checkoutを無断で変更しない。branch、HEAD、remote-tracking ref、GitHub上の実SHAを区別する。
+- `fetch`後に最新SHAを確認し、fast-forwardを優先する。non-fast-forwardなら停止して差分を調べる。
+- force push、rebase、amend、その他の履歴書換えをしない。
+- `git reset --hard`、`git clean -fd`、破棄目的のcheckoutを実行しない。
+- Gitコマンドは1つずつ実行する。対象ファイルを明示してstageし、`git add .`と`git add -A`を使わない。
+- 変更内容に対応する既存テストと標準検証を成功させてから、意図したbranchへ通常commitする。pushは対象branch・最新ref・workflow起動条件・公開影響を確認し、承認された範囲でのみ行う。
+- RGBDS、SameBoy、BGB、hUGETracker等を実行できない場合は、実行したと報告しない。
 
 ### GitHub通信障害
 
-- `git fetch`、`git push`、`git ls-remote`などがプロキシ接続エラーで失敗したら、失敗した操作、接続先ホスト、エラー内容を確認・記録する。認証情報や秘密情報は記録・出力しない。
-- 通常サンドボックスで失敗した操作は、Codex Cloudの正規のネットワークアクセス許可付き実行で再試行する。必要な承認は正規の承認フローで取得する。
-- `github.com`へのGit通信と`api.github.com`へのGitHub REST API通信を区別する。一方の接続結果から他方の可否を推測しない。
-- `HTTP_PROXY`、`HTTPS_PROXY`などの設定を独断で変更・解除せず、ネットワーク制限を迂回しない。
-- ローカル`HEAD`、`origin/<branch>`などのremote-tracking ref、GitHub上の実際のbranch SHAを区別する。通信に失敗した後のremote-tracking refは最新とみなさず、可能なら`git ls-remote`などで実際のSHAを確認する。
-- 正規のネットワークアクセス許可付き実行でも復旧しない場合は、プロキシ接続、宛先、HTTP応答、認証・権限などを切り分ける。そのうえで、既存の認証済みGitHub API連携など、許可された代替手段を検討する。
-- API経由でリモートブランチを更新した場合は、GitHub上で確認した実際のSHAと、ローカル`HEAD`・remote-tracking refとの同期状態を分けて報告する。
-- 過去の接続障害事例を今回の原因と決めつけず、今回のエラーと実行結果に基づいて報告する。
+- `git fetch`、`git push`、`git ls-remote`等が失敗した場合は、操作、接続先、エラーを確認して記録する。認証情報や秘密情報は出力しない。
+- 通常sandboxのGitHub操作失敗は、Codex Cloudの正規ネットワーク許可付き実行で再試行する。必要な承認は正規フローを使う。
+- `github.com` Git通信と `api.github.com` REST通信を区別する。一方の成功から他方の成功を推測しない。
+- proxy設定を変更・解除せず、ネットワーク制限を迂回しない。
+- APIでremote refを更新した場合も、実際のGitHub SHA、local HEAD、remote-tracking refを別々に報告する。
+- 過去の障害を今回の原因と決めつけず、今回の実行結果に基づいて切り分ける。
 
 ## Python
 
-プロジェクトの`.venv`を優先し、利用できなければ`python3`を使用する。WBS YAML解析は`PyYAML`を使用する。
+`.venv`を優先し、利用できなければ`python3`を使う。WBSのYAMLを監査する場合はプロジェクトvalidatorとPyYAMLを使う。

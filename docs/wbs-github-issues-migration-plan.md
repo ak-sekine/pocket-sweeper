@@ -1,5 +1,19 @@
 # WBS棚卸し・GitHub Issues移行設計と実施計画（Issue #2/#3）
 
+## Issue #7 Phase Aで適用する承認済み方針の読み方（2026-12-01）
+
+以下は過去の設計案を削除せずに、Issue #3の最終設計受入とIssue #6の実施・全件照合を経た現行の切替準備基準として明示する。根拠は[Issue #3最終設計受入](https://github.com/ak-sekine/pocket-sweeper/issues/3#issuecomment-7315465008)、[Issue #6最終受入](https://github.com/ak-sekine/pocket-sweeper/issues/6#issuecomment-7326801429)、[Issue #6登録・全件照合記録](wbs-github-issues-registration-verification.md)、Issue #7本文とPhase A freeze commentである。
+
+- 現行の登録候補数ではなく、登録済み開発・研究Issueは38件（#9〜#46）。Issue #1〜#8は移行管理等の既存Issueであり、別に数える。
+- `work`は通常開発・Codex作業・公開候補作成元、`main`は既定・公開/release用。正式な反映時は承認と公開影響確認を行う。
+- 未完了ゲーム開発、新規Human試聴・実機結果、作曲やMaple Leaf Rag研究の完了は移行受入条件ではない。既存Human証跡と未完了Human条件を正確に保持する。
+- 切替成立は運用文書を変更しただけでは成立しない。freeze、WBSとIssueの最終全件照合、承認済み文書反映、38 Issue本文の承認済み更新、取得後検証、Issue #7成立記録の確定を完了し、成立後に進捗更新を再開する。
+- 正本切替とIssue #1のCloseは別判定。#1は親固有受入とユーザー承認があるまでOpenのままとする。Issue #8は切替後の独立監査とユーザー受入を担う。
+- 切替前の障害ではWBSを正本のまま維持する。切替後の重大障害ではIssue状態・本文・コメント・新規作業・証跡を保全して照合・承認済みforward recoveryを行う。過去WBSへの単純な巻戻し、force push、reset、履歴書換えは禁止。
+
+各見出しの「未登録」「ユーザー承認待ち」「予定件数」等は、その設計段階・登録前の履歴として読む。実施後の実番号、関係、件数、現在状態は、Issue #6の登録記録とAPIで再取得した最新状態を使う。本節の追加自体は正本切替を成立させない。
+
+
 > **現在の状態（Issue #3設計レビュー、2026-12-01）:** Issue #2は承認後Closedで、固定件数条件は更新済みです。移行基準は承認済みwork SHA `051282e0a28a69c07f7295579cbee37959c73506`。前回の初期設計調査SHAはwork `fc1919f850d3f933d314ee880a3d0de0441e2fe6`、今回のレビュー対象・公開時work SHAは `6751bb25821b91db915a7e6b7c3fd383e16992ed` で、承認済み基準からWBS差分はありません。Issue #1/#3はOpen、#4はOpenです。以下のIssue #2棚卸し節とレビュー前のIssue #3設計節は当時の記録として保持し、現在の設計は後段のIssue #3設計レビュー追補に記します。
 
 ## 状態と調査基準
