@@ -3586,3 +3586,54 @@ This design reaches the review stage only. The current reviewed scope is 38 WBS-
 ### Issue #4との部分重複境界
 
 Issue #4はWeb版固有の固定ROM起動、ROM読込、ブラウザ/実機入力、Pages公開、公開artifactと公開設定、Web公開の構成/URL/ライセンス/更新説明、Web固有自動テストとブラウザ検証を担当する。WBS-001-01660はゲーム全体（GB ROM/build、ゲーム機能、通常/固定パズル、サウンド等）のテスト計画と実行を残し、#4のWeb固有起動/読込/ブラウザ入力/公開検証を重複しない。WBS-001-01664はゲーム全体のREADME最終版を残し、Web公開固有の説明文書だけを#4側へ分ける。いずれも#4への完全移行ではなく、Issue #4は変更しない。
+
+
+> **登録状況注記:** 以下の各候補本文に残る「未登録・ユーザー承認待ち」は候補作成時点の履歴である。Issue #6の実施承認後、WBS対応38件は登録済みOpenとなった。実Issue番号・担当・親子・依存・statusの一覧は本書末尾の「Issue #6登録結果」に記録する。本文の仮ID・旧WBS ID・受入条件・チェックリストは登録時の承認済み候補を保持し、完了642 IDのIssue化はしていない。
+
+
+## Issue #6登録結果（2026-12-01）
+
+各候補は登録時点の既存labelを使用し、GitHub assigneeは未設定。全38件はOpen。本文の旧WBS checklist、実番号による正式関係、同時点のbody hashは台帳と照合記録を参照する。下表は候補時の「未登録」表示を現在の登録状態に更新する索引で、過去の設計受入/レビュー記録を上書きしない。
+
+| 仮ID | 実Issue | タイトル | 担当区分 | 旧WBS ID数 | 実親Issue | 必須blocked-by | label |
+|---|---:|---|---|---:|---|---|---|
+| `MIG-GAME-BOARD-001` | [#9](https://github.com/ak-sekine/pocket-sweeper/issues/9) | 初回開封3×3安全領域を実装・検証する | Codex | 14 | root | なし | enhancement |
+| `MIG-UI-001` | [#10](https://github.com/ak-sekine/pocket-sweeper/issues/10) | 入力リピート・SELECTの役割・未確定UI表示を整理する | Codex（仕様判断項目あり） | 4 | root | なし | question |
+| `MIG-PUZZLE-001` | [#11](https://github.com/ak-sekine/pocket-sweeper/issues/11) | 固定パズルモードを完了する | none（親Issue） | 1 | root | なし | enhancement |
+| `MIG-SOUND-001` | [#12](https://github.com/ak-sekine/pocket-sweeper/issues/12) | ゲームサウンドを完成する | none（親Issue） | 1 | root | なし | enhancement |
+| `MIG-MUSIC-RESEARCH-001` | [#13](https://github.com/ak-sekine/pocket-sweeper/issues/13) | PD曲のGame Boy自動編曲方式を段階的に検証する | none（親Issue） | 1 | root | なし | enhancement |
+| `MIG-RELEASE-001` | [#14](https://github.com/ak-sekine/pocket-sweeper/issues/14) | ゲームの最終検証・公開準備を完了する | none（親Issue） | 1 | root | なし | enhancement |
+| `MIG-PUZZLE-VERIFY-001` | [#15](https://github.com/ak-sekine/pocket-sweeper/issues/15) | 固定パズルモード全体の受入検証を管理する | none（親Issue） | 1 | #11 `MIG-PUZZLE-001` | #24 `MIG-PUZZLE-RUNTIME-001` | enhancement |
+| `MIG-BGM-001` | [#16](https://github.com/ak-sekine/pocket-sweeper/issues/16) | 初版BGMの制作・統合を完了する | none（親Issue） | 1 | #12 `MIG-SOUND-001` | なし | enhancement |
+| `MIG-MUSIC-ARRANGEMENT-001` | [#17](https://github.com/ak-sekine/pocket-sweeper/issues/17) | NormalizedScoreからArrangementPlanを説明可能に検証する | none（親Issue） | 1 | #13 `MIG-MUSIC-RESEARCH-001` | なし | enhancement |
+| `MIG-MUSIC-ROM-LAYOUT-001` | [#18](https://github.com/ak-sekine/pocket-sweeper/issues/18) | full-song ROMのsong data配置を解決する | none（親Issue） | 1 | #17 `MIG-MUSIC-ARRANGEMENT-001` | #34 `MIG-MUSIC-FULLSONG-E2E-001` | enhancement |
+| `MIG-SOUND-RUNTIME-001` | [#19](https://github.com/ak-sekine/pocket-sweeper/issues/19) | BGM/SFXのゲーム内再生を完了する | none（親Issue） | 1 | #12 `MIG-SOUND-001` | なし | enhancement |
+| `MIG-PUZZLE-MODE-SPEC-001` | [#20](https://github.com/ak-sekine/pocket-sweeper/issues/20) | 固定パズルのモード・画面遷移仕様を決める | Codex（製品判断待ちを含む） | 9 | #11 `MIG-PUZZLE-001` | なし | question |
+| `MIG-PUZZLE-DATA-SPEC-001` | [#21](https://github.com/ak-sekine/pocket-sweeper/issues/21) | 固定パズル問題データとROM形式を決める | Codex（形式判断待ちあり） | 7 | #11 `MIG-PUZZLE-001` | #20 `MIG-PUZZLE-MODE-SPEC-001` | question |
+| `MIG-PUZZLE-GEN-001` | [#22](https://github.com/ak-sekine/pocket-sweeper/issues/22) | 固定パズルデータ生成・検証ツールを作成する | Codex | 16 | #11 `MIG-PUZZLE-001` | #21 `MIG-PUZZLE-DATA-SPEC-001` | enhancement |
+| `MIG-PUZZLE-CONTENT-001` | [#23](https://github.com/ak-sekine/pocket-sweeper/issues/23) | 承認済み固定パズル問題を制作・検証する | Codex（収録方針の判断あり） | 10 | #11 `MIG-PUZZLE-001` | #21 `MIG-PUZZLE-DATA-SPEC-001`、#22 `MIG-PUZZLE-GEN-001` | enhancement |
+| `MIG-PUZZLE-RUNTIME-001` | [#24](https://github.com/ak-sekine/pocket-sweeper/issues/24) | 固定パズルのゲームフローを実装する | Codex | 13 | #11 `MIG-PUZZLE-001` | #20 `MIG-PUZZLE-MODE-SPEC-001`、#21 `MIG-PUZZLE-DATA-SPEC-001`、#22 `MIG-PUZZLE-GEN-001`、#23 `MIG-PUZZLE-CONTENT-001` | enhancement |
+| `MIG-PUZZLE-VERIFY-CODEX-001` | [#25](https://github.com/ak-sekine/pocket-sweeper/issues/25) | 固定パズルの自動・機械検証を行う | Codex | 5 | #15 `MIG-PUZZLE-VERIFY-001` | #24 `MIG-PUZZLE-RUNTIME-001` | enhancement |
+| `MIG-PUZZLE-VERIFY-HUMAN-001` | [#26](https://github.com/ak-sekine/pocket-sweeper/issues/26) | SameBoy・必要時の実機で固定パズルを確認する | Human | 2 | #15 `MIG-PUZZLE-VERIFY-001` | #25 `MIG-PUZZLE-VERIFY-CODEX-001` | enhancement |
+| `MIG-BGM-CODEX-SUPPORT-001` | [#27](https://github.com/ak-sekine/pocket-sweeper/issues/27) | 人が作る初版BGM資産の機械的な追跡・入力確認を整える | Codex | 3 | #16 `MIG-BGM-001` | なし | enhancement |
+| `MIG-BGM-HUMAN-CREATE-001` | [#28](https://github.com/ak-sekine/pocket-sweeper/issues/28) | 初版3曲をhUGETrackerで作曲・確定する | Human | 3 | #16 `MIG-BGM-001` | なし | enhancement |
+| `MIG-BGM-HUMAN-REVIEW-001` | [#29](https://github.com/ak-sekine/pocket-sweeper/issues/29) | 初版3曲の音色・音量・チャンネル構成を人が比較する | Human | 1 | #16 `MIG-BGM-001` | #28 `MIG-BGM-HUMAN-CREATE-001` | enhancement |
+| `MIG-BGM-CODEX-INTEGRATE-001` | [#30](https://github.com/ak-sekine/pocket-sweeper/issues/30) | 初版BGMの曲データを変換・配置してROMへ組み込む | Codex | 1 | #16 `MIG-BGM-001` | #28 `MIG-BGM-HUMAN-CREATE-001`、#27 `MIG-BGM-CODEX-SUPPORT-001`、#29 `MIG-BGM-HUMAN-REVIEW-001` | enhancement |
+| `MIG-BGM-HUMAN-LISTEN-001` | [#31](https://github.com/ak-sekine/pocket-sweeper/issues/31) | 統合・再生処理済み初版BGMをSameBoyで最終確認する | Human | 1 | #16 `MIG-BGM-001` | #30 `MIG-BGM-CODEX-INTEGRATE-001`、#41 `MIG-SOUND-RUNTIME-BGM-001` | enhancement |
+| `MIG-MUSIC-ARRANGEMENT-LISTEN-001` | [#32](https://github.com/ak-sekine/pocket-sweeper/issues/32) | 新ArrangementPlan ROMを人がSameBoyで試聴する | Human | 1 | #17 `MIG-MUSIC-ARRANGEMENT-001` | なし | enhancement |
+| `MIG-MUSIC-STRUCTURE-LISTEN-001` | [#33](https://github.com/ak-sekine/pocket-sweeper/issues/33) | Structure-aware ArrangementPlan ROMを人がSameBoyで試聴する | Human | 1 | #17 `MIG-MUSIC-ARRANGEMENT-001` | なし | enhancement |
+| `MIG-MUSIC-FULLSONG-E2E-001` | [#34](https://github.com/ak-sekine/pocket-sweeper/issues/34) | full-song JSONからUGE・ASM・ROMまでを機械検証する | Codex | 1 | #17 `MIG-MUSIC-ARRANGEMENT-001` | なし | enhancement |
+| `MIG-MUSIC-FULLSONG-LISTEN-001` | [#35](https://github.com/ak-sekine/pocket-sweeper/issues/35) | full-song ROMを人がSameBoyで試聴する | Human | 1 | #17 `MIG-MUSIC-ARRANGEMENT-001` | #34 `MIG-MUSIC-FULLSONG-E2E-001` | enhancement |
+| `MIG-MUSIC-ROM-LAYOUT-CODEX-001` | [#36](https://github.com/ak-sekine/pocket-sweeper/issues/36) | full-song song dataの配置を実装・機械検証する | Codex | 3 | #18 `MIG-MUSIC-ROM-LAYOUT-001` | #34 `MIG-MUSIC-FULLSONG-E2E-001` | enhancement |
+| `MIG-MUSIC-ROM-LAYOUT-LISTEN-001` | [#37](https://github.com/ak-sekine/pocket-sweeper/issues/37) | full-song layout ROMを人がSameBoyで試聴する | Human | 1 | #18 `MIG-MUSIC-ROM-LAYOUT-001` | #36 `MIG-MUSIC-ROM-LAYOUT-CODEX-001` | enhancement |
+| `MIG-MUSIC-TEMPO-RETEST-001` | [#38](https://github.com/ak-sekine/pocket-sweeper/issues/38) | tempo修正版抜粋ROMを人が再試聴する | Human | 2 | #17 `MIG-MUSIC-ARRANGEMENT-001` | なし | enhancement |
+| `MIG-MUSIC-16SEC-LISTEN-001` | [#39](https://github.com/ak-sekine/pocket-sweeper/issues/39) | 承認済み16秒Maple Leaf Rag単旋律ROMを人が試聴する | Human | 2 | #13 `MIG-MUSIC-RESEARCH-001` | なし | enhancement |
+| `MIG-SFX-001` | [#40](https://github.com/ak-sekine/pocket-sweeper/issues/40) | 初版ゲーム効果音のJSON資産を作成する | Codex | 9 | #12 `MIG-SOUND-001` | なし | enhancement |
+| `MIG-SOUND-RUNTIME-BGM-001` | [#41](https://github.com/ak-sekine/pocket-sweeper/issues/41) | タイトル・プレイ・クリア時のBGMを再生する | Codex | 4 | #19 `MIG-SOUND-RUNTIME-001` | なし | enhancement |
+| `MIG-SOUND-RUNTIME-SFX-001` | [#42](https://github.com/ak-sekine/pocket-sweeper/issues/42) | ゲーム操作イベントへ決定/キャンセル/マス/SFXを接続する | Codex | 8 | #19 `MIG-SOUND-RUNTIME-001` | #40 `MIG-SFX-001` | enhancement |
+| `MIG-RELEASE-TEST-PLAN-001` | [#43](https://github.com/ak-sekine/pocket-sweeper/issues/43) | ゲーム全体の最終テスト計画・受入マトリクスを作成する | Codexが既存仕様/実装/テストから計画案を作成し、テスト範囲はユーザーが承認。GitHub assigneeは未設定。 | 1 | #14 `MIG-RELEASE-001` | なし | question |
+| `MIG-RELEASE-TEST-001` | [#44](https://github.com/ak-sekine/pocket-sweeper/issues/44) | ゲーム本体の最終検証を実施して受入結果を記録する | Codex（範囲要判断） | 1 | #14 `MIG-RELEASE-001` | #43 `MIG-RELEASE-TEST-PLAN-001`、#11 `MIG-PUZZLE-001`、#12 `MIG-SOUND-001`、#16 `MIG-BGM-001`、#9 `MIG-GAME-BOARD-001`、#10 `MIG-UI-001`、#24 `MIG-PUZZLE-RUNTIME-001`、#15 `MIG-PUZZLE-VERIFY-001`、#26 `MIG-PUZZLE-VERIFY-HUMAN-001`、#19 `MIG-SOUND-RUNTIME-001`、#41 `MIG-SOUND-RUNTIME-BGM-001`、#42 `MIG-SOUND-RUNTIME-SFX-001`、#31 `MIG-BGM-HUMAN-LISTEN-001`、#45 `MIG-RELEASE-FLASHCART-001` | question |
+| `MIG-RELEASE-FLASHCART-001` | [#45](https://github.com/ak-sekine/pocket-sweeper/issues/45) | 実機検証用フラッシュカートの有無と方針を判断する | Human | 1 | #14 `MIG-RELEASE-001` | なし | question |
+| `MIG-RELEASE-README-001` | [#46](https://github.com/ak-sekine/pocket-sweeper/issues/46) | README最終版をゲーム全体の受入後に整備する | Codex | 2 | #14 `MIG-RELEASE-001` | #44 `MIG-RELEASE-TEST-001` | documentation |
+
+対応表[`reports/wbs-github-issues-mapping.csv`](../reports/wbs-github-issues-mapping.csv)は全773 WBS IDを保持し、[`docs/wbs-github-issues-registration-verification.md`](wbs-github-issues-registration-verification.md)はAPI snapshot/全件照合/差分/Issue #7引継ぎを記録する。Issue #2/#3/#5/#6当時の未登録・未承認は履歴として保持し、Issue #6の現状は上記参照先を正とする。

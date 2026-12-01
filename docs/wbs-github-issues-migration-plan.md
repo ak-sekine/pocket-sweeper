@@ -411,3 +411,16 @@ Issue #6の明示的な実行承認とIssue #3の最終設計受入に基づく�
 | 8 | 移行結果の最終検証・ユーザー受入を完了する | Open | 0 |
 
 Issue #1–#8それぞれの本文・状態・全コメントを再取得した。#3の最終設計受入はcomment 7315465008、#5の最終受入はcomment 7318015138。Issue #4の本文はWeb固有スコープとして確認し、作業範囲・受入・依存・状態は変更しない。詳細な登録・照合結果は [Issue #6 registration verification](wbs-github-issues-registration-verification.md) と append-only台帳を参照。
+
+
+## Issue #6 登録実施結果（2026-12-01）
+
+Issue #3の承認後、「未登録」「ユーザー承認待ち」と記した設計時点の状態は履歴として保持する。Issue #6の実施承認を受け、WBS候補38件をGitHubへ逐次登録し、全件GET・正式関係・773行対応表を照合した。最新の実番号一覧と検証結果は[`docs/wbs-github-issues-registration-verification.md`](wbs-github-issues-registration-verification.md)、append-only操作記録は[`reports/wbs-github-issues-migration-ledger.csv`](../reports/wbs-github-issues-migration-ledger.csv)。
+
+- 38/38新規WBS IssueはOpen。labelは既存9種類から選択、assigneeは全件未設定。移行実施Issue #5〜#8は再作成していない。
+- 正式なSub-issueは32辺、root6、親候補9。Issue #1既存の#2/#3/#5/#6/#7/#8との関係を保持し、開発Issueを一括で#1配下にしない。
+- 必須blocked-byを37辺登録。WBS明示4辺+重複排除後の追加順序必須33辺。推奨順序1件は本文記載のみ。既存phase依存3辺は登録し直していない。
+- 主対応表は773 IDの一意行と従来のsnapshot値を保持し、実番号/URL/checkbox/親/依存/担当/結果/部分重複/分割情報を追加。complete642はSHA固定履歴参照だけで新規Issueなし。incomplete131はgroup21、task110/115 work unitsを対応。
+- BGM responsibilities: #30 Codex曲データ統合、#41 Codex runtime、#31 Human SameBoy最終試聴。#30/#41開発は並行可、実資産確認は両実装後。Human試聴条件は消さず後続Human Issueへ集約。
+- #4はWeb固有起動・読込・ブラウザ・Pages・Web説明/検証を保持。01660のゲーム全体test #43/#44と01664のゲーム全体README #46は新規候補に残し、#4へ完全移行しない。Issue #4は更新していない。
+- Issue #1/#6はOpenを維持。Issue #6の自動登録/関係/照合チェックは完了扱い、最終ユーザーレビューは未完了のまま。Issue #7の正本切替は未着手。
