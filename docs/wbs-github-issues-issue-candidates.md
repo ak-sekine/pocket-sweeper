@@ -58,7 +58,7 @@
 - 5 WBS task IDs（01608–01610、01612、01660）は分割後の複数作業単位へ対応する。primary CSVはID一行を維持し、全移行先とcheckbox識別子を列挙する。
 - WBS task checklist relationshipは115件（unique task 110 + 5 split work items。01660の計画/実行分離を含む）。WBS group 21件は親Issue独自条件またはgroup acceptance checklistで保持する。
 - Candidate parent / child relationships are proposals. WBS `parent` and `depends_on` are carried separately below; completed `depends_on` targets remain history references.
-- #4との部分重複候補は01660/01664のみ。既存Issue #4に既に含まれると確定したWBS IDは0。Web-specific test/doc scope must not drop the residual game test/README scope.
+- #4との部分重複候補はWBS-001-01660/01664のみ。#4に既に含まれると確定したWBS IDは0。01660はWeb固有の起動・ROM読込・ブラウザ入力・Pages公開検証を除くゲーム全体のテスト計画と実行を残す。01664はWeb公開固有の構成・URL・ライセンス・公開手順の説明を#4側とし、ゲーム全体のREADME最終版を残す。#4全体を依存にしない。
 
 ---
 
@@ -1376,7 +1376,7 @@ Humanが確定・品質確認したproduction BGMの曲データ変換、アセ�
 
 ### 作業範囲
 
-WBS-001-01612のCodex側作業のみを管理する。Humanが作成し承認した `.uge` から既存仕様に沿って再生データを出力し、ROMへ配置・リンクする。title/game/clear状態判定やBGM再生開始routineのイベント接続は対象外。
+WBS-001-01612のCodex側作業のみを管理する。Humanが作成し承認した `.uge` から既存仕様に沿って再生データを出力し、ROMへ配置・リンクする。入力資産と生成物、build結果、ROM SHA-256を記録する。title/game/clear状態判定やBGM再生開始routineのイベント接続は対象外。
 
 **作業チェックリスト**
 
@@ -1477,7 +1477,7 @@ WBS front matterのoutputsは未登録。Issueの作業チェックリストと�
 
 ### 受入条件
 
-同じcommit/ROM SHAを用いてtitle/game/clearの各状態で正しい曲が再生されることをHuman本人が確認し、音切れ・重複再生・切替不具合を含む結果を記録する。どちらかの先行Issueが未完了、または本人結果がない場合は完了しない。
+曲データ統合とruntime実装の両方が完了した後、統合済み同一ROMをSameBoyで使用する。Human本人がtitle/game/clearの実音、音質、音量、切替、音切れ、重複再生を確認し、実施者・環境・SameBoy version・ROM SHA・結果・未解決事項を記録する。どちらかの先行Issueが未完了、または本人結果がない場合は完了しない。
 
 ### 自動検証条件
 
@@ -1489,7 +1489,7 @@ SameBoyでtitle/game/clear各状態を操作・試聴し、本人が所見を記
 
 ### 必要な証跡
 
-実施者、実施日、SameBoy version、commit/ROM SHA、操作手順、各状態の曲名と試聴結果、未解決事項。
+実施者、実施日、SameBoy version/環境、commit/ROM SHA、操作手順、title/game/clear各状態の曲名・音質・音量・切替・音切れ・重複再生の結果、未解決事項。
 
 ### 未確定事項
 
@@ -2516,7 +2516,7 @@ blocked-byのAPI登録は移行実施時に機能・権限を再確認し、承�
 
 ### 目的・背景
 
-title/game/clearのゲーム状態と既存BGM play routineを接続する。曲データ変換・asset配置・ROM inclusionは `MIG-BGM-CODEX-INTEGRATE-001` の責務であり、本Issueでは同じ実装を重複しない。
+title/game/clearのゲーム状態と既存BGM再生routineを接続し、再生routine呼出、遷移・再開・停止を機械検証する。曲データ変換・配置・ROM組込みは `MIG-BGM-CODEX-INTEGRATE-001` の責務であり、本Issueでは同じ実装を重複しない。runtime実装と曲データ統合は並行して進められる。実資産を使うend-to-end build/testは両方の実装完了後に行い、その統合ROMを後続Human試聴へ渡す。
 
 ### 作業範囲
 
@@ -2552,19 +2552,19 @@ WBS front matterのoutputsは未登録。Issueの作業チェックリストと�
 
 ### 受入条件
 
-state/event mapで各状態とcueの関係を示し、title/game/clearで意図した再生routineが一度だけ呼ばれる。遷移・再開・停止時の挙動は既存 `docs/sound-spec.md` に合わせ、自動テスト/buildが成功する。曲データ変換・ROM配置の差分はこのIssueに含めない。
+state/event mapで各状態とcueの関係を示し、title/game/clearで意図した再生routineが一度だけ呼ばれる。遷移・再開・停止時の機械検証が成功し、RGBDS buildと必要な自動テストが通る。実資産を使ったend-to-end検証は曲データ統合後に実施する。曲データ変換・ROM配置の差分はこのIssueに含めない。後続Human試聴Issueの完了を本Issueの受入条件にしない。
 
 ### 自動検証条件
 
-`src/game.asm`/`src/sound.asm` testsとRGBDS build。sound routine exists, but the callsites around game flow need verification.
+再生routine呼出、状態遷移・再開・停止の機械検証、関連自動テストとRGBDS build。実資産を使うend-to-end検証は、統合Issueとruntime Issueの実装完了後に同一ROMで行う。
 
 ### Human確認条件
 
-SameBoyで3状態の再生と切替を確認。
+このCodex runtime Issueの完了に後続Human試聴は要求しない。統合ROMの実音・音質に関するHuman確認は、曲データ統合とruntimeの両方が完了した後に `MIG-BGM-HUMAN-LISTEN-001` で一度だけ行う。
 
 ### 必要な証跡
 
-event mapping、ROM SHA、build/tests、Human result。
+event mapping、実資産を使ったend-to-end build/testのcommit/ROM SHAとログ。Human試聴結果は後続Issueへ記録する。
 
 ### 未確定事項
 
@@ -3569,3 +3569,20 @@ This design reaches the review stage only. The current reviewed scope is 38 WBS-
 | WBSにない追加順序関係 | 20 | 37 | BGM asset制作・統合/再生/試聴、feature/group受入→release-test/READMEの関係を明示。不要なHuman-create→Codex-support blockerは設けず、作曲→ROM統合と対象group固有受入→最終テストを必須化。 |
 
 仮IDの追加は `MIG-RELEASE-TEST-PLAN-001` のみ。統合/削除したWBS候補Issueはない。WBS-001-01660の唯一の主対応表行は維持し、移行先を計画Issueと実行Issueへ分割、チェック項目IDも両方記録する。BGMの01612はCodex data integrationとHuman final listeningに分割済みの2 relationを維持し、01643/01648/01649/01650はevent routingの単一runtime Issueに保持する。
+
+
+## Issue #6 登録実施時の追補（2026-12-01）
+
+上記の候補本文と設計はIssue #3最終受入コメントにより承認された。Issue #3での「承認待ち」「未登録」はその公開時点の履歴記録であり、Issue #6の登録実施承認後の状態を示さない。Issue #6ではWBS対応38件だけを登録し、既存移行Issue #5〜#8は再登録しない。以下のBGMとIssue #4の部分重複に関する最小修正を、承認済み設計の範囲でIssue本文に反映する。
+
+### BGM受入境界の最終修正
+
+- `MIG-BGM-CODEX-INTEGRATE-001`（WBS-001-01612 Codex側）: 承認済み曲データの変換、ROM配置/組込み、機械検証/build検証、入力資産・生成物・ROM SHAの記録を担当する。楽曲制作とゲーム状態イベント接続は対象外。
+- `MIG-SOUND-RUNTIME-BGM-001`（WBS-001-01643/01648/01649/01650）: title/play/clearと再生イベント接続、再生routine呼出、遷移/再開/停止の機械検証、RGBDS buildと必要な自動テストを担当する。曲データ制作/ROM配置は対象外。後続Human試聴の完了をこのIssueの受入条件にしない。曲データ統合とruntime開発は並行可能で、実資産を使うend-to-end検証は両実装完了後に行う。
+- `MIG-BGM-HUMAN-LISTEN-001`（WBS-001-01612 Human側）: 両実装完了後、統合済みROMをSameBoyで試聴する。title/play/clearの実音、音質、音量、切替、音切れ、重複再生を確認し、実施者・環境・ROM SHA・結果・未解決事項を記録する。
+
+この修正でHuman関係候補11 Issue/14作業単位、WBS分割5 ID、未完了task110 IDに対する115作業単位の集計は変わらない。
+
+### Issue #4との部分重複境界
+
+Issue #4はWeb版固有の固定ROM起動、ROM読込、ブラウザ/実機入力、Pages公開、公開artifactと公開設定、Web公開の構成/URL/ライセンス/更新説明、Web固有自動テストとブラウザ検証を担当する。WBS-001-01660はゲーム全体（GB ROM/build、ゲーム機能、通常/固定パズル、サウンド等）のテスト計画と実行を残し、#4のWeb固有起動/読込/ブラウザ入力/公開検証を重複しない。WBS-001-01664はゲーム全体のREADME最終版を残し、Web公開固有の説明文書だけを#4側へ分ける。いずれも#4への完全移行ではなく、Issue #4は変更しない。

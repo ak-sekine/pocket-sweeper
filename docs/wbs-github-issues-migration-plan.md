@@ -383,3 +383,31 @@ Closeは範囲/受入、自動検証、必要なHuman確認、GitHub反映、証
 ### 承認待ち・この変更で行わないこと
 
 レビュー案はまだユーザー承認前。候補Issue作成、依存の一括登録、正本切替、WBS状態/担当変更、ゲーム実装/仕様変更、Issue #4更新、main/work統合は行わない。Issue #3をOpenのまま維持し、候補構成・未確定要件・運用方針・切替/rollback/登録プロトコルへのユーザー承認を待つ。
+
+## Issue #6 登録用freeze・実施記録（2026-12-01）
+
+Issue #6の明示的な実行承認とIssue #3の最終設計受入に基づく登録用freezeを`2026-12-01 16:52:33 UTC`に開始した。対象はWBS正本 `wbs/tasks/*.md` とその進捗フィールド、移行対象ゲームIssueの開発進捗、Human試聴/実機確認結果、移行候補内容。Issue #1/#6への登録監査報告、逐次Issue登録と公式親子/依存API操作、台帳・対応表の照合は許容。WBS正本の進捗正本はfreeze中も維持し、正本切替用freezeはIssue #7で別途行う。
+
+- 承認済みWBS基準SHA: `051282e0a28a69c07f7295579cbee37959c73506`
+- 登録開始時にGitHub APIで取得したwork SHA: `ada211e852e33d76a3cce5595a66b4bcbe4c304f`（mainと統合候補branchも同SHA）
+- WBS task 773 path + NUL + file SHA-256 + newline manifest: `ba5ed15c79404dc04428ae6a79680aa130b7fcd5636c4b15140474265f3bec24`
+- 登録前対応表SHA-256: `c1a8058934bd2070ef53552ac0b5b418c5baa985cb828893eb1f76f479b1fcc4`
+- 承認済み候補本文（5a610…時点）SHA-256: `b8a2f2dccbfd19bdc4e4f453336df8334e55a8c3a5f47138f7426983ef025ba4`
+- freeze開始時の候補・対応表・計画書のhashを保存し、承認済みBGM受入境界の明示、#4部分重複範囲の明確化、本登録に伴う状態追補だけを行う。freeze中に第三者がWBS・ゲームIssue進捗・候補を変更した場合はfreezeを無効とし、追加済みIssueを削除/closeせず差分照合後に再開条件を提示する。
+
+### 登録直前の既存Issue一覧（GitHub公式`issues?state=all&per_page=100`）
+
+取得日時: `2026-12-01 16:52:33 UTC`。page 1は8件、page 2は0件（合計1非空ページ、全8 Issue、Pull Request 0）。既存Issueは下記8件だけで、#1→#2/#3/#5/#6/#7/#8の正式な親子関係を維持。依存は#6 blocked-by #5、#7 blocked-by #6、#8 blocked-by #7で、両方向GETで確認した。
+
+| # | タイトル | 状態 | コメント数 |
+|---:|---|---|---:|
+| 1 | WBSによる進捗管理をGitHub Issuesへ移行する | Open | 7 |
+| 2 | WBS棚卸しと移行対応表の作成（Issue #1） | Closed | 3 |
+| 3 | GitHub Issuesへの移行設計と実施計画の策定（Issue #1） | Closed | 3 |
+| 4 | [Web] 固定ROM同梱のGBエミュレータWebアプリをGitHub Pagesへ自動公開する | Open | 0 |
+| 5 | main/workの変更を保全して作業基準ブランチを整える | Closed | 3 |
+| 6 | 承認済み移行計画からIssueを登録して全件照合する | Open | 0 |
+| 7 | GitHub Issues正本への切替とWBS履歴化を実施する | Open | 0 |
+| 8 | 移行結果の最終検証・ユーザー受入を完了する | Open | 0 |
+
+Issue #1–#8それぞれの本文・状態・全コメントを再取得した。#3の最終設計受入はcomment 7315465008、#5の最終受入はcomment 7318015138。Issue #4の本文はWeb固有スコープとして確認し、作業範囲・受入・依存・状態は変更しない。詳細な登録・照合結果は [Issue #6 registration verification](wbs-github-issues-registration-verification.md) と append-only台帳を参照。
