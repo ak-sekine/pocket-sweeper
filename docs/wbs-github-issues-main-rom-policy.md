@@ -1,6 +1,6 @@
-# main一本化・Web開発版・正式ROM配布の候補方針
+# main一本化・Web開発版・正式ROM配布の運用方針と切替設計
 
-> **Phase A設計候補:** 本文は2026-12-02のユーザー方針を切替案に落としたものです。正本切替、main反映、branch設定変更、Issue本文/関係のライブ更新、Workflow/Pages実装、ROM公開は実施していません。Issue #7に切替成立記録と進捗更新再開日時が確定するまではWBSを正本とし、freezeを維持します。
+> **適用条件:** ここに記す運用方針は、Issue #7に正本切替成立記録と実際の進捗更新再開日時の両方が記録された時点から適用します。それまではWBSを進捗正本とし、freezeを維持します。この文書は方針と実施設計を記録するものであり、Web公開や正式ROM配布の実績を表しません。
 
 ## 1. 方針と承認履歴
 
@@ -14,7 +14,7 @@ Issue #5の最終受入で承認された当時の運用は「workを通常開�
 
 一時branch・隔離worktreeによる調査・実装・検証は許可します。恒常的なwork基準は終了予定ですが、workは今回削除・更新停止しません。mainへのpushは正式ROM releaseの許可ではありません。
 
-### main一本化に伴う既知の履歴状態
+### Phase A開始時のbranch関係（履歴）
 
 取得したGitHub実SHAはmain `ada211e852e33d76a3cce5595a66b4bcbe4c304f`、work `7de95ecedea15b74c6c58d0dd86f591a75b03b53`、既存候補 `ed04e63921d896cb6c188a0fba3c6939deded2b4`です。mainはworkの祖先で、mainからworkへは157 commitの差があります。main・work・Phase A候補SHAのすべてが今回候補の祖先であり、今回候補はmain/work双方の履歴を含みます。mainから候補へのfast-forwardは可能な形です。
 
@@ -101,3 +101,21 @@ GitHub Actions `environment`によるapproval gateの現在の利用可否・設
 ## 8. GitHub設定確認の限界
 
 GitHub repository metadataで既定branch `main`、`has_pages=false`、Release API上のprerelease試験Release 2件を確認しました。安定版の正式ROM Releaseは確認されていません。branch一覧では4 branchすべて`protected:false`、rulesets APIは空配列でした。branch protection endpointは管理権限不足で403を返したためbranch protection detailsは確認できていません。Actions environment設定は未確認です。main反映直前に十分な権限で再取得し、現行値・レビュー要件を確認する必要があります。
+
+
+## 9. Phase B1開始時の最新状態（2026-12-02）
+
+この節はPhase A後の再取得値で、上記「Phase A開始時のbranch関係」を履歴として残したまま最新の基準を示します。GitHub API実SHAとlocal/remote-tracking refは別々に確認しました。
+
+- `main`: `ada211e852e33d76a3cce5595a66b4bcbe4c304f`（default branch）
+- `work`: `7de95ecedea15b74c6c58d0dd86f591a75b03b53`
+- `codex/issue-5-integration`: `ada211e852e33d76a3cce5595a66b4bcbe4c304f`
+- Phase B1開始時の`codex/issue-7-cutover`: `fe4525b79a4e0f284315b4f0d857b560966c2682`。これは前Phase A候補`ed04e63921d896cb6c188a0fba3c6939deded2b4`の通常commit後のSHAです。
+
+最新候補はmain、work、前Phase A候補の全履歴を含み、mainからfast-forward可能です。Phase A時点のmain...candidate差分は159 commits/21 filesで、移行・運用・監査資料に限定されます。Phase B1の追加差分はこの基準SHAから別途通常commitし、main/work/Issue #5 branchを変更しません。WBS、mapping、ledgerはPhase B1で変更しません。
+
+GitHub全state Issue APIは46 issue、PR 0、Open42/Closed4。前Phase A snapshot以降のupdated_at/comment差分は許可済みの#1/#7報告だけで、本文・状態・担当・label・親子・依存に予期しない差分はありません。
+
+Repository metadataではdefault branch `main`、GitHub Pages無効、Releaseはtest用prerelease 2件、branch list `protected=false`、rulesets空配列を確認しました。`branches/main/protection` は403 `Resource not accessible by integration`、Actions permissions取得は拒否/非対応、environment approvalsは未確認です。403を保護がない根拠として扱わず、main反映直前に管理者権限で再確認します。既存workflowはMaple Leaf Rag比較ROM artifact用で、通常のWeb配信や正式Releaseを行うworkflowではありません。
+
+WBS-001-01755の履歴要約差は本Phase B1指示でユーザーが受容しました。詳細な例外記録は[`cutover verification`](wbs-github-issues-cutover-verification.md) §24およびIssue #7のB1 report commentに残します。正本切替、main反映、ライブIssue本文更新、Pages/ROM公開はこの状態記録時点で未実施です。

@@ -23,7 +23,7 @@
 - 旧WBS ID移行対応表: [`reports/wbs-github-issues-mapping.csv`](reports/wbs-github-issues-mapping.csv)（履歴・参照用）
 - Issue登録台帳: [`reports/wbs-github-issues-migration-ledger.csv`](reports/wbs-github-issues-migration-ledger.csv)（登録実施証跡）
 
-この文書はIssue #7でレビュー中の条件付き運用候補です。Issue #7にユーザー承認済み切替成立記録と進捗更新再開時刻の両方が記録されるまでは、進捗正本はWBSでありfreezeを維持します。切替前はWBS、対応表、台帳を更新しません。成立後はWBS、対応表、台帳、WBS一覧を進捗正本として使わず、恒常的な二重更新をしません。
+本書に定める運用は、Issue #7に正本切替成立記録と実際の進捗更新再開日時の両方が記録された時点から適用します。それまではWBSを進捗正本とし、freezeを維持します。切替前はWBS、対応表、台帳を更新しません。成立後はGitHub Issuesのみを進捗正本とし、WBS、対応表、台帳、WBS一覧を進捗表として使わず、恒常的な二重更新をしません。
 
 ## ブランチ運用（Issue #7成立後）
 
@@ -59,4 +59,4 @@ GitHub PagesのWeb版は開発版・動作確認環境とし、mainの検証に�
 - [楽曲定義JSON仕様](docs/json-format.md)
 - [画像・描画仕様](docs/graphics-spec.md)
 
-Issue #7候補文書はゲーム仕様や公開状況を変更せず、Issue #46のゲーム全体README最終版作業を完了扱いにしません。
+本運用方針はゲーム仕様や公開実績を変更しません。Web公開・正式ROM配布の状態は実際の公開後に記録し、Issue #46のゲーム全体README最終版作業は別の受入作業として扱います。

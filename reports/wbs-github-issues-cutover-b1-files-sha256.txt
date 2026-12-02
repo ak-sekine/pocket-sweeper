@@ -1,0 +1,17 @@
+# Issue #7 Phase B1 changed file SHA-256 manifest
+# Base: Phase A candidate fe4525b79a4e0f284315b4f0d857b560966c2682
+# Lists every tracked or new file changed in Phase B1, excluding this manifest itself.
+# This manifest SHA-256 is recorded in the Issue #1/#7 Phase B1 report comments.
+# File hashes are SHA-256 of raw repository file bytes.
+0f85f47294a8abec373da12fccfddcb3a8c8ec74043149044ed3db8407c724f7  AGENTS.md
+85bc2146e8af12309e1320787be4e5277a43542d6906912f8b428c7ab571d066  PROJECT.md
+c92a763f987e68984edb13bc867ad4033a47ba34ec1c79e8f3baf39ad1493cd0  README.md
+a623aa86b49933e18babb458233815cd9714cd3a787a0102f787b8e6ae09767a  docs/wbs-github-issues-cutover-verification.md
+f1a81184bce82c79e795171f1d288e096f00692ae814a99bc26451828957c27a  docs/wbs-github-issues-main-rom-policy.md
+3d22ddc37ae7cb0c30a8b200261ee3931d57f01ec5631e26e8dbe7bf6545586a  docs/wbs-github-issues-migration-plan.md
+8d18aaf9e76739d8ef1609fccc5d6a170c0880a1ad847b952cf3e7134c040230  reports/rom-release-issue-candidate.md
+fbb0c65b6a8fde699d9ab9031828757522eaa7bbaf83493cd785258daec8f811  reports/wbs-github-issues-cutover-issue-body-diffs.md
+bb5c26de7fc09f1c437cc73f99bb8004e8531cc4f36587f0dc4fe321547865ea  reports/wbs-github-issues-cutover-issue-body-proposals-v3-sha256.txt
+ad8206509cff82e697b51240038d84a511c946486b0ac6694f0332e68e2d2032  reports/wbs-github-issues-cutover-issue-body-proposals-v3.json
+d3a676fe43e56db64ec2ff29676bb39e284e00930979b658484cd74d0427299f  tools/README.md
+7bf8b19f487a5c8dc1f20b5c55281c04bbd42b8ffc73b207366058f734d50bfa  wbs/README.md

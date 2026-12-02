@@ -1,10 +1,10 @@
-## WBS関連ツールの位置付け（Issue #7成立後）
+## WBS関連ツールの位置付け
 
-Issue #7に正本切替成立記録と進捗更新再開日時が記録されるまでは、現行WBS正本とfreezeを維持します。成立後、通常のGitHub Issue進捗更新ではWBSを更新せず、`reports/wbs.md`を再生成せず、進捗更新のたびにWBS validatorを実行しません。
+Issue #7に正本切替成立記録と実際の進捗更新再開日時の両方が記録されるまでは、現行WBSを進捗正本とし、freezeを維持します。成立後、通常のGitHub Issue進捗更新ではWBSを更新せず、`reports/wbs.md`を再生成せず、進捗更新のたびにWBS validatorを実行しません。
 
 `tools/validate_wbs.py`と`tools/generate_wbs_markdown.py`は旧WBSの履歴監査、保存状態の整合確認、一覧再現性の検証用に保持します。`tests/test_validate_wbs.py`と`tests/test_generate_wbs_markdown.py`、既存の標準testとCIも維持し、無断で除外・緩和しません。通常進捗から外すこととツール・test・CIを廃止することは別判断です。
 
-このREADME内のHuman試聴・実機確認記述は、その時点の評価手順・証跡の履歴です。成立後に進捗を確認する場合は対応するGitHub Issueを参照します。Issue #7切替準備はIssue #46のゲーム全体README最終版を完了扱いにしません。
+このREADME内のHuman試聴・実機確認記述は、その時点の評価手順・証跡の履歴です。成立後に進捗を確認する場合は対応するGitHub Issueを参照します。Issue #46のゲーム全体README最終版は別の受入作業です。
 
 ---
 

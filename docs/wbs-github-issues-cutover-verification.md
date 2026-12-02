@@ -291,7 +291,7 @@ Phase A候補ファイル:
 
 ## 20. 2026-12-02改訂Phase B手順・main反映案
 
-この節は§10・§14の2026-12-01 main/work案を置き換える最新候補です。WBS-001-01755の例外は未承認で、ユーザーがPhase B承認時に明示判断します。
+この節は当時のPhase A設計時点で§10・§14の2026-12-01 main/work案を置き換えた記録です。その時点ではWBS-001-01755の例外は未承認でしたが、後続の§24 Phase B1でユーザー受容が記録されており、本節の保留状態を置き換えます。
 
 1. freezeを維持し、GitHubからmain/work/candidate、全Issue本文・状態・コメント・assignee/label、全ページ、Sub-issue/blocked-by/blocking、WBS最終manifest、mapping/ledger SHA-256を再取得する。予期しない進捗変更があれば停止し、差分と再開条件を示す。
 2. 最終candidate SHAとmain/work/previous Phase A SHAの履歴関係・diffを固定する。承認済みWBS task manifest `ba5ed15c79404dc04428ae6a79680aa130b7fcd5636c4b15140474265f3bec24`、mapping、ledgerを照合し、既知01755 summary差を例外として明示する。
@@ -318,7 +318,9 @@ Phase A候補ファイル:
 
 最新候補のdiff確認では、mainから追加する差分を運用文書・計画・検証/issue proposal/snapshotのみとし、WBS・ゲーム実装・詳細仕様・音楽資産・test sourceを変更しないことを確認した。候補push前に `.github/workflows/maple-leaf-rag-rom.yml` のpathsと候補pathを再照合し、既存artifact workflowが音楽比較ROM生成用で、Web/正式ROM配信とは独立と確認した。candidate pushはpath条件に一致せず、公開環境を変更しない。Pagesは無効。最終pushのGitHub SHAとWorkflow run有無はpush後に再取得し、Issue #1/#7報告に記録する。
 
-## 23. 2026-12-02最終候補の再照合・検証
+## 23. Phase A最終候補の再照合・検証（2026-12-02、履歴）
+
+この節はPhase B1のユーザー例外受容前に取得した状態の記録です。最新の受容・B1結果は後続の§24を参照してください。
 
 ### GitHub状態とfreeze
 
@@ -360,3 +362,74 @@ Repository API: default branch main、Pages無効、試験用prerelease Release 
 push前に再取得した唯一のworkflow `.github/workflows/maple-leaf-rag-rom.yml`は`workflow_dispatch`と限定path pushで起動するMaple Leaf Rag比較ROM artifact buildです。今回の変更pathはすべてpaths条件外で、Web/Release deploy workflowではありません。main/work/codex/issue-5-integration、Pages、Release、default branch、branch settingsは変更しません。新candidate push後のWorkflow run 0とGitHub上candidate SHAは、Issue #1/#7の報告commentに記録します。
 
 freezeは継続中です。許可範囲はmain/ROM方針候補の文書化、全件照合、検証、移行管理Issue #1/#7報告、ユーザーレビュー。解除条件はPhase Aユーザーレビュー後の別途明示切替承認、Phase B全反映・全件検証・成立記録確定・実際の再開時刻記録。中断/部分成功/予期しない進捗変更ではWBSを正本のまま維持しfreezeを継続します。
+
+## 24. Phase B1最終修正・正式反映承認待ち（2026-12-02）
+
+### 範囲と承認境界
+
+Phase B1は残存する軽微な記述修正、全件の再照合、本文39件の最終案、検証、candidate branchへの通常commit/push、#1/#7への結果報告までです。新しい候補SHAと差分への明示承認が得られるまではPhase B2へ進みません。B1ではmain/work/live開発Issue本文/Pages/Workflow/Releaseを更新せず、正本切替・成立記録・進捗再開も実施しません。現在の進捗正本はWBSです。
+
+### 作業基準・freeze
+
+- 隔離clone: `/tmp/pocket-sweeper-issue7-cutover`。共有checkout `/workspace/pocket-sweeper` は変更していません。作業開始時のcandidate local HEAD・GitHub実SHAは `fe4525b79a4e0f284315b4f0d857b560966c2682`、branch `codex/issue-7-cutover`、working tree clean。
+- 作業開始時のGitHub API ref: `main=ada211e852e33d76a3cce5595a66b4bcbe4c304f`、`work=7de95ecedea15b74c6c58d0dd86f591a75b03b53`、`codex/issue-5-integration=ada211e852e33d76a3cce5595a66b4bcbe4c304f`、`codex/issue-7-cutover=fe4525b79a4e0f284315b4f0d857b560966c2682`。local HEAD、remote-tracking ref、APIのGitHub実SHAを個別に確認した。
+- freeze開始記録は[Issue #7のcomment](https://github.com/ak-sekine/pocket-sweeper/issues/7#issuecomment-7327644842)、日時は `2026-12-01 22:19:44 UTC`。開始日時を変更せず継続中。対象はWBS、開発/研究Issue進捗、実装・仕様・音楽研究、Human結果反映。今回の候補資料、照合、検証と移行管理報告を許可範囲とした。
+- 解除条件はB2の承認済み反映、全Issue更新後GET、WBS/関係/Human証跡監査、成立記録確定、進捗再開日時の記録とGET確認が全て成功すること。部分成功、hash不一致、予期しない進捗更新、必須検証失敗では現行正本WBSを維持しfreezeを継続する。
+
+### GitHub Issue snapshot（2026-12-02 02:39 UTC）
+
+2026-12-02 02:39 UTC時点で全state issue APIのページを再取得し、PRを除外して46件を照合した。Issue 46件、Open 42件、Closed 4件、PR 0件。Closedは#2/#3/#5/#6、他42件はOpen。保存snapshotとの比較で本文SHA-256、title、state、assignee、label、parent、dependencyは差分なし。updated_atの差は前回Phase A報告後の許可済み#1/#7報告commentのみ（#1 comment ID 7330895104、#7 comment ID 7330918814）。前回再取得した全46件のcomment履歴、formal Sub-issue/blocked-by/blocking endpointも再照合し、これら二つ以外に予期しない差はなかった。#7 checklistはfreeze項目だけ `[x]`、最終照合/明示承認・正式反映/成立記録・Issue運用開始/再開日時は `[ ]` のまま。開発/研究Issueの親子32辺・必須依存37辺、移行管理を含む親子38辺・全依存40辺を維持している。issue graphはPhase B1で変更していない。
+
+### 01755履歴要約差の承認
+
+ユーザーは本Phase B指示で、WBS-001-01755の履歴要約差に「問題ありません」と回答した。この回答を履歴要約上の例外受容として記録し、同じ判断を再要求しない。固定原本は[承認済みWBS上のWBS-001-01755](https://github.com/ak-sekine/pocket-sweeper/blob/051282e0a28a69c07f7295579cbee37959c73506/wbs/tasks/WBS-001-01755.md)、file SHA-256は `a49a2314ead2d3a67340feda5c2043e68b0eedb9143cd9b15bf702e740789f94`。
+
+原本では「作業内容」「入力」の見出しが各2回ある。移行対応表の単一要約欄は各前半のみを保持し、後半2節を再現していない。詳細・確認結果・証跡は固定原本で保持される。対象は完了済み1 IDの履歴要約欄だけで、未完了131 IDの移行漏れではない。WBS原本・mappingは変更せず、完了済み項目を新規Issue化しない。したがって「全件完全一致」とは記録しない。Issue #7のこの報告commentの実permalinkを受容証跡として記録し、Issue #8監査へ引き継ぐ。
+
+### WBS・対応表・登録台帳の固定値
+
+- 承認済みWBS基準SHA: `051282e0a28a69c07f7295579cbee37959c73506`。
+- 773 task Markdownのpath+SHA-256 manifest: `ba5ed15c79404dc04428ae6a79680aa130b7fcd5636c4b15140474265f3bec24`。
+- 775対象ファイル全体manifest: [`reports/wbs-github-issues-cutover-wbs-manifest.txt`](../reports/wbs-github-issues-cutover-wbs-manifest.txt)、file SHA-256 `b5a2a13940d295e9c939d0d1a17a1463677c01dba01142d6f436d4575af57330`。
+- 生成一覧`reports/wbs.md` SHA-256: `b18e814162b176a8dc5368bfa046d5cb8bca2725a42e4c6114eb8747ca734106`。
+- 集計: 全773 / 完了642 / 未完了131 / group128 / task645 / 未完了group21 / 未完了task110（Codex100/Human10）/ task作業単位115 / Human作業14 / Human関係Issue11。
+- mapping: 83列・773行・一意ID773。commit `7c3a7a7ddd9835fa23875dbe25f57fc1e8f694f5`、blob `bd937ca64e46847cf8da1fd3f882c2d76b5729f5`、SHA-256 `ecb411444143b7df307089970cbea8f6643bc3f7f38798d290cc2561688ef879`。
+- ledger: 190行・安定移行ID38件・5段階処理各38行。commit `7de95ecedea15b74c6c58d0dd86f591a75b03b53`、blob `3712e6e7f38ca183454ab78bb72b2f8f100133d1`、SHA-256 `8c344ec00cd931002ea24062112be8216c6cc5e7de126d1b5cdde838a04ae521`。
+- WBS tasks、schema、reports/wbs.md、mapping、ledgerはB1の編集対象外。WBS基準とgenerator再実行後の一覧manifestを最終検証後に更新する。分割ID、`WBS-001-01769`〜`01772`、WBS-001-01684、Human条件・既存証跡は従前どおり保持する。
+
+### 運用文書とIssue本文39件
+
+現行運用文書ではbranch上に候補が存在することを適用条件から除いた。共通適用条件は「Issue #7に正本切替成立記録と実際の進捗更新再開日時が記録された時点からGitHub Issuesを唯一の進捗正本、mainを通常開発基準とする。それまではWBS正本とfreezeを維持する」。Phase A検証内容は当時の履歴として残し、後続のB1節が新しい状態を上書きする。
+
+Issue本文案はv1/v2を履歴として保持し、v3を作成した。対象は#4と#9〜#46の39件。v3 JSONは全件の変更前後全文、stable migration ID（#4は該当なし）、before/after SHA-256、unified diff、理由、参照snapshot、生成日時を含む。v3 JSON SHA-256は `ad8206509cff82e697b51240038d84a511c946486b0ac6694f0332e68e2d2032`、before/after hash file SHA-256は `bb5c26de7fc09f1c437cc73f99bb8004e8531cc4f36587f0dc4fe321547865ea`。現行本文のbefore hashはB1開始時に取得したGitHub API全件snapshotと照合した。checkbox・WBS ID・MIG ID・承認済みSHAリンク・担当/Human/evidence・受入条件・formal parent/dependency記述を保持する。#4はWeb開発版要件と未実装/Pages無効の状態を、#14/#43/#44/#45/#46は正式ROMのscope/test/実機/受入/README境界を現行方針として記載。ライブ39件本文は更新していない。
+
+正式ROM配布用Issue案は新規作業 `NEW-ROM-DISTRIBUTION-001` として記録した。親候補#14、必須blocked-by候補#44と#46、#45は#44の先行Issueなので直接依存を重複させない。#45の判断完了と実機確認必須化は別の判断であり、実機要否は承認済みtest plan/ユーザー判断による。この新規作業は旧WBS38件、mapping773 ID、ledger190行、切替成功条件に含めず、Issue番号を推測せず、切替成立後に別途承認を得て登録する。
+
+### main一本化、Web/ROM、work廃止、GitHub設定
+
+Issue #5のwork開発/main公開方針は当時の完了済み承認記録として保持し、今回のユーザー決定により切替後はmainを唯一の恒常的開発基準とする。Issue #5はClosedのままでReopenしない。Web版はPagesの開発版、正式リリース版はGame Boy ROMをGitHub Releasesから明示承認後に配布する案。main pushは正式ROM公開承認ではない。Issue #4とROM releaseは正本切替条件ではない。
+
+workの廃止はmainへの履歴統合確認→承認済み候補のmain反映/正本切替→現行運用上のwork参照解消→Issue #8独立監査→ユーザー明示承認後の削除検討の順とする。今回workを変更・削除しない。
+
+GitHub APIではdefault branch `main`、Pages無効、branch objectは各branch `protected=false`/protection disabled、rulesets `[]`、test用prerelease 2件を確認。正式安定版Releaseは確認されていない。`branches/main/protection` は403 `Resource not accessible by integration`、Actions permissions endpointはconnectorで取得不可、environment approvalsも未確認。403や権限不足を「保護なし」と解釈せず、main反映前に管理者権限で再確認する。既存の唯一のworkflow `.github/workflows/maple-leaf-rag-rom.yml` はMaple Leaf Rag比較ROMのartifact生成用で、push pathは音楽関連に限定される。B1のpath差分は対象外。workflow runがないことをCI成功とはしない。
+
+### テスト・変更範囲・最終結果
+
+B1追加差分は最新Phase A candidate `fe4525b79a4e0f284315b4f0d857b560966c2682`への通常commitに限定する。mainからcandidateへの完全差分にはIssue #6承認済みWBS/移行証跡も含まれるが、B1追加差分にはゲーム実装、詳細仕様、音楽資産、WBS原本、テスト、Makefile、Actions、mapping、ledgerの変更を含めない。main/work双方の履歴と前Phase A candidateを保持し、mainからfast-forward可能なcommit構造を維持する。force push、rebase、amend、reset、clean、main/work更新をしない。
+
+- `python3 tools/validate_wbs.py`: PASS、0 errors/0 warnings.
+- `python3 tools/generate_wbs_markdown.py`: PASS。生成後の`reports/wbs.md`はSHA-256 `b18e814162b176a8dc5368bfa046d5cb8bca2725a42e4c6114eb8747ca734106`のまま。
+- `python3 -m unittest discover -s tests`: 387 tests OK、1 skipped。testの削除・緩和なし。
+- `git diff --check`: PASS。Issue本文差分の末尾空白はdiffレポートで`␠`表示へ変換し、元本文のhashはv3 JSONの生本文で保持。
+- 変更文書のrelative link: 9 files/44 linksを検査、missing 0。運用文書のmain/適用条件整合もPASS。
+- 775ファイルmanifestは775行、773 task行が各hashと一致。path+NUL+SHA-256 hex+newlineの773 task manifest SHAは `ba5ed15c79404dc04428ae6a79680aa130b7fcd5636c4b15140474265f3bec24`。773 task本文をWBS基準SHA `051282e0a28a69c07f7295579cbee37959c73506` と直接比較し差分0。
+- mappingは83 columns/773 rows/773 unique IDs、complete642/incomplete131。ledgerは190 rows、38 IDs、各5段階。file SHAは承認値と一致。
+- Issue本文案39件のbefore/after hash、ID token sequence、stable migration ID、checkbox行/状態を機械照合しerrors 0。
+
+Issue graphは全体Sub-issue38辺、全blocked-by40辺（reverse blocking40）、開発/研究分のSub-issue32辺・必須依存37辺で前回全件API照合値と一致し、B1では変更なし。Human作業14単位/関係Issue11件、既存証跡も変更なし。変更ファイルのSHA-256一覧は[`reports/wbs-github-issues-cutover-b1-files-sha256.txt`](../reports/wbs-github-issues-cutover-b1-files-sha256.txt)に保存する（manifest自身のSHAは自己参照を避け、Issue #1/#7報告commentに記録）。B1完了時のcandidate SHA、GitHub上の実SHA、workflow run有無も同commentへ記録し、candidate commit自身に自己SHAを含めない。
+
+### B2承認条件と状態
+
+B2は、ユーザーが候補branchの最終candidate SHA、差分、運用文書、39件すべてのafter hash、WBS固定方式、切替成立・進捗再開条件、復旧方法をレビューし、同じSHAへのmain正式反映と正本切替を明示承認した後だけ開始する。候補・live before hash・main/work SHAが承認後に変われば停止し再承認を得る。main反映後はIssue #4と#9〜#46を一件ずつbefore hash照合→更新→GET→台帳記録し、全件監査、成立記録、再開日時GETまでfreezeを維持する。
+
+B1は正本切替未成立である。#1/#7/#8はOpen、#2/#3/#5/#6はClosedのまま。Issue #7の正式承認・main反映・Issue本文更新・成立記録・進捗再開のcheckboxは未完了のまま維持する。

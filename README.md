@@ -73,7 +73,7 @@ Pythonツールは `tools/` にあります。セットアップと各コマン�
 
 ## 開発管理
 
-Issue #7にユーザー承認済みの正本切替成立記録と進捗更新再開日時の両方が記録された時点から、GitHub Issuesを進捗管理の唯一の正本とします。それまでは現在のWBS正本とIssue進捗freezeを維持し、この候補を運用ルールとして適用しません。
+Issue #7にユーザー承認済みの正本切替成立記録と進捗更新再開日時の両方が記録された時点から、GitHub Issuesを進捗管理の唯一の正本とします。それまでは現在のWBS正本とIssue進捗freezeを維持し、GitHub Issuesによる進捗更新を開始しません。
 
 成立後の標準作業依頼は `Issue #NNを実施してください。` です。未確定仕様はIssueで判断を記録し、確定した詳細仕様は [`docs/*.md`](docs/) へ反映します。Issue checklist、作業結果コメント、commit・検証記録、必要なHuman結果で進捗を追跡します。作業ガイドは [`AGENTS.md`](AGENTS.md)、プロジェクト概要は [`PROJECT.md`](PROJECT.md) を参照してください。
 
@@ -89,7 +89,7 @@ Issue #7成立後は `main` を唯一の恒常的な開発基準、通常の作�
 
 Web版は固定ROMを同梱した開発版・動作確認環境としてGitHub Pagesで配信する方針です。mainの検証成功済みソースから生成し、ゲームロジックをWeb向けに重複実装しません。公開はIssue #4の実装完了後です。現在GitHub Pagesは無効で、Web版が公開済みとは扱いません。
 
-正式リリース対象はGame Boy ROMで、GitHub Releasesを配布先の基本案とします。公開には対象commit、必要な検証とHuman確認、version/tag、ROM SHA-256、release notesの固定とユーザーの明示承認が必要です。mainへのpushだけで正式リリースしません。ゲーム全体の説明・build方法等は保持し、Web開発版と正式ROM版それぞれの公開先・更新・動作環境・既知制限を区別します。今回のIssue #7候補はIssue #46のREADME最終作業を完了扱いにしません。
+正式リリース対象はGame Boy ROMで、GitHub Releasesを配布先の基本案とします。公開には対象commit、必要な検証とHuman確認、version/tag、ROM SHA-256、release notesの固定とユーザーの明示承認が必要です。mainへのpushだけで正式リリースしません。ゲーム全体の説明・build方法等は保持し、Web開発版と正式ROM版それぞれの公開先・更新・動作環境・既知制限を区別します。Issue #46のREADME最終作業は、ゲーム全体の別受入作業として未完了のまま管理します。
 
 詳細仕様:
 - [ゲーム仕様](docs/game-spec.md)
