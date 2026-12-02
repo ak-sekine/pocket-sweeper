@@ -1,0 +1,62 @@
+check_id,domain,result,expected,observed,evidence
+CUT-01,cutover,PASS,Issue #7 closed/completed; #8 blocked-by #7,Issue #7 closed/completed at 2026-12-02T11:00:47Z; #8 blocked by #7; prerequisite closed,Issue API + #7 comments #7336628026/#7336662245/#7343297752
+CUT-02,cutover,PASS,成立・再開日時の両方あり,成立本文 2026-12-02 06:05:41Z; 再開本文 06:07:19Z,Issue #7 comments #7336628026/#7336662245
+CUT-03,cutover,PASS,API timestampと本文時刻を区別,snapshot comment API created 05:17:05Z/body capture 05:16:58Z; main check body 05:18:09Z; 39-body snapshot comment created 06:01:09Z/body capture 05:49:20Z; cutover comment created 06:05:41Z; resume comment created 06:07:36Z/body time 06:07:19Z,GitHub API Issue comments
+WBS-01,wbs,PASS,773 task files / 773 unique IDs,773 task Markdown; unique ID count 773,actual paths + parsed YAML
+WBS-02,wbs,PASS,642 complete / 131 incomplete,642 / 131,parsed YAML status values
+WBS-03,wbs,PASS,128 groups / 645 tasks,128 / 645,parsed YAML type values
+WBS-04,wbs,PASS,Incomplete group/task 21 / 110; Codex/Human task 100 / 10,21 / 110; 100 / 10,parsed YAML status/type/actor
+WBS-05,wbs,PASS,task path+NUL+SHA256 hex+newline manifest ba5ed15c…,ba5ed15c79404dc04428ae6a79680aa130b7fcd5636c4b15140474265f3bec24,recomputed from all 773 files
+WBS-06,wbs,PASS,775-file manifest SHA b5a2a139… and all entries match,SHA b5a2a13940d295e9c939d0d1a17a1463677c01dba01142d6f436d4575af57330; 775/775 content hashes match,"recomputed files: tasks, schema, reports/wbs.md"
+WBS-07,wbs,PASS,generated reports/wbs.md SHA b18e814…,b18e814162b176a8dc5368bfa046d5cb8bca2725a42e4c6114eb8747ca734106,actual file after generator
+WBS-08,wbs,PASS,tasks + generated WBS list unchanged from approved SHA,git diff against 051282e…: no changes in wbs/tasks or reports/wbs.md,git diff / baseline equality
+WBS-09,wbs,ACCEPTED_EXCEPTION,schema addition only if previously accepted,wbs/schema.md differs by 2 added lines for the three historical generated-song ROM references scoped to completed WBS-001-01594,commit 77d60bd…; Issue #2 acceptance comment #7311018009
+WBS-10,wbs,ACCEPTED_EXCEPTION,01755 mapping summary difference recorded; no full-equality claim,Completed 01755 has repeated 作業内容/入力 headings; mapping single summary keeps first portion; immutable original retains all details/evidence; no incomplete ID omitted,"Issue #7 comment #7333284564, user acceptance"
+WBS-11,wbs,PASS,"WBS validator 0 errors, 0 warnings",0 errors; 0 warnings,python3 tools/validate_wbs.py
+MAP-01,mapping,PASS,"83 columns, 773 unique IDs, all WBS IDs match",83 columns; 773 rows; duplicate 0; ID set equality,CSV parse and WBS ID set
+MAP-02,mapping,PASS,branch-specific source fields match WBS originals,"All main_*/work_* source fields, including metadata, section content and pinned source links, matched row-by-row after hierarchy-aware Markdown section parsing",773-row CSV/source comparison
+MAP-03,mapping,PASS,completed IDs remain historical; incomplete 131 all link to Issues,"642 completed rows have no live Issue; 131 incomplete rows all have actual issue/URL, matching ID, stable ID and checklist; misses 0",mapping vs all current Issue bodies/API
+MAP-04,mapping,PASS,110 incomplete tasks track 115 work units; 21 incomplete groups preserved,115 checklist identifiers; 21 unique group acceptance identifiers present in target bodies,mapping and issue-body scan
+MAP-05,mapping,PASS,split IDs remain in every required target,01608/01609/01610→#27/#28; 01612→#30/#31; 01660→#43/#44,mapping rows + live body checklists
+MAP-06,mapping,PASS,mapping provenance SHA/commit/blob unchanged,commit 7c3a7a7ddd9835fa23875dbe25f57fc1e8f694f5; blob bd937ca64e46847cf8da1fd3f882c2d76b5729f5; file SHA ecb411444143b7df307089970cbea8f6643bc3f7f38798d290cc2561688ef879,git object + sha256sum
+LED-01,ledger,PASS,190 rows / 38 IDs / five steps each,"190 rows, 38 IDs, intent/post-response/verified/relations-verified/mapping-synced each 38",CSV parse
+LED-02,ledger,PASS,registration-time hash remains distinct from v3 live body,recorded hashes untouched; v3 after SHA is independently verified against current live body,ledger SHA + v3 audit
+LED-03,ledger,PASS,ledger provenance unchanged,commit 7de95ecedea15b74c6c58d0dd86f591a75b03b53; blob 3712e6e7f38ca183454ab78bb72b2f8f100133d1; file SHA 8c344ec00cd931002ea24062112be8216c6cc5e7de126d1b5cdde838a04ae521,git object + sha256sum
+ISS-01,issues,PASS,"46 issues; Open 41, Closed 5; PR excluded",46/41/5; PR endpoint 0; issue comment counts all match,API full pagination; 11:35:50Z capture
+ISS-02,issues,PASS,"closed #2,#3,#5,#6,#7; open #1,#4,#8,#9-#46",live states match,API issue snapshot
+ISS-03,issues,PASS,comments full fetched for all issues,38 comments total; 46 comment endpoints/pages; counts match each Issue,comments API all pages
+ISS-04,issues,PASS,migration IDs unique across 38 development Issues,38 unique MIG IDs in #9-#46; no duplicate/missing,live body parse
+ISS-05,issues,PASS,v3 target #4 and #9-#46; approved before/after hashes,39 exact targets; JSON SHA ad8206509cff82e697b51240038d84a511c946486b0ac6694f0332e68e2d2032; sidecar SHA bb5c26de7fc09f1c437cc73f99bb8004e8531cc4f36587f0dc4fe321547865ea,v3 file + sidecar
+ISS-06,issues,PASS,live 39 bodies match approved after hashes,39/39 exact after SHA; before/after internal hashes valid; checklist states and WBS ID multisets unchanged,v3 JSON vs full live body snapshot
+ISS-07,issues,PASS,Issue #38 transient ledger readback mismatch handled without repeat PATCH,"Ledger records stale immediate GET, later full GET matched verified ledger; PATCH was not repeated",Issue #7 comment #7335833238
+ISS-08,issues,PASS,cutover record amendment has documented reason and hash delta,#7336628026 old hash f2cf5f4b… → current 31b6861e…; added 05:49:20Z confirmation; no issue/WBS/mapping/ledger/graph body changes,Issue #7 comment #7336843638
+REL-01,relations,PASS,38 parent edges; 32 development; #1 only has migration children,parent API matches body parent_issue_url edges; #1→#2/#3/#5/#6/#7/#8 only,sub_issues API all parents
+REL-02,relations,PASS,40 blocked-by and 40 reverse blocking edges,bidirectional edge set equality; no duplicates/self-loops/cycles,dependencies API all issues
+REL-03,relations,PASS,#8 blocked by #7; #7 closed,edge persists; prerequisite complete,blocked_by API + issue state
+REL-04,relations,PASS,BGM machine integration separate from Human audition,#30 integrates/ROM; #41 event connection + machine checks; #31 follows both; neither #30 nor #41 is blocked by #31,formal dependency API + issue bodies
+REL-05,relations,PASS,Issue #4 overlap remains partial,01660 (#43/#44) and 01664 (#46); Web-only checks do not replace full-game tests/README; no Web prerequisite for ROM release,mapping + #4/#43/#44/#46 bodies
+HUM-01,human,PASS,14 human work units across 11 issues retained,#26 01203/01204; #28 01608/01609/01610; #29 01611; #31 01612; #32 01740; #33 01746; #35 01753; #37 01760; #38 01768; #39 01771; #45 01661,WBS + mapping + live Issue bodies
+HUM-02,human,PASS,no missing Human condition inferred from GitHub assignee,Codex/Human actors and explicit Human check conditions are preserved independently of empty assignee fields,WBS metadata + issue text
+HUM-03,human,PASS,existing result/evidence retained; no new Human work requested,ROM/listening history and SHA evidence remain referenced; 01771 remains open with unresolved listening matter; incomplete Human results are not marked complete,WBS originals and Issue bodies
+MAIN-01,branches,PASS,main default and cutover SHA reachable,default main; audited main 3919ab1378dba5ee7b3fed69d0f47f00cf6ef8c6,repository/branches API + git ancestry
+MAIN-02,branches,PASS,"old main, work, local work, Phase A candidates, Issue #6 history all reachable","ada211e…, 7de95ec…, 2a5fbcb…, ed04e63…, fe4525b… are ancestors of audited main; work has 0 commits not reachable from main",git merge-base / rev-list
+MAIN-03,branches,PASS,integration did not drop game source/spec/assets/tests/WBS,"7de95ec…→3919ab… diff contains 20 migration/operation docs/reports only; no game source, music assets, tests, Makefile, workflow, tasks, mapping or ledger",git diff name-only and scoped comparison
+WORK-01,branches,CONDITIONAL,work deletion only after Issue #8 acceptance and separate approval,"GitHub work SHA and accessible local work HEAD are ancestors of main; no open PR; local shared checkout is clean, but other clones/devices cannot be inspected","branch API, local status, ancestry"
+DOC-01,docs,PASS,main/Issues/docs/WBS roles consistent,"conditional cutover/restart rule is now satisfied by #7 records; only Issues advance, docs/*.md remain specs, WBS is fixed history",AGENTS/PROJECT/README/tools/wbs docs
+DOC-02,docs,PASS,ordinary progress does not update WBS or run generator/validator as a required step,tools remain for archive integrity; tests and workflow not removed,AGENTS.md + tools/README.md + Makefile
+DOC-03,docs,PASS,current development references main; historical work refs retained,active docs/issues contain no current mutable /blob/work or checkout/work dependency; old branch-policy and SHA-pinned links remain as history,docs/issue search
+DOC-04,docs,PASS,Web dev build vs formal ROM release separated,Pages disabled; release policy requires approval; two existing prereleases are test artifacts; new release issue candidate remains unregistered,AGENTS/PROJECT/README/#4/#14/#43-46 and API
+DOC-05,docs,PASS_WITH_LIMIT,relative Markdown file links checked,"45 links, 0 missing across 9 operational docs; old records say 42/44 and B1 report says 45; cause of 44/45 discrepancy cannot be reconstructed exactly",repeatable local link scan; historical docs
+CI-01,ci,PASS,WBS validator,"0 errors, 0 warnings",python3 tools/validate_wbs.py
+CI-02,ci,PASS,WBS generator and tracked output unchanged,success; reports/wbs.md hash unchanged,python3 tools/generate_wbs_markdown.py
+CI-03,ci,PASS,standard tests without deleting/excluding cases,"387 passed, 1 skipped; generated documented ignored fixtures after initial missing-fixture run",python3 -m unittest discover -s tests; tools/README.md
+CI-04,ci,PASS,relative Markdown links,45 checked; missing 0,local link scan over 9 docs
+CI-05,ci,NOT_TRIGGERED,audit path changes may not trigger Maple Leaf Rag workflow,"only active workflow is .github/workflows/maple-leaf-rag-rom.yml, path filters exclude docs/reports; no run for audited main SHA; absence is not CI success",workflow definition + API workflow_runs
+CI-06,ci,NOT_RUN,ROM build and Human hardware/listening,not run; no game source/assets changed and migration acceptance does not require a new game/Human test,audit scope; Issue #8
+SET-01,settings,PASS_WITH_LIMIT,default branch/Pages/rulesets observable,default main; has_pages false/Pages API 404; rulesets empty; main protected=false; user Settings UI check was reported in #7335695204; protection detail and Actions permissions APIs 403,repo/branches/rulesets/Pages/protection APIs + recorded Human check
+SET-02,settings,UNKNOWN_FUTURE,future Actions environment approval capability,no environments configured; Actions permissions API 403; future publishing gate availability not established,GitHub API
+ISS1-01,acceptance,PENDING_USER,parent Issue #1 final acceptance,items 1-15 evidence-achieved; item 16 requires user review/acceptance; do not close,16-row evaluation in audit report
+ISS8-01,acceptance,EVIDENCE_READY,Issue #8 checklist evidence,"all 4 verification/evidence items achieved; item 4 means evidence prepared, not user acceptance; Issue stays Open",4-row evaluation + audit artifact
+ISS8-02,acceptance,PENDING_USER,Issue #8 and #1 closure,both remain Open until user separately accepts audit and decides #1 closure,user-directed boundary
+MAP-07,mapping,PASS,Mapping parents/dependencies equal API graph,32 mapped parent edges and 37 development dependency edges match API exactly; no mismatch,full 773-row mapping relationship parse vs sub-issues/blocked_by API
+ISS-09,issues,PASS,proposal before/after hashes match cutover snapshots,before: 39/39 match #7335773970; after: 39/39 match #7336543504; current live body: 39/39 match after,proposal v3 vs cutover snapshots and current GitHub API
