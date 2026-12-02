@@ -1,45 +1,51 @@
-# WBS履歴案内（切替候補）
+# WBS履歴案内
 
-> **状態:** Issue #7 Phase A候補。正式な正本切替は未成立です。成立日時や正式反映SHAはまだありません。Issue #7の切替成立記録が確定するまで、WBSが現行の進捗正本です。
+> **状態:** Issue #7の切替候補です。正本切替は未成立で、WBSが現在の進捗正本です。成立日時・正式反映SHAは未確定です。ユーザーの明示承認、全切替手順、Issue #7の成立記録と進捗更新再開日時が揃うまでfreezeを維持します。
 
-## 役割と履歴化案
+## WBSの役割と固定案
 
-WBSは切替前の進捗・担当・受入条件・証跡を記録する履歴です。案では、正式切替時点で以下を現在のpathのまま固定し、通常の進捗更新対象から外します。
+WBSは切替前の進捗・担当・受入条件・Human結果・証跡の正本です。切替成立時点で以下を現在のpathに保持し、固定履歴として読み取り参照します。
 
-- [`tasks/*.md`](tasks/): 773件のWBS IDと各作業本文
+- [`tasks/*.md`](tasks/): 773件のWBS IDと作業本文
 - [`schema.md`](schema.md): WBS項目の記述規則
-- [`../reports/wbs.md`](../reports/wbs.md): WBS履歴を一覧表示する生成物
+- [`../reports/wbs.md`](../reports/wbs.md): generatorで作成する一覧
 
-ID、本文、状態、担当、証跡を変更しません。ファイルの移動、削除、圧縮もしません。
+正式切替後はWBS本文・状態・担当・完了条件・証跡を進捗更新しません。IDや証跡を変更せず、物理移動・削除・圧縮もしません。Issue進捗との恒常的な二重更新をしません。
 
-## Phase Aで確認したWBSスナップショット
+## WBS最終候補スナップショット
 
 - 承認済みWBS基準commit: `051282e0a28a69c07f7295579cbee37959c73506`
-- Phase A監査元work SHA: `7de95ecedea15b74c6c58d0dd86f591a75b03b53`
-- 775 WBS履歴ファイル（tasks + schema + generated report）の全path/hash一覧: [cutover manifest](../reports/wbs-github-issues-cutover-wbs-manifest.txt)
-- 773 task Markdownの `path + NUL + file SHA-256 + newline` manifest: `ba5ed15c79404dc04428ae6a79680aa130b7fcd5636c4b15140474265f3bec24`
-- Phase A時点でtask Markdownは承認済み基準と全773件一致。generator後の[`../reports/wbs.md`](../reports/wbs.md)も変化なし。
-- 773 ID: complete 642 / incomplete 131、group 128 / task 645。
+- Issue #6成果・Phase A開始元: `7de95ecedea15b74c6c58d0dd86f591a75b03b53`
+- WBS全ファイル一覧・path/hash: [Phase A manifest](../reports/wbs-github-issues-cutover-wbs-manifest.txt)
+- task Markdown 773件の`path + NUL + file SHA-256 + newline` manifest SHA-256: `ba5ed15c79404dc04428ae6a79680aa130b7fcd5636c4b15140474265f3bec24`
+- 集計: 全773 ID、完了642、未完了131、group 128、task 645、未完了group 21、未完了task 110（Codex 100、Human 10）。
+- generator実行後の`reports/wbs.md`はスナップショット時のSHA `b18e814162b176a8dc5368bfa046d5cb8bca2725a42e4c6114eb8747ca734106`と一致しました。
 
-正式切替時には、反映先branchの実SHAと当時の全ファイルmanifestをIssue #7の成立記録へ追記してください。この候補の値を将来の成立commit SHAや日時として流用しません。
+正式切替時にGitHubから実SHAとmanifestを再取得し、実際の成立記録に記録します。この候補のSHA・日時を成立日時や後続commitのSHAとして流用しません。
 
-## 旧WBS IDからの参照
+## 旧WBS IDの参照
 
-[WBS移行対応表](../reports/wbs-github-issues-mapping.csv)は進捗管理表ではなく、旧IDからIssueまたは履歴証跡への移行対応記録です。
+[移行対応表](../reports/wbs-github-issues-mapping.csv)は進捗表ではなく、旧IDと移行先・登録記録を結ぶ履歴です。
 
-- 完了642 IDは旧WBS本文・完了条件・証跡を固定履歴として参照します。完了項目をIssueへ再登録しません。
-- 未完了131 IDは対応表の実Issue番号・実URL・checklist識別子から移行先を参照します。未完了task 110 IDは115作業単位へ、group 21 IDは固有受入21件へ追跡します。
-- `WBS-001-01608`〜`01610`、`01612`、`01660`は複数Issueへ分割されています。対応表の全移行先を確認してください。
-- `WBS-001-01660`と`01664`はIssue #4とWeb固有範囲の部分重複があります。ゲーム全体テストまたはREADMEの完全移行として扱いません。
+- 完了642 IDはWBS原本の完了状態と記録を履歴として保持し、新規Issue化しません。
+- 未完了131 IDは対応表にある実Issue番号、URL、checklist識別子から追跡します。未完了task 110 IDは115作業単位、未完了group 21件は固有受入条件へ対応します。
+- 分割移行は`01608`→#27/#28、`01609`→#27/#28、`01610`→#27/#28、`01612`→#30/#31、`01660`→#43/#44です。複数移行先がある場合、全ての範囲を確認してください。
+- `WBS-001-01660`と`01664`はIssue #4とのWeb固有範囲の部分重複です。ゲーム全体testまたはREADME全体をWeb Issueへ移行した意味ではありません。
+
+### 既知の履歴要約差: WBS-001-01755
+
+承認済みWBS原本 [`WBS-001-01755`](https://github.com/ak-sekine/pocket-sweeper/blob/051282e0a28a69c07f7295579cbee37959c73506/wbs/tasks/WBS-001-01755.md) は完了済みで、「作業内容」と「入力」の見出しが各2回あります。対応表の単一要約欄にはそれぞれ先頭の記述があり、後半2節はその欄に再現されていません。固定原本のfile SHA-256は `a49a2314ead2d3a67340feda5c2043e68b0eedb9143cd9b15bf702e740789f94`です。
+
+この候補ではWBS原本・対応表を変更せず、完了項目をIssue化しません。この例外を全件完全一致と報告せず、未完了131 IDの移行漏れではないことを記録します。対応表の要約差を正式切替承認時にユーザーが受容するか判断し、Issue #8の監査へ引き継ぎます。
 
 ## Human証跡
 
-既存の試聴・GUI・実機結果は該当する`wbs/tasks/*.md`と[`docs/`](../docs/)の評価記録、およびIssueコメントに保持します。未完了Human作業を新規Human結果なしに完了扱いしません。旧WBS ID、ROM SHA、試聴評価を保ち、必要な証跡は対応するIssueから参照します。
+既存作曲・GUI・エミュレータ聴取・実機確認・判断結果は対応するWBS原本、`docs/`の評価記録、Issueコメントに保持します。移行時の集計は未完了Human作業14単位、Human関係Issue 11件です。本人結果が未提供のHuman作業は未完了です。対象ROM SHAと実施者・環境・結果を原記録に従って参照し、AI判断だけで完了にしません。
 
 ## 登録台帳
 
-[`../reports/wbs-github-issues-migration-ledger.csv`](../reports/wbs-github-issues-migration-ledger.csv)はIssue登録時の操作証跡です。現行のIssue進捗と同期する用途には使いません。
+[登録台帳](../reports/wbs-github-issues-migration-ledger.csv)は登録時の38 Issue・190行の操作証跡です。現在のIssue進捗に同期する用途はありません。
 
-## validator / generator
+## validatorとgenerator
 
-[`../tools/validate_wbs.py`](../tools/validate_wbs.py)と[`../tools/generate_wbs_markdown.py`](../tools/generate_wbs_markdown.py)は削除せず、履歴監査・整合性・生成一覧の再現性確認に残します。通常のIssue進捗更新ではWBSの更新、一覧再生成、validator実行は不要です。既存test・CIの除外や削除は別の承認事項です。
+[`../tools/validate_wbs.py`](../tools/validate_wbs.py)は必要に応じて旧WBSの履歴整合性を検証します。[`../tools/generate_wbs_markdown.py`](../tools/generate_wbs_markdown.py)は既存一覧の再現性確認に使えます。通常のIssue進捗更新ではWBS更新、一覧再生成、validator実行は不要です。既存test・標準test・CIを削除・除外・緩和する場合は依存関係、影響、代替検証を提示し、別途承認を得ます。

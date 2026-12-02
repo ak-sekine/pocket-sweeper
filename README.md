@@ -71,25 +71,25 @@ includePath はワークスペース相対で設定します。
 
 Pythonツールは `tools/` にあります。セットアップと各コマンドは [`tools/README.md`](tools/README.md) を参照してください。
 
-## プロジェクト管理
+## 開発管理
 
-### 開発進捗（正式切替成立後）
+Issue #7にユーザー承認済みの正本切替成立記録と進捗更新再開日時の両方が記録された時点から、GitHub Issuesを進捗管理の唯一の正本とします。それまでは現在のWBS正本とIssue進捗freezeを維持し、この候補を運用ルールとして適用しません。
 
-GitHub Issuesを進捗管理の唯一の正本とします。標準的な作業依頼は `Issue #NNを実施してください。` です。未確定の仕様判断は対象Issueに記録し、Issue本文のchecklist、作業結果、commit・検証記録、Human結果で追跡します。
-
-AI作業・Git運用ルールは [`AGENTS.md`](AGENTS.md)、プロジェクト概要と主要方針は [`PROJECT.md`](PROJECT.md) を参照してください。
+成立後の標準作業依頼は `Issue #NNを実施してください。` です。未確定仕様はIssueで判断を記録し、確定した詳細仕様は [`docs/*.md`](docs/) へ反映します。Issue checklist、作業結果コメント、commit・検証記録、必要なHuman結果で進捗を追跡します。作業ガイドは [`AGENTS.md`](AGENTS.md)、プロジェクト概要は [`PROJECT.md`](PROJECT.md) を参照してください。
 
 ### 旧WBS履歴
 
-`wbs/tasks/*.md`、`wbs/schema.md`、`reports/wbs.md` は移行前の履歴です。物理的に移動・削除せず、正式切替後は進捗更新しません。旧IDから作業先を探す場合は [WBS移行対応表](reports/wbs-github-issues-mapping.csv) を参照してください。完了済み642 IDは履歴参照、未完了131 IDは対応表から移行先Issueを確認します。詳細は [`wbs/README.md`](wbs/README.md) に記載します。
+`wbs/tasks/*.md`、`wbs/schema.md`、`reports/wbs.md`を現在のpathで保持し、切替時点の固定履歴として参照します。切替後は進捗を更新しません。旧IDは[WBS移行対応表](reports/wbs-github-issues-mapping.csv)から移行先へ追跡できます。完了642 IDは履歴参照、未完了131 IDは対応Issue・checklistの参照に使います。対応表・登録台帳も履歴・監査記録であり、進捗表ではありません。詳細は [`wbs/README.md`](wbs/README.md) を参照してください。
 
 ### ブランチ
 
-- `work`: 通常開発、Codex作業、実装・仕様・テスト・開発文書の基準。
-- `main`: GitHub既定branch。レビュー・検証・承認済み変更を反映する公開・release用branch。
-- 通常開発をmainへ直接反映せず、workからmainへ必要なレビュー・承認を経て反映します。
+Issue #7成立後は `main` を唯一の恒常的な開発基準、通常の作業・自動検証・buildの起点とします。必要な検証成功後に通常commit/pushまたは規則に沿ったreview経由でmainへ反映します。一時branch・隔離worktreeは利用できます。`work`は旧開発branchとして通常運用から廃止する方針ですが、全成果の統合・監査とユーザー承認前に削除しません。mainへのpushは正式ROMリリースを承認する操作ではありません。
 
-> **切替状態:** このREADMEはIssue #7 Phase A候補であり、作成時点では切替未成立です。Issue #7に切替成立記録と進捗更新再開時刻が記録されるまでは、現行WBS運用を維持してください。この内容を正式適用するまでは、旧WBS記述を現行運用と誤認しないようIssue #7の状態を確認してください。
+### Web開発版と正式ROM版
+
+Web版は固定ROMを同梱した開発版・動作確認環境としてGitHub Pagesで配信する方針です。mainの検証成功済みソースから生成し、ゲームロジックをWeb向けに重複実装しません。公開はIssue #4の実装完了後です。現在GitHub Pagesは無効で、Web版が公開済みとは扱いません。
+
+正式リリース対象はGame Boy ROMで、GitHub Releasesを配布先の基本案とします。公開には対象commit、必要な検証とHuman確認、version/tag、ROM SHA-256、release notesの固定とユーザーの明示承認が必要です。mainへのpushだけで正式リリースしません。ゲーム全体の説明・build方法等は保持し、Web開発版と正式ROM版それぞれの公開先・更新・動作環境・既知制限を区別します。今回のIssue #7候補はIssue #46のREADME最終作業を完了扱いにしません。
 
 詳細仕様:
 - [ゲーム仕様](docs/game-spec.md)

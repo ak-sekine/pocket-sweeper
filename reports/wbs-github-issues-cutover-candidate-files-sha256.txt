@@ -1,0 +1,25 @@
+# Issue #7 Phase A final correction candidate file SHA-256
+# Candidate base: ed04e63921d896cb6c188a0fba3c6939deded2b4 on codex/issue-7-cutover; final commit SHA is recorded after commit.
+# This manifest excludes itself; its own SHA-256 is recorded in Issue #1/#7 comments after push.
+# Policy: main only long-term development; Web development build; ROM official release.
+# Issue-body proposal source snapshot: reports/wbs-github-issues-cutover-snapshot-main-policy-review.json (2026-12-02T00:05:34Z).
+# WBS approved baseline: 051282e0a28a69c07f7295579cbee37959c73506; task manifest SHA-256 ba5ed15c79404dc04428ae6a79680aa130b7fcd5636c4b15140474265f3bec24.
+# Mapping commit 7c3a7a7ddd9835fa23875dbe25f57fc1e8f694f5; blob bd937ca64e46847cf8da1fd3f882c2d76b5729f5; file SHA-256 ecb411444143b7df307089970cbea8f6643bc3f7f38798d290cc2561688ef879.
+# Ledger commit 7de95ecedea15b74c6c58d0dd86f591a75b03b53; blob 3712e6e7f38ca183454ab78bb72b2f8f100133d1; file SHA-256 8c344ec00cd931002ea24062112be8216c6cc5e7de126d1b5cdde838a04ae521.
+# WBS-001-01755 summary omission is a pending user-acceptance exception; WBS and mapping remain unchanged.
+# Live issue bodies/relations are unchanged; issue proposals #9-#46 and separate #4 proposal only; ROM distribution issue draft is unregistered.
+
+42c22ccd2de0f53f0b0491e695333650b7f55c6efc748d64d9966207e54ea30b  AGENTS.md
+f1986a4b5a0e623034689f663f3c3da70aa99a3afa9bec3a18e11e85490e8cd6  PROJECT.md
+3ccd55facb86dcf298d3034b58129916937968c9baaa35fe208323f0de32e432  README.md
+2dc7f5865cc1b52f9d4759fceb8498429b0931bf1e0a4c5709b07a7175232020  docs/wbs-github-issues-cutover-verification.md
+f8db4f7e0a6939c2c4e46407ecd2ecb90ee19933ce113cf9049d99fa17ed711b  docs/wbs-github-issues-main-rom-policy.md
+1d879f8e24c454b26de090f3e533737f890110500d7e1edfcb9cbaff1b41f296  docs/wbs-github-issues-migration-plan.md
+f4ecc90989db3131cb8f94ccf965c7b1899457cf7a37485f22ad966a2aa87ad0  reports/rom-release-issue-candidate.md
+1cde5ebe4de4568f04370257d0cf17d20740ec0d03ff6c6cbd96b2710d583d15  reports/wbs-github-issues-cutover-issue-body-diffs.md
+c1b21ac4e6ea7e9f2778d308b73ca4c8c1396228393a3abd60edff4756be6517  reports/wbs-github-issues-cutover-issue-body-proposals-v2-sha256.txt
+2f978c029b73b6c1051405dbafaf9caef3c44e3f506e185aed100151883449fc  reports/wbs-github-issues-cutover-issue-body-proposals-v2.json
+dbf6e440da6b657842f36c40cdfd12797b477c403e38c8debbb4a83ff9e419b8  reports/wbs-github-issues-cutover-snapshot-main-policy-review-hashes.txt
+a78aeb0f116c5c584222740a01ed657af86660015c3e371019546a741706b071  reports/wbs-github-issues-cutover-snapshot-main-policy-review.json
+6ac58dc652c63b5e86cce98d9b7285c88bc36fbdb880e99d1b304ecf11aeb526  tools/README.md
+4153317a72423c2a6f1d120aeae242b8ead62ffdccccc9e33452bfbbee276bf2  wbs/README.md

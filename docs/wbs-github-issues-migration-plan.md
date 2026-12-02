@@ -1,11 +1,23 @@
 # WBS棚卸し・GitHub Issues移行設計と実施計画（Issue #2/#3）
 
-## Issue #7 Phase Aで適用する承認済み方針の読み方（2026-12-01）
+## Issue #7 Phase A最終候補に適用する方針（2026-12-02）
 
-以下は過去の設計案を削除せずに、Issue #3の最終設計受入とIssue #6の実施・全件照合を経た現行の切替準備基準として明示する。根拠は[Issue #3最終設計受入](https://github.com/ak-sekine/pocket-sweeper/issues/3#issuecomment-7315465008)、[Issue #6最終受入](https://github.com/ak-sekine/pocket-sweeper/issues/6#issuecomment-7326801429)、[Issue #6登録・全件照合記録](wbs-github-issues-registration-verification.md)、Issue #7本文とPhase A freeze commentである。
+ユーザーは2026-12-02に、恒常的な開発branchを`main`へ一本化し、Web版を開発版、Game Boy ROMを正式リリース版とする方針を決定した。この決定はPhase A候補・運用設計を更新する承認であり、進捗正本切替、main反映、Pages公開、ROM Release実施の承認ではない。freezeを維持し、正本は切替成立までWBSとする。
+
+- Issue #5で承認された当時の「work通常開発、main公開/release用」方針は、Issue #5を変更・reopenせず、当時の承認記録として保持する。2026-12-02の新方針は切替後の運用案としてそのbranch役割を置き換える。
+- 切替成立後の恒常的開発基準はGitHub既定branch `main`のみ。`work`は旧開発branchとして通常利用を終了する方針だが、全成果の統合・依存監査・Issue #8監査とユーザー承認前に削除・停止しない。一時branch/worktreeは許容する。
+- Web版は固定ROM同梱の開発・動作確認環境としてGitHub Pagesへ配信する案。GitHub Pagesは現在無効で、Issue #4は未実施。現時点で公開済みとは扱わない。
+- 正式リリースはGame Boy ROM。GitHub Releasesを基本案とし、対象commit・version/tag・必要な自動/Human検証・ROM SHA-256・release notesを固定し、ユーザーの明示的公開承認を必要とする。main pushはRelease承認ではない。
+- 正本切替はIssue #4のWeb実装・Pages公開やROM Releaseの完了を条件にしない。切替条件は§14以降に従う。
+- 承認済みWBS/対応表で既知の要約差がある完了済み`WBS-001-01755`は、WBS原本も対応表も変更しない。全件完全一致とは扱わず、例外受容はPhase B承認事項、Issue #8監査項目とする。
+- mainへ候補を反映する方法、Web/ROM配布パイプライン、work廃止順序は[`wbs-github-issues-main-rom-policy.md`](wbs-github-issues-main-rom-policy.md)に記録する。
+
+## Issue #3/#6受入時点の承認済み方針（2026-12-01、履歴）
+
+以下はIssue #3の最終設計受入とIssue #6の実施・全件照合時点の記録であり、Issue #7 Phase A開始時の候補として読まない。Issue #5で承認されたwork/main分離方針は当時は有効だったが、main一本化・配布方針に関しては直前の2026-12-02節が将来方針を優先する。根拠は[Issue #3最終設計受入](https://github.com/ak-sekine/pocket-sweeper/issues/3#issuecomment-7315465008)、[Issue #5最終受入](https://github.com/ak-sekine/pocket-sweeper/issues/5#issuecomment-7318015138)、[Issue #6最終受入](https://github.com/ak-sekine/pocket-sweeper/issues/6#issuecomment-7326801429)、[Issue #6登録・全件照合記録](wbs-github-issues-registration-verification.md)、Issue #7本文とfreeze commentである。
 
 - 現行の登録候補数ではなく、登録済み開発・研究Issueは38件（#9〜#46）。Issue #1〜#8は移行管理等の既存Issueであり、別に数える。
-- `work`は通常開発・Codex作業・公開候補作成元、`main`は既定・公開/release用。正式な反映時は承認と公開影響確認を行う。
+- **当時のbranch方針（現在は更新候補により置換）:** `work`は通常開発・Codex作業・公開候補作成元、`main`は既定・公開/release用。これはIssue #5最終受入時の承認記録であり削除・改変しない。
 - 未完了ゲーム開発、新規Human試聴・実機結果、作曲やMaple Leaf Rag研究の完了は移行受入条件ではない。既存Human証跡と未完了Human条件を正確に保持する。
 - 切替成立は運用文書を変更しただけでは成立しない。freeze、WBSとIssueの最終全件照合、承認済み文書反映、38 Issue本文の承認済み更新、取得後検証、Issue #7成立記録の確定を完了し、成立後に進捗更新を再開する。
 - 正本切替とIssue #1のCloseは別判定。#1は親固有受入とユーザー承認があるまでOpenのままとする。Issue #8は切替後の独立監査とユーザー受入を担う。

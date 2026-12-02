@@ -7,41 +7,49 @@
 
 ## プロジェクト全体の主要方針
 
-- 初代ゲームボーイ向けのシンプルなマインスイーパーをRGBDSで開発する。
-- 詳細なゲーム、システム、サウンド、楽曲定義JSON、画像・描画の仕様は分野別仕様書で管理する。
-- 固定パズルモード等の未確定仕様は、受入条件と判断記録をGitHub Issueで管理する。
+- 初代ゲームボーイ向けのゲームをRGBDSで開発する。
+- 詳細なゲーム、システム、サウンド、楽曲定義JSON、画像・描画の仕様は`docs/*.md`で管理する。
+- 固定パズルモード等の未確定仕様はGitHub Issueで判断・記録する。
+- Web版は開発版・動作確認環境とし、正式リリース版はGame Boy ROMとする。
+- GitHub Releasesを正式ROMの配布先の基本案とし、公開にはユーザーの明示承認を必要とする。
 
-## 正本（正式切替成立後）
+## 正本（Issue #7成立後に適用）
 
 - プロジェクト概要・主要方針: `PROJECT.md`
+- AI作業・Git運用ルール: `AGENTS.md`
 - 進捗管理: GitHub Issuesのみ
 - 詳細仕様: `docs/*.md`
-- AI作業ルール: `AGENTS.md`
-- 移行前WBS: `wbs/tasks/*.md`、`wbs/schema.md`、`reports/wbs.md`にpathを維持した読み取り専用履歴
-- 旧WBS ID移行対応表: [`reports/wbs-github-issues-mapping.csv`](reports/wbs-github-issues-mapping.csv)（履歴・照合用途）
+- 旧WBS: `wbs/tasks/*.md`、`wbs/schema.md`、`reports/wbs.md`にpathを維持した固定履歴
+- 旧WBS ID移行対応表: [`reports/wbs-github-issues-mapping.csv`](reports/wbs-github-issues-mapping.csv)（履歴・参照用）
 - Issue登録台帳: [`reports/wbs-github-issues-migration-ledger.csv`](reports/wbs-github-issues-migration-ledger.csv)（登録実施証跡）
 
-**移行状態:** この文書はIssue #7 Phase A候補です。2026-12-01の候補作成時点では正式切替はまだ成立しておらず、WBSが進捗正本のままです。候補を有効化するのは、ユーザーの明示承認後、Issue #7に切替成立記録と進捗更新再開日時を確定した後です。
+この文書はIssue #7でレビュー中の条件付き運用候補です。Issue #7にユーザー承認済み切替成立記録と進捗更新再開時刻の両方が記録されるまでは、進捗正本はWBSでありfreezeを維持します。切替前はWBS、対応表、台帳を更新しません。成立後はWBS、対応表、台帳、WBS一覧を進捗正本として使わず、恒常的な二重更新をしません。
 
-正式切替後、WBS、移行対応表、登録台帳、旧WBS一覧を進捗正本として使わず、GitHub Issuesとの恒常的な二重更新を行いません。
+## ブランチ運用（Issue #7成立後）
 
-## ブランチ運用（切替成立後）
+- `main`はGitHub既定branchかつ唯一の恒常的な開発基準です。通常開発、Codex作業、実装・仕様・テスト・開発文書、自動検証・buildの起点とします。
+- 通常開発は検証成功後に通常commit/pushまたは必要なreview経由で`main`へ反映します。branch protection/rulesetがPRやreviewを要求する場合はその規則に従います。
+- 一時branch・隔離worktreeは調査、実装、検証に利用できます。
+- `work`は旧開発branchとして通常運用を終了する方針です。履歴・未統合成果の監査とユーザー承認が済む前に削除しません。
+- mainへの通常pushは正式ROMリリース承認を意味しません。
 
-- `work`: 通常開発とCodex作業の基準。実装・仕様・テスト・開発文書の更新先、公開候補の作成元。
-- `main`: GitHub既定branch。レビュー・検証・承認済み変更を反映する公開・release用branch。
-- 通常開発をmainに直接反映せず、mainへの反映には必要なレビュー・承認を得る。main固有変更は履歴を書き換えず安全にworkへ取り込む。
-- default branchとworkの文書が揃うまでは、新規作業時にGitHub上のbranch SHAを確認し、承認済みwork文書を基準にする。main更新は公開影響を確認し、別途承認を得て行う。
+## Web開発版と正式ROM版
 
-## 作業依頼
+GitHub PagesのWeb版は開発版・動作確認環境とし、mainの検証に成功した同一ソースから生成し、固定ROMを同梱します。ゲームロジックをWeb用に重複実装しません。失敗時の未完全公開を防ぎ、公開元commit SHAとROM SHA-256を追跡できるようにします。**GitHub Pagesは現在無効で、Issue #4の作業も未完了です。Web版が公開済みとは扱いません。**
 
-標準依頼は `Issue #NNを実施してください。` とする。旧WBS IDによる依頼では移行対応表からIssueとchecklistを調べる。複数の移行先がある場合は範囲を確認し、推測で選ばない。
+正式リリース版はGame Boy ROMです。対象機能とcommit SHA、必要な自動検証とHuman確認、ROM生成物とSHA-256、version/tag、release notesを固定し、ユーザーが明示的に承認した後にGitHub Releasesへ公開します。リリース手順は承認済みのRelease専用作業に従います。現在、正式ROMリリース済みとは扱いません。
+
+## 標準作業依頼
+
+標準依頼は `Issue #NNを実施してください。` です。旧WBS IDによる依頼では移行対応表から移行先Issueとchecklistを調べます。移行先が複数ある場合は対象範囲を確認し、推測で選びません。
 
 ## プロジェクト識別子・履歴
 
 - プロジェクト番号: `001`
 - 旧WBS ID形式: `WBS-001-NNNNN`
-- 完了済み642 IDは移行前の履歴として参照する。
-- 未完了131 IDは移行対応表からIssueへ追跡する。
+- 完了済み642 IDは旧WBSの完了履歴として参照します。
+- 未完了131 IDは移行対応表から対応するIssue・checklistへ追跡します。
+- 固定パズル等の未確定仕様は対象Issueで判断し、`docs/*.md`に決定した仕様を記録します。
 
 ## 詳細仕様書
 
@@ -51,4 +59,4 @@
 - [楽曲定義JSON仕様](docs/json-format.md)
 - [画像・描画仕様](docs/graphics-spec.md)
 
-Issue #7の運用文書候補はゲーム仕様や公開状況を変更せず、Issue #46のゲーム全体README最終版作業を完了扱いにしません。
+Issue #7候補文書はゲーム仕様や公開状況を変更せず、Issue #46のゲーム全体README最終版作業を完了扱いにしません。
