@@ -35,7 +35,7 @@ jobs:
           sudo apt-get install --yes rgbds
           rgbasm --version
       - name: Build the ROM
-        run: make clean && make
+        run: make clean && make PYTHON=python3
       - name: Prepare documented sound test fixtures
         run: |
           python3 tools/json_to_huge_asm.py assets/bgm_v2_loop_full_manual_test.json obj/bgm_v2_loop_full_manual_test.asm
