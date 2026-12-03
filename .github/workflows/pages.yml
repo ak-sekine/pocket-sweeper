@@ -29,7 +29,7 @@ jobs:
       artifact_name: ${{ steps.stage.outputs.artifact_name }}
       rom_sha: ${{ steps.stage.outputs.rom_sha }}
       source_sha: ${{ github.sha }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -42,21 +42,7 @@ jobs:
       - name: Install pinned Playwright
         run: python3 -m pip install playwright==1.52.0
       - name: Install pinned browser binaries
-        id: webkit
-        run: |
-          set -euo pipefail
-          if python3 -m playwright install webkit; then
-            echo "available=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "available=false" >> "$GITHUB_OUTPUT"
-            echo "Playwright WebKit binary unavailable; WebKit CI smoke test will be an explicit skip."
-          fi
-      - name: Locate runner Chromium
-        run: |
-          set -euo pipefail
-          CHROMIUM_PATH=$(command -v chromium || command -v chromium-browser || true)
-          test -n "$CHROMIUM_PATH"
-          echo "POCKET_SWEEPER_CHROMIUM_PATH=$CHROMIUM_PATH" >> "$GITHUB_ENV"
+        run: python3 -m playwright install chromium webkit
       - name: Install RGBDS
         run: |
           curl --fail --location --retry 3 --output /tmp/rgbds.tar.xz https://github.com/gbdev/rgbds/releases/download/v1.0.4/rgbds-linux-x86_64.tar.xz
@@ -163,7 +149,7 @@ jobs:
       - name: Run real browser smoke tests against staging
         env:
           POCKET_SWEEPER_WEB_URL: http://127.0.0.1:4173/pocket-sweeper/
-          POCKET_SWEEPER_WEBKIT_AVAILABLE: ${{ steps.webkit.outputs.available }}
+          POCKET_SWEEPER_WEBKIT_AVAILABLE: true
         run: |
           set -euo pipefail
           python3 -m unittest tests.web_browser_smoke
@@ -174,6 +160,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+      actions: read
       pages: write
       id-token: write
     environment:
@@ -188,15 +175,33 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           EXPECTED_DIGEST: ${{ needs.verify.outputs.artifact_digest }}
+          EXPECTED_NAME: ${{ needs.verify.outputs.artifact_name }}
           ARTIFACT_ID: ${{ needs.verify.outputs.artifact_id }}
         run: |
           set -euo pipefail
+          gh api "repos/${{ github.repository }}/actions/artifacts/${ARTIFACT_ID}" > /tmp/artifact-metadata.json
+          python3 - <<'PY'
+          import json, os
+          from datetime import datetime, timezone
+          metadata = json.load(open('/tmp/artifact-metadata.json', encoding='utf-8'))
+          expected_name = os.environ['EXPECTED_NAME']
+          expected_id = int(os.environ['ARTIFACT_ID'])
+          assert metadata['id'] == expected_id
+          assert metadata['name'] == expected_name
+          assert metadata['workflow_run']['id'] == int(os.environ['GITHUB_RUN_ID'])
+          assert metadata['workflow_run']['head_sha'] == os.environ['GITHUB_SHA']
+          assert not metadata['expired']
+          assert datetime.fromisoformat(metadata['expires_at'].replace('Z', '+00:00')) > datetime.now(timezone.utc)
+          assert metadata.get('digest') in (None, os.environ['EXPECTED_DIGEST'], 'sha256:' + os.environ['EXPECTED_DIGEST'])
+          PY
           gh api "repos/${{ github.repository }}/actions/artifacts/${ARTIFACT_ID}/zip" > /tmp/pages-artifact.zip
           test "$(sha256sum /tmp/pages-artifact.zip | cut -d' ' -f1)" = "${EXPECTED_DIGEST#sha256:}"
           rm -rf staging
           mkdir staging
           unzip -q /tmp/pages-artifact.zip -d staging
       - name: Verify artifact provenance
+        env:
+          EXPECTED_NAME: ${{ needs.verify.outputs.artifact_name }}
         run: |
           set -euo pipefail
           test "$(python3 -c 'import json; print(json.load(open("staging/artifact-provenance.json"))["source_sha"])')" = "${{ github.sha }}"
@@ -222,7 +227,10 @@ jobs:
           EXPECTED_ROM: ${{ needs.verify.outputs.rom_sha }}
         run: |
           set -euo pipefail
-          curl --fail --retry 8 --retry-delay 5 --silent "$PAGE_URL/build-info.json" -o /tmp/live-build-info.json
+          PAGE_URL="${PAGE_URL%/}/"
+          EXPECTED_PAGES_URL="https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}/"
+          test "$PAGE_URL" = "$EXPECTED_PAGES_URL"
+          curl --fail --retry 8 --retry-max-time 120 --retry-delay 5 --silent "${PAGE_URL}build-info.json" -o /tmp/live-build-info.json
           test "$(python3 -c 'import json; print(json.load(open("/tmp/live-build-info.json"))["source_sha"])')" = "$EXPECTED_SOURCE"
-          curl --fail --retry 8 --retry-delay 5 --silent "$PAGE_URL/rom/pocket-sweeper.gb" -o /tmp/live-pocket-sweeper.gb
+          curl --fail --retry 8 --retry-max-time 120 --retry-delay 5 --silent "${PAGE_URL}rom/pocket-sweeper.gb" -o /tmp/live-pocket-sweeper.gb
           test "$(sha256sum /tmp/live-pocket-sweeper.gb | cut -d' ' -f1)" = "$EXPECTED_ROM"
