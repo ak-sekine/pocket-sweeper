@@ -43,7 +43,7 @@ jobs:
         run: |
           set -o pipefail
           make clean
-          if ! make PYTHON=python3 2>&1 | tee build.log; then
+          if ! make -j1 PYTHON=python3 2>&1 | tee build.log; then
             tail -20 build.log | while IFS= read -r line; do echo "::error::$line"; done
             exit 1
           fi
