@@ -27,7 +27,7 @@ GitHub Pagesのsubpathからも動くよう、HTML、script、WASM、ROM、metad
 
 ## CI / Pagesの公開境界
 
-`.github/workflows/pages.yml` は全branchで `verify`（ROM build、Web contract test、既存standard suite、実stagingへのChromium smoke test、取得可能な場合のWebKit smoke test、staging artifact）を行う。Playwright `1.52.0` を固定し、Chromiumはrunnerの実行ファイルを使う。WebKit binaryはCIで取得を試み、Playwright CDNが利用できない場合は理由をログに残した明示SKIPとする。`publish` は `refs/heads/main` のpushだけに限定し、次を検査してから `actions/upload-pages-artifact@v3` と `actions/deploy-pages@v4` を使う。
+`.github/workflows/pages.yml` は全branchで `verify`（ROM build、Web contract test、既存standard suite、実stagingへのChromium/WebKit smoke test、staging artifact）を行う。Playwright `1.52.0` とubuntu-24.04 runnerを固定し、公式Chromium/WebKit binaryと依存ライブラリを導入する。取得・起動失敗はskipにせずverifyを失敗させる。`publish` は `refs/heads/main` のpushだけに限定し、次を検査してから `actions/upload-pages-artifact@v3` と `actions/deploy-pages@v4` を使う。
 
 1. artifact名にsource SHA、run ID、run attemptを含め、upload actionのartifact ID/digestをjob outputsでpublishへ渡す。
 2. GitHub APIから同一artifact ZIPの実bytesを取得し、upload digestと照合してから解凍する。解凍後もartifact name、run provenance、source SHA、ROM SHA-256、ROM単一性を確認する。stagingは検証後に置換しない。
@@ -40,6 +40,6 @@ GitHub Pagesのsubpathからも動くよう、HTML、script、WASM、ROM、metad
 
 ## 確認範囲
 
-候補 `3c63507` のCIでは、正規のmain BGM/サウンドfixture生成をworkflowへ組み込み、標準suite `391 tests OK (skipped=1)` を確認済みである。Chromiumはrunnerの実行ファイルで実stagingのROM/WASM load、keyboard/touch event、canvas、network、page errorを確認した。WebKitはPlaywright CDNからのbinary取得がrunnerで失敗したため、explicit skipとして記録される（iPhone Safari実機は別途Human確認）。以前のbaselineにあったサウンド生成物不足12 errorsは、fixture準備で解消した。成功run: [GitHub Actions #47221329532](https://github.com/ak-sekine/pocket-sweeper/actions/runs/47221329532)。artifact名は `pocket-sweeper-pages-3c635075ae1aee1531366033e6af15f191676699-47221329532-1` である。
+候補 `09d1e3d` のCIでは、正規のmain BGM/サウンドfixture生成をworkflowへ組み込み、標準suite `391 tests OK (skipped=1)` を確認済みである。ubuntu-24.04上の公式Chromium/WebKitで実stagingのROM/WASM load、keyboard/touch event、canvas、network、page errorを確認した。以前のbaselineにあったサウンド生成物不足12 errorsは、fixture準備で解消した。成功run: [GitHub Actions #47222842941](https://github.com/ak-sekine/pocket-sweeper/actions/runs/47222842941)。この候補ではpublishはskipされ、Pages公開は行っていない。
 
 Human確認が必要な項目は、iPhone Safari実機のtouch・表示比、audio gesture、SameBoy/実機との差、操作感である。CIのChromium smoke test（WebKit binary取得成功時はWebKitも）は実stagingのロードと入力イベントを確認するが、iPhone Safari・実機確認の代替ではない。Safari・実機確認はこの候補では完了扱いにしない。#9の単体候補証跡 `2225fccd` とROM SHA-256 `d58248b733a6324e5044150e4affee4fa6770f665083d50545a52d900a56d738` は#4統合候補のsource/ROMとは別物であり、将来統合時に新しいsource SHAとROM SHA-256を必ず測定する。
