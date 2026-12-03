@@ -166,7 +166,7 @@ jobs:
           POCKET_SWEEPER_WEBKIT_AVAILABLE: ${{ steps.webkit.outputs.available }}
         run: |
           set -euo pipefail
-          python3 -m unittest tests.test_web_browser
+          python3 -m unittest tests.web_browser_smoke
 
   publish:
     needs: verify
