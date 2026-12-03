@@ -15,7 +15,7 @@ const ROM_FILENAME = './rom/pocket-sweeper.gb';
 const ENABLE_FAST_FORWARD = true;
 const ENABLE_REWIND = true;
 const ENABLE_PAUSE = false;
-const ENABLE_SWITCH_PALETTES = true;
+const ENABLE_SWITCH_PALETTES = false;
 const OSGP_DEADZONE = 0.1;    // On screen gamepad deadzone range
 const CGB_COLOR_CURVE = 2;    // 0: none, 1: Sameboy "Emulate Hardware" 2: Gambatte/Gameboy Online
 
@@ -130,7 +130,7 @@ const vm = new VM();
   let romBuffer = await response.arrayBuffer();
   const extRam = new Uint8Array(JSON.parse(localStorage.getItem('extram')));
   Emulator.start(await binjgbPromise, romBuffer, extRam);
-  emulator.setBuiltinPalette(vm.palIdx);
+  emulator.setDmgPalette();
 })();
 
 
@@ -275,6 +275,18 @@ class Emulator {
 
   setBuiltinPalette(palIdx) {
     this.module._emulator_set_builtin_palette(this.e, PALETTES[palIdx]);
+  }
+
+  setDmgPalette() {
+    // SameBoy GB_PALETTE_DMG, passed as binjgb's ABGR/RGBA u32 values.
+    const white = 0xff8cdec6;
+    const lightGray = 0xff63a584;
+    const darkGray = 0xff396139;
+    const black = 0xff101808;
+    for (const type of [0, 1, 2]) {
+      this.module._emulator_set_bw_palette_simple(
+          this.e, type, white, lightGray, darkGray, black);
+    }
   }
 
   get isRewinding() {

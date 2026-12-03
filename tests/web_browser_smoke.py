@@ -1,6 +1,9 @@
 import os
 import sys
 import unittest
+from io import BytesIO
+
+from PIL import Image
 
 from playwright.sync_api import sync_playwright
 
@@ -36,6 +39,11 @@ class BrowserSmokeTests(unittest.TestCase):
             self.assertFalse(errors, errors)
             self.assertEqual(page.locator("#mainCanvas").get_attribute("width"), "160")
             self.assertGreater(page.locator("#mainCanvas").screenshot().__len__(), 100)
+            image = Image.open(BytesIO(page.locator("#mainCanvas").screenshot())).convert("RGB")
+            pixels = {f"{r},{g},{b}" for r, g, b in image.getdata()}
+            expected = {"198,222,140", "132,165,99", "57,97,57", "8,24,16"}
+            self.assertGreaterEqual(len(expected.intersection(pixels)), 3,
+                                    "staging canvas did not render SameBoy DMG green palette")
 
             page.keyboard.press("Enter")
             page.keyboard.press("ArrowDown")
