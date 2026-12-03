@@ -12,6 +12,10 @@ Issue #4 の候補実装。これは正式ROMの代替ではなく、同じソ�
 
 GitHub Pagesのsubpathからも動くよう、HTML、script、WASM、ROM、metadataの参照は相対pathにする。PWA、offline cache、任意ROM指定、第三者ROM、link通信は対象外である。音声はbinjgbのAudioContextとブラウザのgesture制約に従い、必要な場合は最初のユーザー操作で解除される。
 
+## DMG palette
+
+Web版はSameBoy `GB_PALETTE_DMG`相当の緑4階調（`#C6DE8C`, `#84A563`, `#396139`, `#081810`）をbinjgbのBGP/OBP0/OBP1へ適用する。ROM/WASMやゲームデータは変更せず、旧palette hotkey切替は無効化する。初代実機・SameBoyとの画素完全一致は未確認である。
+
 ## エミュレータ比較と採用候補
 
 | 観点 | binjgb | Cartouche | 候補判断 |
@@ -42,4 +46,4 @@ GitHub Pagesのsubpathからも動くよう、HTML、script、WASM、ROM、metad
 
 候補 `09d1e3d` のCIでは、正規のmain BGM/サウンドfixture生成をworkflowへ組み込み、標準suite `391 tests OK (skipped=1)` を確認済みである。ubuntu-24.04上の公式Chromium/WebKitで実stagingのROM/WASM load、keyboard/touch event、canvas、network、page errorを確認した。以前のbaselineにあったサウンド生成物不足12 errorsは、fixture準備で解消した。成功run: [GitHub Actions #47222842941](https://github.com/ak-sekine/pocket-sweeper/actions/runs/47222842941)。この候補ではpublishはskipされ、Pages公開は行っていない。
 
-Human確認が必要な項目は、iPhone Safari実機のtouch・表示比、audio gesture、SameBoy/実機との差、操作感である。CIのChromium smoke test（WebKit binary取得成功時はWebKitも）は実stagingのロードと入力イベントを確認するが、iPhone Safari・実機確認の代替ではない。Safari・実機確認はこの候補では完了扱いにしない。#9の単体候補証跡 `2225fccd` とROM SHA-256 `d58248b733a6324e5044150e4affee4fa6770f665083d50545a52d900a56d738` は#4統合候補のsource/ROMとは別物であり、将来統合時に新しいsource SHAとROM SHA-256を必ず測定する。
+Human確認が必要な項目は、iPhone Safari実機のtouch・表示比、audio gesture、SameBoy/実機との差、操作感である。CIのChromium smoke test（WebKit binary取得成功時はWebKitも）は実stagingのロード、入力イベント、canvas screenshot上の緑4階調を確認するが、iPhone Safari・実機確認の代替ではない。Safari・実機確認はこの候補では完了扱いにしない。#9の単体候補証跡 `2225fccd` とROM SHA-256 `d58248b733a6324e5044150e4affee4fa6770f665083d50545a52d900a56d738` は#4統合候補のsource/ROMとは別物であり、将来統合時に新しいsource SHAとROM SHA-256を必ず測定する。
