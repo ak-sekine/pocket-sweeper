@@ -39,6 +39,8 @@ jobs:
           export PATH="$RUNNER_TEMP/rgbds:$PATH"
           echo "$RUNNER_TEMP/rgbds" >> "$GITHUB_PATH"
           rgbasm --version
+      - name: Clean ROM build
+        run: make clean
       - name: Prepare main BGM sources
         run: |
           mkdir -p obj
@@ -48,7 +50,6 @@ jobs:
       - name: Build the ROM
         run: |
           set -o pipefail
-          make clean
           if ! make -j1 PYTHON=python3 2>&1 | tee build.log; then
             summary=$(tail -100 build.log | tr '\n' ' ' | cut -c1-6000)
             echo "::error::$summary"
