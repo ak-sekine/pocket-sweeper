@@ -1,62 +1,105 @@
-import hashlib
 import os
+import re
 import unittest
+from pathlib import Path
 
 from playwright.sync_api import sync_playwright
 
 
 BASE_URL = os.environ.get("POCKET_SWEEPER_WEB_URL", "http://127.0.0.1:4173/pocket-sweeper/")
+SYM_PATH = Path(os.environ.get("POCKET_SWEEPER_SYM", "obj/pocket-sweeper.sym"))
+
+
+def symbols():
+    result = {}
+    wanted = {"wBoard", "wMinesPlaced", "wGameDifficultySelect", "wGameCurrentDifficulty",
+              "wBoardWidth", "wBoardHeight", "wGameOver", "wGamePaused", "wCursorX", "wCursorY"}
+    for line in SYM_PATH.read_text(encoding="utf-8").splitlines():
+        match = re.match(r"^[0-9a-fA-F]{2}:([0-9a-fA-F]{4}) (\w+)$", line)
+        if match and match.group(2) in wanted:
+            result[match.group(2)] = int(match.group(1), 16)
+    missing = wanted - result.keys()
+    if missing:
+        raise AssertionError(f"missing symbols: {sorted(missing)}")
+    return result
 
 
 class Issue9BrowserSmoke(unittest.TestCase):
     def test_first_open_safe_zone_cases_and_restart(self):
-        cases = (("easy-center", 0, 4, 4), ("normal-edge", 1, 0, 4), ("hard-corner", 2, 0, 0))
-        evidence = []
+        s = symbols()
+        rom_path = Path(os.environ.get("POCKET_SWEEPER_ROM", "build/pocket-sweeper.gb"))
+        rom = rom_path.read_bytes()
+        self.assertEqual(rom[0x143], 0x00, "ROM is not DMG-only at 0x143")
+        self.assertEqual(rom[0x146], 0x00, "ROM is not DMG-only at 0x146")
+        cases = (("easy-center", 0, 8, 8, 4, 4, 10),
+                 ("normal-edge", 1, 9, 9, 0, 4, 15),
+                 ("hard-corner", 2, 10, 10, 0, 0, 20))
         with sync_playwright() as playwright:
             launch_options = {"headless": True}
             if os.environ.get("POCKET_SWEEPER_CHROMIUM_PATH"):
                 launch_options["executable_path"] = os.environ["POCKET_SWEEPER_CHROMIUM_PATH"]
             browser = playwright.chromium.launch(**launch_options)
-            for name, difficulty_down, target_x, target_y in cases:
-                context = browser.new_context(viewport={"width": 960, "height": 720}, has_touch=True, is_mobile=True)
+            for name, difficulty, width, height, target_x, target_y, mine_count in cases:
+                context = browser.new_context(viewport={"width": 960, "height": 720})
                 page = context.new_page()
                 page.goto(BASE_URL, wait_until="networkidle", timeout=30_000)
                 page.wait_for_function("document.querySelector('#mainCanvas').toDataURL().length > 1000")
-                page.locator("#controller_start").dispatch_event("touchstart")
-                page.locator("#controller_start").dispatch_event("touchend")
-                for _ in range(difficulty_down):
-                    page.keyboard.press("ArrowDown")
-                page.locator("#controller_a").dispatch_event("touchstart")
-                page.locator("#controller_a").dispatch_event("touchend")
-                for _ in range(target_x):
-                    page.keyboard.press("ArrowRight")
-                for _ in range(target_y):
-                    page.keyboard.press("ArrowDown")
-                before = page.locator("#mainCanvas").screenshot()
-                page.locator("#controller_a").dispatch_event("touchstart")
-                page.locator("#controller_a").dispatch_event("touchend")
-                page.wait_for_timeout(700)
-                after = page.locator("#mainCanvas").screenshot()
-                before_hash = hashlib.sha256(before).hexdigest()
-                after_hash = hashlib.sha256(after).hexdigest()
-                self.assertNotEqual(before_hash, after_hash, name + " did not visibly open a board")
 
-                page.locator("#controller_start").dispatch_event("touchstart")
-                page.locator("#controller_start").dispatch_event("touchend")
-                page.wait_for_timeout(200)
-                pause = page.locator("#mainCanvas").screenshot()
-                pause_hash = hashlib.sha256(pause).hexdigest()
-                page.keyboard.press("ArrowDown")
-                page.locator("#controller_a").dispatch_event("touchstart")
-                page.locator("#controller_a").dispatch_event("touchend")
-                page.wait_for_timeout(500)
-                restarted = page.locator("#mainCanvas").screenshot()
-                restarted_hash = hashlib.sha256(restarted).hexdigest()
-                self.assertGreater(len(restarted), 100, name + " restart produced no board image")
-                evidence.append(f"{name}: before={before_hash} opened={after_hash} pause={pause_hash} restarted={restarted_hash}")
+                def read_memory():
+                    addresses = [s["wMinesPlaced"], s["wGameDifficultySelect"], s["wGameCurrentDifficulty"],
+                                 s["wBoardWidth"], s["wBoardHeight"], s["wGameOver"], s["wGamePaused"], s["wCursorX"], s["wCursorY"]]
+                    values = page.evaluate("""(addresses) => { const em = window.eval('emulator');
+                        return addresses.map((address) => em.module._emulator_read_mem(em.e, address) & 255); }""", addresses)
+                    return dict(zip(("mines", "difficulty_select", "difficulty", "width", "height", "game_over", "paused", "x", "y"), values))
+
+                def tap(key):
+                    page.keyboard.down(key)
+                    page.wait_for_timeout(80)
+                    page.keyboard.up(key)
+                    page.wait_for_timeout(80)
+
+                tap("Enter")
+                page.wait_for_function("(a) => window.eval('typeof emulator') === 'object' && window.eval('emulator').module._emulator_read_mem(window.eval('emulator').e, a) === 1", arg=s["wGameDifficultySelect"])
+                for _ in range(difficulty):
+                    tap("ArrowDown")
+                tap("x")
+                page.wait_for_function("(a) => window.eval('emulator').module._emulator_read_mem(window.eval('emulator').e, a) === 0", arg=s["wGameDifficultySelect"])
+                self.assertEqual(read_memory()["difficulty"], difficulty, name)
+                self.assertEqual((read_memory()["width"], read_memory()["height"]), (width, height), name)
+                self.assertEqual(read_memory()["mines"], 0, name + " placed mines before first open")
+
+                for _ in range(target_x):
+                    tap("ArrowRight")
+                for _ in range(target_y):
+                    tap("ArrowDown")
+                page.wait_for_function("(args) => { const em = window.eval('emulator'); return em.module._emulator_read_mem(em.e, args[0]) === args[1] && em.module._emulator_read_mem(em.e, args[2]) === args[3]; }", arg=[s["wCursorX"], target_x, s["wCursorY"], target_y])
+                tap("x")
+                page.wait_for_function("(a) => emulator.module._emulator_read_mem(emulator.e, a) === 1", arg=s["wMinesPlaced"])
+
+                board = page.evaluate("""(args) => {
+                    const [base, count] = args;
+                    const em = window.eval('emulator');
+                    return Array.from({length: count}, (_, i) => em.module._emulator_read_mem(em.e, base + i) & 255);
+                }""", [s["wBoard"], width * height])
+                self.assertEqual(sum(bool(cell & 0x10) for cell in board), mine_count, name + " mine count")
+                self.assertEqual(read_memory()["game_over"], 0, name + " game over on safe first open")
+                for y in range(height):
+                    for x in range(width):
+                        if abs(x - target_x) <= 1 and abs(y - target_y) <= 1:
+                            cell = board[y * width + x]
+                            self.assertFalse(cell & 0x10, f"{name} mine in safe zone at {x},{y}")
+                            self.assertTrue(cell & 0x20, f"{name} safe cell not opened at {x},{y}")
+                self.assertEqual(board[target_y * width + target_x] & 0x0F, 0, name + " first cell is not zero")
+
+                if name == "easy-center":
+                    tap("Enter")
+                    page.wait_for_function("(a) => window.eval('emulator').module._emulator_read_mem(window.eval('emulator').e, a) === 1", arg=s["wGamePaused"])
+                    tap("ArrowDown")
+                    tap("x")
+                    page.wait_for_function("(a) => window.eval('emulator').module._emulator_read_mem(window.eval('emulator').e, a) === 0", arg=s["wMinesPlaced"])
+                    self.assertEqual(read_memory()["difficulty"], difficulty, "restart changed difficulty")
                 context.close()
             browser.close()
-        print("Issue #9 browser evidence: " + "; ".join(evidence))
 
 
 if __name__ == "__main__":
