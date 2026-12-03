@@ -44,7 +44,7 @@ jobs:
           set -o pipefail
           make clean
           if ! make -j1 PYTHON=python3 2>&1 | tee build.log; then
-            tail -20 build.log | while IFS= read -r line; do echo "::error::$line"; done
+            grep -Ei 'error|failed|no such|undefined|invalid' build.log | tail -20 | while IFS= read -r line; do echo "::error::$line"; done
             exit 1
           fi
       - name: Preserve build diagnostics
