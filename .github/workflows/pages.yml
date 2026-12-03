@@ -1,0 +1,107 @@
+name: Pocket Sweeper Pages candidate
+
+on:
+  push:
+    branches: ["**"]
+    paths:
+      - ".github/workflows/pages.yml"
+      - "Makefile"
+      - "src/**"
+      - "include/**"
+      - "assets/**"
+      - "tools/**"
+      - "tests/**"
+      - "web/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages-${{ github.repository }}
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install RGBDS
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes rgbds
+          rgbasm --version
+      - name: Build the ROM
+        run: make clean && make
+      - name: Prepare documented sound test fixtures
+        run: |
+          python3 tools/json_to_huge_asm.py assets/bgm_v2_loop_full_manual_test.json obj/bgm_v2_loop_full_manual_test.asm
+          python3 tools/json_to_huge_asm.py assets/bgm_v2_loop_range_manual_test.json obj/bgm_v2_loop_range_manual_test.asm
+          python3 tools/json_to_huge_asm.py assets/bgm_v2_loop_none_manual_test.json obj/bgm_v2_loop_none_manual_test.asm
+          python3 tools/json_to_huge_asm.py assets/bgm_v2_ch1_ch3_skeleton_test.json obj/bgm_v2_ch1_ch3_skeleton_test.asm
+          python3 tools/json_to_huge_asm.py assets/bgm_v2_ch4_mute_audibility_test.json obj/bgm_v2_ch4_mute_audibility_test.asm
+          python3 tools/json_to_sfx_asm.py assets/se_cursor.json obj/se_cursor_sfx.asm
+      - name: Run web contract tests
+        run: python3 -m unittest tests.test_web_app
+      - name: Run the existing standard suite
+        run: python3 -m unittest discover -s tests -p 'test*.py'
+      - name: Assemble Pages staging tree
+        env:
+          SOURCE_SHA: ${{ github.sha }}
+        run: |
+          mkdir -p staging/rom
+          cp build/pocket-sweeper.gb staging/rom/pocket-sweeper.gb
+          cp -R web/. staging/
+          ROM_SHA=$(sha256sum staging/rom/pocket-sweeper.gb | cut -d' ' -f1)
+          python3 - "$SOURCE_SHA" "$ROM_SHA" <<'PY'
+          import json, sys
+          from datetime import datetime, timezone
+          source_sha, rom_sha = sys.argv[1:]
+          with open('staging/build-info.json', 'w', encoding='utf-8') as f:
+              json.dump({'source_sha': source_sha, 'rom_sha256': rom_sha,
+                         'build_utc': datetime.now(timezone.utc).isoformat().replace('+00:00', 'Z')}, f)
+          PY
+          test -s staging/rom/pocket-sweeper.gb
+          test "$(find staging/rom -maxdepth 1 -type f | wc -l)" -eq 1
+      - name: Upload candidate artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: pocket-sweeper-pages-${{ github.sha }}
+          path: staging
+          if-no-files-found: error
+          retention-days: 30
+
+  publish:
+    needs: verify
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify main is still the run tip
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: test "$(gh api repos/${{ github.repository }}/git/ref/heads/main --jq .object.sha)" = "${{ github.sha }}"
+      - uses: actions/download-artifact@v4
+        with:
+          name: pocket-sweeper-pages-${{ github.sha }}
+          path: staging
+      - name: Verify artifact provenance
+        run: |
+          test "$(python3 -c 'import json; print(json.load(open("staging/build-info.json"))["source_sha"])')" = "${{ github.sha }}"
+          test "$(sha256sum staging/rom/pocket-sweeper.gb | cut -d' ' -f1)" = "$(python3 -c 'import json; print(json.load(open("staging/build-info.json"))["rom_sha256"])')"
+          test "$(find staging/rom -maxdepth 1 -type f | wc -l)" -eq 1
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: staging
+      - id: deployment
+        uses: actions/deploy-pages@v4
