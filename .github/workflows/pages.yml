@@ -78,7 +78,12 @@ jobs:
             exit 1
           fi
       - name: Run the existing standard suite
-        run: python3 -m unittest discover -s tests -p 'test*.py'
+        run: |
+          if ! python3 -m unittest discover -s tests -p 'test*.py' 2>&1 | tee standard-tests.log; then
+            summary=$(tail -120 standard-tests.log | tr '\n' ' ' | cut -c1-6000)
+            echo "::error::$summary"
+            exit 1
+          fi
       - name: Assemble Pages staging tree
         env:
           SOURCE_SHA: ${{ github.sha }}
