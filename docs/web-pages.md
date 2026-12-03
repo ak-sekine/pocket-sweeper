@@ -27,18 +27,19 @@ GitHub Pagesのsubpathからも動くよう、HTML、script、WASM、ROM、metad
 
 ## CI / Pagesの公開境界
 
-`.github/workflows/pages.yml` は全branchで `verify`（ROM build、Web contract test、既存standard suite、staging artifact）を行う。`publish` は `refs/heads/main` のpushだけに限定し、次を検査してから `actions/upload-pages-artifact@v3` と `actions/deploy-pages@v4` を使う。
+`.github/workflows/pages.yml` は全branchで `verify`（ROM build、Web contract test、既存standard suite、実stagingへのChromium/WebKit smoke test、staging artifact）を行う。Playwright `1.52.0` とChromium/WebKitはCIで固定導入する。`publish` は `refs/heads/main` のpushだけに限定し、次を検査してから `actions/upload-pages-artifact@v3` と `actions/deploy-pages@v4` を使う。
 
-1. 同一runの検証済みartifactだけをdownloadする。
-2. GitHub APIでmainの現在SHAがrun SHAと一致することを確認する。
-3. `build-info.json` のsource SHAとROM SHA-256を、実際のartifactと照合する。
-4. ROM directoryにあるファイルが固定ROM一つだけであることを確認する。
-5. concurrencyをrun単位で排他し、古いrunをcancelせず順序を保つ。main tip照合に失敗したrunは公開しない。
+1. artifact名にsource SHA、run ID、run attemptを含め、upload actionのartifact ID/digestをjob outputsでpublishへ渡す。
+2. GitHub APIから同一artifact ZIPの実bytesを取得し、upload digestと照合してから解凍する。解凍後もartifact name、run provenance、source SHA、ROM SHA-256、ROM単一性を確認する。stagingは検証後に置換しない。
+3. GitHub APIでmainの現在SHAがrun SHAと一致することをartifact download前とdeploy直前に確認する。
+4. `build-info.json` のsource SHAとROM SHA-256を、実際のartifactと照合する。
+5. deploy後にdeployment URLから `build-info.json` とROMを再取得し、source SHAとROM bytes SHA-256を照合する。失敗時は検証エラーとして止め、rollbackや再公開を自動実行しない。
+6. concurrencyをrun単位で排他し、古いrunをcancelせず順序を保つ。main tip照合に失敗したrunは公開しない。
 
 候補branchでは`publish`条件を満たさないため、Pages設定・公開URL・Secrets・正式ROM・Release/tagは変更しない。Pages初回有効化時には、ユーザーがPages source/environmentを承認し、`github-pages` environmentの保護ルールと公開URLを確認する必要がある。
 
 ## 確認範囲
 
-自動で確認する項目は、RGBDS ROM build、既存standard suite、固定ROM path、ROM picker不在、相対path、160×144 canvas、controls、license notice、artifact provenanceである。既知のmain baselineと同じサウンド生成物不足12 errorsは、テスト除外・緩和せず、正規のJSON生成またはhUGETracker export準備後に再評価する。
+候補 `03e7245` のCIでは、正規のmain BGM/サウンドfixture生成をworkflowへ組み込み、標準suite `391 tests OK (skipped=1)` を確認済みである。現在の自動確認項目は、RGBDS ROM build、既存standard suite、固定ROM path、ROM picker不在、相対path、160×144 canvas、controls、license notice、実stagingのChromium/WebKit ROM/WASM load、keyboard/touch event、page error、artifact provenanceである。以前のbaselineにあったサウンド生成物不足12 errorsは、fixture準備で解消した。CI runの成功証跡は候補branchの最新runへ更新する。
 
-Human確認が必要な項目は、Chromium/WebKitの実ブラウザ操作、iPhone Safariのtouch・表示比、audio gesture、SameBoy/実機との差、操作感である。Safari・実機確認はこの候補では完了扱いにしない。#9の3×3安全領域は、将来配信するROMのsource SHAとROM SHA-256を固定してから別途確認する。
+Human確認が必要な項目は、iPhone Safari実機のtouch・表示比、audio gesture、SameBoy/実機との差、操作感である。CIのChromium/WebKit smoke testは実stagingのロードと入力イベントを確認するが、iPhone Safari・実機確認の代替ではない。Safari・実機確認はこの候補では完了扱いにしない。#9の単体候補証跡 `2225fccd` とROM SHA-256 `d58248b733a6324e5044150e4affee4fa6770f665083d50545a52d900a56d738` は#4統合候補のsource/ROMとは別物であり、将来統合時に新しいsource SHAとROM SHA-256を必ず測定する。

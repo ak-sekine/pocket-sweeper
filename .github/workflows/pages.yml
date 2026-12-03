@@ -23,6 +23,12 @@ concurrency:
 
 jobs:
   verify:
+    outputs:
+      artifact_id: ${{ steps.upload.outputs.artifact-id }}
+      artifact_digest: ${{ steps.upload.outputs.artifact-digest }}
+      artifact_name: ${{ steps.stage.outputs.artifact_name }}
+      rom_sha: ${{ steps.stage.outputs.rom_sha }}
+      source_sha: ${{ github.sha }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -30,7 +36,11 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install Python requirements
-        run: python3 -m pip install --requirement requirements.txt
+        run: |
+          set -euo pipefail
+          python3 -m pip install --requirement requirements.txt
+          python3 -m pip install playwright==1.52.0
+          python3 -m playwright install --with-deps chromium webkit
       - name: Install RGBDS
         run: |
           curl --fail --location --retry 3 --output /tmp/rgbds.tar.xz https://github.com/gbdev/rgbds/releases/download/v1.0.4/rgbds-linux-x86_64.tar.xz
@@ -43,13 +53,14 @@ jobs:
         run: make clean
       - name: Prepare main BGM sources
         run: |
+          set -euo pipefail
           mkdir -p obj
           python3 tools/json_to_huge_asm.py assets/bgm_title.json obj/bgm_title.asm
           python3 tools/json_to_huge_asm.py assets/bgm_game.json obj/bgm_game.asm
           python3 tools/json_to_huge_asm.py assets/bgm_clear.json obj/bgm_clear.asm
       - name: Build the ROM
         run: |
-          set -o pipefail
+          set -euo pipefail
           if ! make -j1 PYTHON=python3 2>&1 | tee build.log; then
             summary=$(tail -100 build.log | tr '\n' ' ' | cut -c1-6000)
             echo "::error::$summary"
@@ -64,6 +75,7 @@ jobs:
           if-no-files-found: warn
       - name: Prepare documented sound test fixtures
         run: |
+          set -euo pipefail
           python3 tools/json_to_huge_asm.py assets/bgm_v2_loop_full_manual_test.json obj/bgm_v2_loop_full_manual_test.asm
           python3 tools/json_to_huge_asm.py assets/bgm_v2_loop_range_manual_test.json obj/bgm_v2_loop_range_manual_test.asm
           python3 tools/json_to_huge_asm.py assets/bgm_v2_loop_none_manual_test.json obj/bgm_v2_loop_none_manual_test.asm
@@ -72,6 +84,7 @@ jobs:
           python3 tools/json_to_sfx_asm.py assets/se_cursor.json obj/se_cursor_sfx.asm
       - name: Run web contract tests
         run: |
+          set -euo pipefail
           if ! python3 -m unittest tests.test_web_app 2>&1 | tee web-tests.log; then
             summary=$(tail -80 web-tests.log | tr '\n' ' ' | cut -c1-6000)
             echo "::error::$summary"
@@ -79,19 +92,23 @@ jobs:
           fi
       - name: Run the existing standard suite
         run: |
+          set -euo pipefail
           if ! python3 -m unittest discover -s tests -p 'test*.py' 2>&1 | tee standard-tests.log; then
             summary=$(tail -120 standard-tests.log | tr '\n' ' ' | cut -c1-6000)
             echo "::error::$summary"
             exit 1
           fi
       - name: Assemble Pages staging tree
+        id: stage
         env:
           SOURCE_SHA: ${{ github.sha }}
         run: |
+          set -euo pipefail
           mkdir -p staging/rom
           cp build/pocket-sweeper.gb staging/rom/pocket-sweeper.gb
           cp -R web/. staging/
           ROM_SHA=$(sha256sum staging/rom/pocket-sweeper.gb | cut -d' ' -f1)
+          ARTIFACT_NAME="pocket-sweeper-pages-${GITHUB_SHA}-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
           python3 - "$SOURCE_SHA" "$ROM_SHA" <<'PY'
           import json, sys
           from datetime import datetime, timezone
@@ -100,15 +117,39 @@ jobs:
               json.dump({'source_sha': source_sha, 'rom_sha256': rom_sha,
                          'build_utc': datetime.now(timezone.utc).isoformat().replace('+00:00', 'Z')}, f)
           PY
+          python3 - "$SOURCE_SHA" "$ROM_SHA" "$ARTIFACT_NAME" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" <<'PY'
+          import json, sys
+          source_sha, rom_sha, artifact_name, run_id, attempt = sys.argv[1:]
+          with open('staging/artifact-provenance.json', 'w', encoding='utf-8') as f:
+              json.dump({'source_sha': source_sha, 'rom_sha256': rom_sha,
+                         'artifact_name': artifact_name, 'run_id': run_id,
+                         'run_attempt': attempt}, f, sort_keys=True)
+          PY
+          echo "rom_sha=$ROM_SHA" >> "$GITHUB_OUTPUT"
+          echo "artifact_name=$ARTIFACT_NAME" >> "$GITHUB_OUTPUT"
           test -s staging/rom/pocket-sweeper.gb
           test "$(find staging/rom -maxdepth 1 -type f | wc -l)" -eq 1
       - name: Upload candidate artifact
+        id: upload
         uses: actions/upload-artifact@v4
         with:
-          name: pocket-sweeper-pages-${{ github.sha }}
+          name: pocket-sweeper-pages-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
           path: staging
           if-no-files-found: error
           retention-days: 30
+      - name: Start local Pages preview
+        run: |
+          set -euo pipefail
+          python3 tools/serve_pages_preview.py --root staging --port 4173 >/tmp/pocket-sweeper-pages.log 2>&1 &
+          echo $! > /tmp/pocket-sweeper-pages.pid
+          for i in $(seq 1 20); do curl --fail --silent http://127.0.0.1:4173/pocket-sweeper/ >/dev/null && exit 0; sleep 1; done
+          exit 1
+      - name: Run real browser smoke tests against staging
+        env:
+          POCKET_SWEEPER_WEB_URL: http://127.0.0.1:4173/pocket-sweeper/
+        run: |
+          set -euo pipefail
+          python3 -m unittest tests.test_web_browser
 
   publish:
     needs: verify
@@ -121,23 +162,50 @@ jobs:
     environment:
       name: github-pages
     steps:
-      - uses: actions/checkout@v4
-      - name: Verify main is still the run tip
+      - name: Check main tip before artifact download
         env:
           GH_TOKEN: ${{ github.token }}
         run: test "$(gh api repos/${{ github.repository }}/git/ref/heads/main --jq .object.sha)" = "${{ github.sha }}"
-      - uses: actions/download-artifact@v4
-        with:
-          name: pocket-sweeper-pages-${{ github.sha }}
-          path: staging
+      - uses: actions/checkout@v4
+      - name: Download and verify exact artifact bytes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXPECTED_DIGEST: ${{ needs.verify.outputs.artifact_digest }}
+          ARTIFACT_ID: ${{ needs.verify.outputs.artifact_id }}
+        run: |
+          set -euo pipefail
+          gh api "repos/${{ github.repository }}/actions/artifacts/${ARTIFACT_ID}/zip" > /tmp/pages-artifact.zip
+          test "$(sha256sum /tmp/pages-artifact.zip | cut -d' ' -f1)" = "${EXPECTED_DIGEST#sha256:}"
+          rm -rf staging
+          mkdir staging
+          unzip -q /tmp/pages-artifact.zip -d staging
       - name: Verify artifact provenance
         run: |
+          set -euo pipefail
+          test "$(python3 -c 'import json; print(json.load(open("staging/artifact-provenance.json"))["source_sha"])')" = "${{ github.sha }}"
+          test "$(python3 -c 'import json; print(json.load(open("staging/artifact-provenance.json"))["artifact_name"])')" = "${{ needs.verify.outputs.artifact_name }}"
           test "$(python3 -c 'import json; print(json.load(open("staging/build-info.json"))["source_sha"])')" = "${{ github.sha }}"
+          test "$(sha256sum staging/rom/pocket-sweeper.gb | cut -d' ' -f1)" = "${{ needs.verify.outputs.rom_sha }}"
           test "$(sha256sum staging/rom/pocket-sweeper.gb | cut -d' ' -f1)" = "$(python3 -c 'import json; print(json.load(open("staging/build-info.json"))["rom_sha256"])')"
           test "$(find staging/rom -maxdepth 1 -type f | wc -l)" -eq 1
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
           path: staging
+      - name: Check main tip immediately before deploy
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: test "$(gh api repos/${{ github.repository }}/git/ref/heads/main --jq .object.sha)" = "${{ github.sha }}"
       - id: deployment
         uses: actions/deploy-pages@v4
+      - name: Verify published source and ROM
+        env:
+          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+          EXPECTED_SOURCE: ${{ github.sha }}
+          EXPECTED_ROM: ${{ needs.verify.outputs.rom_sha }}
+        run: |
+          set -euo pipefail
+          curl --fail --retry 8 --retry-delay 5 --silent "$PAGE_URL/build-info.json" -o /tmp/live-build-info.json
+          test "$(python3 -c 'import json; print(json.load(open("/tmp/live-build-info.json"))["source_sha"])')" = "$EXPECTED_SOURCE"
+          curl --fail --retry 8 --retry-delay 5 --silent "$PAGE_URL/rom/pocket-sweeper.gb" -o /tmp/live-pocket-sweeper.gb
+          test "$(sha256sum /tmp/live-pocket-sweeper.gb | cut -d' ' -f1)" = "$EXPECTED_ROM"
