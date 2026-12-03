@@ -40,7 +40,13 @@ jobs:
           echo "$RUNNER_TEMP/rgbds" >> "$GITHUB_PATH"
           rgbasm --version
       - name: Build the ROM
-        run: set -o pipefail; make clean && make PYTHON=python3 2>&1 | tee build.log
+        run: |
+          set -o pipefail
+          make clean
+          if ! make PYTHON=python3 2>&1 | tee build.log; then
+            tail -20 build.log | while IFS= read -r line; do echo "::error::$line"; done
+            exit 1
+          fi
       - name: Preserve build diagnostics
         if: failure()
         uses: actions/upload-artifact@v4
