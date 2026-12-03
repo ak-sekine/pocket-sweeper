@@ -24,6 +24,12 @@ wBoardGenY::
     ds 1
 wBoardCellCount::
     ds 1
+wBoardCandidateCount::
+    ds 1
+wFirstOpenX::
+    ds 1
+wFirstOpenY::
+    ds 1
 
 SECTION "Board", ROM0
 
@@ -35,6 +41,8 @@ IF DEBUG_SHOW_MINES
     ld [wDebugDrawRow], a
 ENDC
     call Board_UpdateCellCount
+    xor a
+    ld [wBoardCandidateCount], a
     xor a
     ld hl, wBoard
     ld b, BOARD_MAX_CELLS
@@ -97,15 +105,37 @@ Board_PlaceMinesIfNeeded::
 
     call Board_UpdateCellCount
     call Random_SeedFromFrameCounter
-    call Board_GetCursorIndex
-    ld e, a
+    ld a, [wCursorX]
+    ld [wFirstOpenX], a
+    ld a, [wCursorY]
+    ld [wFirstOpenY], a
+    call Board_CountMineCandidates
     ld a, [wMineCount]
+    and a
+    jr nz, .checkCandidates
+    call Board_GenerateNumbers
+    ld a, 1
+    ld [wMinesPlaced], a
+    ret
+.checkCandidates:
     ld d, a
+    ld a, [wBoardCandidateCount]
+    cp d
+    ret c
 
 .placeNext:
     call Board_RandomCellIndex
-    cp e
+    push af
+    push de
+    call Board_IsSafeForFirstOpen
+    ld b, a
+    pop de
+    pop af
+    ld c, a
+    ld a, b
+    and a
     jr z, .placeNext
+    ld a, c
 
     ld c, a
     ld b, 0
@@ -127,6 +157,100 @@ IF DEBUG_SHOW_MINES
     xor a
     ld [wDebugDrawRow], a
 ENDC
+    ret
+
+; Count cells outside the first-open 3x3 safe area.
+; Clobbers: AF, BC, DE, HL
+Board_CountMineCandidates:
+    xor a
+    ld [wBoardCandidateCount], a
+    ld [wBoardGenX], a
+.next:
+    ld a, [wBoardGenX]
+    ld b, a
+    ld a, [wBoardCellCount]
+    cp b
+    ret z
+    ld a, b
+    call Board_IsSafeForFirstOpen
+    and a
+    jr z, .skip
+    ld a, [wBoardCandidateCount]
+    inc a
+    ld [wBoardCandidateCount], a
+.skip:
+    ld a, [wBoardGenX]
+    inc a
+    ld [wBoardGenX], a
+    jr .next
+
+; Returns A=0 when index A is inside the first-open 3x3 area, and A=1 when it
+; is a mine-placement candidate outside it. The index is converted to x/y using
+; repeated subtraction of the board width; no off-board coordinates are ever
+; examined.
+; Clobbers: AF, BC, DE
+Board_IsSafeForFirstOpen:
+    ld b, a
+    ld d, 0
+    ld a, [wBoardWidth]
+    and a
+    ret z
+    ld c, a
+.row:
+    ld a, b
+    cp c
+    jr c, .column
+    sub c
+    ld b, a
+    inc d
+    jr .row
+.column:
+    ld e, b
+    ld a, e
+    ld b, a
+    ld a, [wFirstOpenX]
+    cp b
+    jr c, .x_is_right
+    sub b
+    cp 2
+    jr nc, .outside
+    jr .checkY
+.x_is_right:
+    ld a, b
+    ld c, a
+    ld a, [wFirstOpenX]
+    ld b, a
+    ld a, c
+    sub b
+    cp 2
+    jr nc, .outside
+.checkY:
+    ld a, d
+    ld b, a
+    ld a, [wFirstOpenY]
+    cp b
+    jr c, .y_is_right
+    sub b
+    cp 2
+    jr nc, .outside
+    xor a
+    ret
+.y_is_right:
+    ld a, b
+    ld c, a
+    ld a, [wFirstOpenY]
+    ld b, a
+    ld a, c
+    sub b
+    cp 2
+    jr nc, .outside
+    xor a
+    ret
+.outside:
+    ld a, 1
+    ret
+.inside:
+    xor a
     ret
 
 Board_GenerateNumbers:

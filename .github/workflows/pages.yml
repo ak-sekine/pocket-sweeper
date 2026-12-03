@@ -159,6 +159,16 @@ jobs:
             summary=$(tail -120 browser-tests.log | tr '\n' ' ' | cut -c1-6000)
             echo "::error::$summary"
             exit 1
+      - name: Run Issue 9 first-open browser smoke tests
+        env:
+          POCKET_SWEEPER_WEB_URL: http://127.0.0.1:4173/pocket-sweeper/
+        run: |
+          set -euo pipefail
+          if ! python3 -m unittest tests.issue9_browser_smoke 2>&1 | tee issue9-browser-tests.log; then
+            summary=$(tail -120 issue9-browser-tests.log | tr '\n' ' ' | cut -c1-6000)
+            echo "::error::$summary"
+            exit 1
+          fi
           fi
 
   publish:
