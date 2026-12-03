@@ -113,6 +113,8 @@ Board_PlaceMinesIfNeeded::
     ld [wFirstOpenY], a
     call Board_CountMineCandidates
     ld a, [wMineCount]
+    and a
+    ret z
     ld d, a
     ld a, [wBoardCandidateCount]
     cp d
@@ -121,10 +123,16 @@ Board_PlaceMinesIfNeeded::
 .placeNext:
     call Board_RandomCellIndex
     push af
+    push de
     call Board_IsSafeForFirstOpen
-    and a
+    ld b, a
+    pop de
     pop af
+    ld c, a
+    ld a, b
+    and a
     jr z, .placeNext
+    ld a, c
     cp e
     jr z, .placeNext
 
@@ -175,22 +183,21 @@ Board_CountMineCandidates:
     ld [wBoardGenX], a
     jr .next
 
-; Returns A=1 when index A is outside the first-open 3x3 area, else A=0.
-; The index is converted to x/y using the current board width; no off-board
-; coordinates are ever examined.
+; Returns A=1 when index A is a mine-placement candidate outside the first-open
+; 3x3 area, else A=0. The index is converted to x/y using repeated subtraction
+; of the board width; no off-board coordinates are ever examined.
 ; Clobbers: AF, BC, DE
 Board_IsSafeForFirstOpen:
     ld b, a
     ld d, 0
+    ld a, [wBoardWidth]
+    and a
+    ret z
+    ld c, a
 .row:
     ld a, b
-    ld c, a
-    ld a, [wBoardWidth]
     cp c
-    jr c, .subtractRow
-    jr .column
-.subtractRow:
-    ld a, b
+    jr c, .column
     sub c
     ld b, a
     inc d
@@ -198,25 +205,43 @@ Board_IsSafeForFirstOpen:
 .column:
     ld e, b
     ld a, e
-    inc a
     ld b, a
     ld a, [wFirstOpenX]
     cp b
-    jr c, .unsafe
+    jr c, .x_is_right
+    sub b
+    cp 2
+    jr nc, .unsafe
+    jr .checkY
+.x_is_right:
+    ld a, b
+    ld c, a
     ld a, [wFirstOpenX]
-    inc a
-    cp e
-    jr c, .unsafe
+    ld b, a
+    ld a, c
+    sub b
+    cp 2
+    jr nc, .unsafe
+.checkY:
     ld a, d
-    inc a
     ld b, a
     ld a, [wFirstOpenY]
     cp b
-    jr c, .unsafe
+    jr c, .y_is_right
+    sub b
+    cp 2
+    jr nc, .unsafe
+    ld a, 1
+    ret
+.y_is_right:
+    ld a, b
+    ld c, a
     ld a, [wFirstOpenY]
-    inc a
-    cp d
-    jr c, .unsafe
+    ld b, a
+    ld a, c
+    sub b
+    cp 2
+    jr nc, .unsafe
     ld a, 1
     ret
 .unsafe:
