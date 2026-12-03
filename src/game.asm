@@ -431,6 +431,9 @@ Game_HandleInput::
     call Game_GetCursorIndex
     ld [wGameWorkIndex], a
     call Board_PlaceMinesIfNeeded
+    ld a, [wMinesPlaced]
+    and a
+    ret z
     call Game_OpenWorkIndex
     call Game_IsEnded
     ret nz

@@ -105,8 +105,6 @@ Board_PlaceMinesIfNeeded::
 
     call Board_UpdateCellCount
     call Random_SeedFromFrameCounter
-    call Board_GetCursorIndex
-    ld e, a
     ld a, [wCursorX]
     ld [wFirstOpenX], a
     ld a, [wCursorY]
@@ -114,7 +112,12 @@ Board_PlaceMinesIfNeeded::
     call Board_CountMineCandidates
     ld a, [wMineCount]
     and a
-    ret z
+    jr nz, .checkCandidates
+    call Board_GenerateNumbers
+    ld a, 1
+    ld [wMinesPlaced], a
+    ret
+.checkCandidates:
     ld d, a
     ld a, [wBoardCandidateCount]
     cp d
@@ -133,8 +136,6 @@ Board_PlaceMinesIfNeeded::
     and a
     jr z, .placeNext
     ld a, c
-    cp e
-    jr z, .placeNext
 
     ld c, a
     ld b, 0
@@ -183,9 +184,10 @@ Board_CountMineCandidates:
     ld [wBoardGenX], a
     jr .next
 
-; Returns A=1 when index A is a mine-placement candidate outside the first-open
-; 3x3 area, else A=0. The index is converted to x/y using repeated subtraction
-; of the board width; no off-board coordinates are ever examined.
+; Returns A=0 when index A is inside the first-open 3x3 area, and A=1 when it
+; is a mine-placement candidate outside it. The index is converted to x/y using
+; repeated subtraction of the board width; no off-board coordinates are ever
+; examined.
 ; Clobbers: AF, BC, DE
 Board_IsSafeForFirstOpen:
     ld b, a
@@ -211,7 +213,7 @@ Board_IsSafeForFirstOpen:
     jr c, .x_is_right
     sub b
     cp 2
-    jr nc, .unsafe
+    jr nc, .outside
     jr .checkY
 .x_is_right:
     ld a, b
@@ -221,7 +223,7 @@ Board_IsSafeForFirstOpen:
     ld a, c
     sub b
     cp 2
-    jr nc, .unsafe
+    jr nc, .outside
 .checkY:
     ld a, d
     ld b, a
@@ -230,8 +232,8 @@ Board_IsSafeForFirstOpen:
     jr c, .y_is_right
     sub b
     cp 2
-    jr nc, .unsafe
-    ld a, 1
+    jr nc, .outside
+    xor a
     ret
 .y_is_right:
     ld a, b
@@ -241,10 +243,13 @@ Board_IsSafeForFirstOpen:
     ld a, c
     sub b
     cp 2
-    jr nc, .unsafe
+    jr nc, .outside
+    xor a
+    ret
+.outside:
     ld a, 1
     ret
-.unsafe:
+.inside:
     xor a
     ret
 
