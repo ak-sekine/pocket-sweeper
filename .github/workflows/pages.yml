@@ -71,7 +71,12 @@ jobs:
           python3 tools/json_to_huge_asm.py assets/bgm_v2_ch4_mute_audibility_test.json obj/bgm_v2_ch4_mute_audibility_test.asm
           python3 tools/json_to_sfx_asm.py assets/se_cursor.json obj/se_cursor_sfx.asm
       - name: Run web contract tests
-        run: python3 -m unittest tests.test_web_app
+        run: |
+          if ! python3 -m unittest tests.test_web_app 2>&1 | tee web-tests.log; then
+            summary=$(tail -80 web-tests.log | tr '\n' ' ' | cut -c1-6000)
+            echo "::error::$summary"
+            exit 1
+          fi
       - name: Run the existing standard suite
         run: python3 -m unittest discover -s tests -p 'test*.py'
       - name: Assemble Pages staging tree
