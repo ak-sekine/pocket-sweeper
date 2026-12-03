@@ -152,7 +152,11 @@ jobs:
           POCKET_SWEEPER_WEBKIT_AVAILABLE: true
         run: |
           set -euo pipefail
-          python3 -m unittest tests.web_browser_smoke
+          if ! python3 -m unittest tests.web_browser_smoke 2>&1 | tee browser-tests.log; then
+            summary=$(tail -120 browser-tests.log | tr '\n' ' ' | cut -c1-6000)
+            echo "::error::$summary"
+            exit 1
+          fi
 
   publish:
     needs: verify
