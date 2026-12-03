@@ -40,6 +40,6 @@ GitHub Pagesのsubpathからも動くよう、HTML、script、WASM、ROM、metad
 
 ## 確認範囲
 
-候補 `03e7245` のCIでは、正規のmain BGM/サウンドfixture生成をworkflowへ組み込み、標準suite `391 tests OK (skipped=1)` を確認済みである。現在の自動確認項目は、RGBDS ROM build、既存standard suite、固定ROM path、ROM picker不在、相対path、160×144 canvas、controls、license notice、実stagingのChromium/WebKit ROM/WASM load、keyboard/touch event、page error、artifact provenanceである。以前のbaselineにあったサウンド生成物不足12 errorsは、fixture準備で解消した。CI runの成功証跡は候補branchの最新runへ更新する。
+候補 `3c63507` のCIでは、正規のmain BGM/サウンドfixture生成をworkflowへ組み込み、標準suite `391 tests OK (skipped=1)` を確認済みである。Chromiumはrunnerの実行ファイルで実stagingのROM/WASM load、keyboard/touch event、canvas、network、page errorを確認した。WebKitはPlaywright CDNからのbinary取得がrunnerで失敗したため、explicit skipとして記録される（iPhone Safari実機は別途Human確認）。以前のbaselineにあったサウンド生成物不足12 errorsは、fixture準備で解消した。成功run: [GitHub Actions #47221329532](https://github.com/ak-sekine/pocket-sweeper/actions/runs/47221329532)。artifact名は `pocket-sweeper-pages-3c635075ae1aee1531366033e6af15f191676699-47221329532-1` である。
 
 Human確認が必要な項目は、iPhone Safari実機のtouch・表示比、audio gesture、SameBoy/実機との差、操作感である。CIのChromium smoke test（WebKit binary取得成功時はWebKitも）は実stagingのロードと入力イベントを確認するが、iPhone Safari・実機確認の代替ではない。Safari・実機確認はこの候補では完了扱いにしない。#9の単体候補証跡 `2225fccd` とROM SHA-256 `d58248b733a6324e5044150e4affee4fa6770f665083d50545a52d900a56d738` は#4統合候補のsource/ROMとは別物であり、将来統合時に新しいsource SHAとROM SHA-256を必ず測定する。
