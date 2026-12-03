@@ -42,7 +42,21 @@ jobs:
       - name: Install pinned Playwright
         run: python3 -m pip install playwright==1.52.0
       - name: Install pinned browser binaries
-        run: python3 -m playwright install chromium webkit
+        id: webkit
+        run: |
+          set -euo pipefail
+          if python3 -m playwright install webkit; then
+            echo "available=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "available=false" >> "$GITHUB_OUTPUT"
+            echo "Playwright WebKit binary unavailable; WebKit CI smoke test will be an explicit skip."
+          fi
+      - name: Locate runner Chromium
+        run: |
+          set -euo pipefail
+          CHROMIUM_PATH=$(command -v chromium || command -v chromium-browser || true)
+          test -n "$CHROMIUM_PATH"
+          echo "POCKET_SWEEPER_CHROMIUM_PATH=$CHROMIUM_PATH" >> "$GITHUB_ENV"
       - name: Install RGBDS
         run: |
           curl --fail --location --retry 3 --output /tmp/rgbds.tar.xz https://github.com/gbdev/rgbds/releases/download/v1.0.4/rgbds-linux-x86_64.tar.xz
@@ -149,6 +163,7 @@ jobs:
       - name: Run real browser smoke tests against staging
         env:
           POCKET_SWEEPER_WEB_URL: http://127.0.0.1:4173/pocket-sweeper/
+          POCKET_SWEEPER_WEBKIT_AVAILABLE: ${{ steps.webkit.outputs.available }}
         run: |
           set -euo pipefail
           python3 -m unittest tests.test_web_browser

@@ -10,8 +10,13 @@ BASE_URL = os.environ.get("POCKET_SWEEPER_WEB_URL", "http://127.0.0.1:4173/pocke
 
 class BrowserSmokeTests(unittest.TestCase):
     def _check_browser(self, browser_type, mobile=False):
+        if browser_type == "webkit" and os.environ.get("POCKET_SWEEPER_WEBKIT_AVAILABLE") != "true":
+            self.skipTest("Playwright WebKit binary was unavailable on this runner")
         with sync_playwright() as playwright:
-            browser = getattr(playwright, browser_type).launch(headless=True)
+            launch_options = {"headless": True}
+            if browser_type == "chromium" and os.environ.get("POCKET_SWEEPER_CHROMIUM_PATH"):
+                launch_options["executable_path"] = os.environ["POCKET_SWEEPER_CHROMIUM_PATH"]
+            browser = getattr(playwright, browser_type).launch(**launch_options)
             context = browser.new_context(
                 viewport={"width": 390 if mobile else 960, "height": 844 if mobile else 720},
                 is_mobile=mobile,
