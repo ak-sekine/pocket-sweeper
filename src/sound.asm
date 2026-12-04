@@ -46,7 +46,7 @@ Sound_Init::
 IF !DEF(SOUND_NO_TEST_BGM)
 Sound_PlayTestBgm::
     ld hl, TestBgm
-    call hUGE_init
+    call hUGE_init_v2
     xor a
     ld [wSoundBgmFinishedEvent], a
     ld a, 1
@@ -62,6 +62,18 @@ Sound_PlayBgmV2::
     ld a, 1
     ld [wSoundPlaybackActive], a
     ret
+
+; Stop the current BGM without disturbing an SFX that owns a channel.
+; This is intentionally separate from Sound_Update's natural-end handling so
+; game-state transitions can stop a still-playing song exactly once.
+Sound_StopBgm::
+    ld a, [wSoundPlaybackActive]
+    and a
+    ret z
+    xor a
+    ld [wSoundPlaybackActive], a
+    ld [wSoundBgmFinishedEvent], a
+    jp Sound_SilenceFinishedBgmChannels
 
 Sound_PlaySfx::
     ld c, a

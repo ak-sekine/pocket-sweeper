@@ -139,6 +139,7 @@ wGamePreviousPauseSelection::
 SECTION "Game", ROM0
 
 Game_InitTitle::
+    call Sound_StopBgm
     xor a
     ld [wGameDrawHead], a
     ld [wGameDrawTail], a
@@ -562,6 +563,7 @@ Game_ResumeFromPause:
     ret
 
 Game_RestartFromPause:
+    call Sound_StopBgm
     ld a, [wGameCurrentDifficulty]
     push af
     call Game_Init
@@ -570,6 +572,7 @@ Game_RestartFromPause:
     call Game_ApplyCurrentDifficultySettings
     call Board_Init
     call Cursor_ResetPosition
+    call Sound_PlayTestBgm
     ld a, 1
     ld [wGameRestartDrawPending], a
     ret
@@ -754,6 +757,7 @@ Game_ToggleCursorFlag:
     jp Game_EnqueueDrawWorkIndexWithTile
 
 Game_TriggerGameOver:
+    call Sound_StopBgm
     ld a, 1
     ld [wGameOver], a
 
@@ -860,6 +864,7 @@ Game_CheckClear:
     ret
 
 Game_TriggerClear:
+    call Sound_StopBgm
     ld a, 1
     ld [wGameClear], a
 
@@ -870,6 +875,7 @@ Game_TriggerClear:
     ret
 
 Game_RestartAfterEnd:
+    call Sound_StopBgm
     call Board_Init
     call Cursor_ResetPosition
     call Game_Init
