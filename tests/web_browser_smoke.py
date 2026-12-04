@@ -12,7 +12,7 @@ BASE_URL = os.environ.get("POCKET_SWEEPER_WEB_URL", "http://127.0.0.1:4173/pocke
 
 
 class BrowserSmokeTests(unittest.TestCase):
-    def _check_browser(self, browser_type, mobile=False):
+    def _check_browser(self, browser_type, mobile=False, startup_mode="sound"):
         if browser_type == "webkit" and os.environ.get("POCKET_SWEEPER_WEBKIT_AVAILABLE") != "true":
             self.skipTest("Playwright WebKit binary was unavailable on this runner")
         with sync_playwright() as playwright:
@@ -31,6 +31,17 @@ class BrowserSmokeTests(unittest.TestCase):
             page.on("pageerror", lambda error: errors.append(str(error)))
             page.on("requestfinished", lambda request: requests.append(request.url))
             page.goto(BASE_URL, wait_until="networkidle", timeout=30_000)
+            page.wait_for_function("['started', 'waiting-for-user'].includes(window.__pocketSweeperStartup.state)")
+            if page.evaluate("window.__pocketSweeperStartup.state") == "waiting-for-user":
+                self.assertFalse(page.evaluate("window.__pocketSweeperStartup.emulatorStarted"))
+                button = "#start-without-sound" if startup_mode == "silent" else "#start-with-sound"
+                page.locator(button).click()
+                page.wait_for_function("window.__pocketSweeperStartup.state === 'started'")
+                audio_state = page.evaluate("window.__pocketSweeperStartup.audio")
+                if startup_mode == "silent":
+                    self.assertEqual(audio_state, "disabled")
+                else:
+                    self.assertIn(audio_state, ("enabled", "disabled"))
             page.wait_for_function("document.querySelector('#mainCanvas').toDataURL().length > 1000")
             page.wait_for_timeout(500)
 
@@ -60,6 +71,9 @@ class BrowserSmokeTests(unittest.TestCase):
 
     def test_webkit_fixed_rom_keyboard_and_touch_surface(self):
         self._check_browser("webkit", mobile=True)
+
+    def test_chromium_can_start_without_audio(self):
+        self._check_browser("chromium", mobile=False, startup_mode="silent")
 
 
 if __name__ == "__main__":

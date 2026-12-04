@@ -72,6 +72,11 @@ const selectEl = $('#controller_select');
 const startEl = $('#controller_start');
 const bEl = $('#controller_b');
 const aEl = $('#controller_a');
+const startupGateEl = $('#startup-gate');
+const startWithSoundEl = $('#start-with-sound');
+const startWithoutSoundEl = $('#start-without-sound');
+
+window.__pocketSweeperStartup = { state: 'loading', audio: 'pending', emulatorStarted: false };
 
 const binjgbPromise = Binjgb();
 
@@ -124,13 +129,68 @@ class VM {
 
 const vm = new VM();
 
-// Load a ROM.
-(async function go() {
-  let response = await fetch(ROM_FILENAME);
-  let romBuffer = await response.arrayBuffer();
-  const extRam = new Uint8Array(JSON.parse(localStorage.getItem('extram')));
-  Emulator.start(await binjgbPromise, romBuffer, extRam);
+async function waitForAutoplayPermission() {
+  if (!Audio.ctx) return false;
+  if (Audio.ctx.state === 'running') return true;
+  try {
+    await Promise.race([
+      Audio.ctx.resume(),
+      new Promise((resolve) => setTimeout(resolve, 300)),
+    ]);
+  } catch (error) {
+    console.info('Audio autoplay was not permitted:', error);
+  }
+  return Audio.ctx.state === 'running';
+}
+
+function hideStartupGate() {
+  startupGateEl.hidden = true;
+  startupGateEl.setAttribute('aria-hidden', 'true');
+}
+
+function startEmulator(module, romBuffer, extRam, audioEnabled) {
+  if (window.__pocketSweeperStartup.emulatorStarted) return;
+  window.__pocketSweeperStartup.emulatorStarted = true;
+  window.__pocketSweeperStartup.audio = audioEnabled ? 'enabled' : 'disabled';
+  Emulator.start(module, romBuffer, extRam, audioEnabled);
   emulator.setDmgPalette();
+  window.__pocketSweeperStartup.state = 'started';
+  hideStartupGate();
+}
+
+// Load the fixed ROM, but do not advance it until autoplay is allowed or the
+// user chooses one of the explicit startup actions.
+(async function go() {
+  try {
+    let response = await fetch(ROM_FILENAME);
+    let romBuffer = await response.arrayBuffer();
+    const extRam = new Uint8Array(JSON.parse(localStorage.getItem('extram')));
+    const module = await binjgbPromise;
+    if (await waitForAutoplayPermission()) {
+      startEmulator(module, romBuffer, extRam, true);
+      return;
+    }
+    window.__pocketSweeperStartup.state = 'waiting-for-user';
+    startWithSoundEl.addEventListener('click', async () => {
+      startWithSoundEl.disabled = true;
+      startWithoutSoundEl.disabled = true;
+      try { await Audio.ctx.resume(); } catch (error) {
+        console.info('Audio could not be enabled:', error);
+      }
+      startEmulator(module, romBuffer, extRam, !!Audio.ctx && Audio.ctx.state === 'running');
+    }, { once: true });
+    startWithoutSoundEl.addEventListener('click', () => {
+      startWithSoundEl.disabled = true;
+      startWithoutSoundEl.disabled = true;
+      startEmulator(module, romBuffer, extRam, false);
+    }, { once: true });
+  } catch (error) {
+    window.__pocketSweeperStartup.state = 'error';
+    const errorEl = $('#build-error');
+    errorEl.textContent = String(error && error.stack || error);
+    errorEl.hidden = false;
+    startupGateEl.hidden = true;
+  }
 })();
 
 
@@ -140,9 +200,9 @@ function makeWasmBuffer(module, ptr, size) {
 }
 
 class Emulator {
-  static start(module, romBuffer, extRamBuffer) {
+  static start(module, romBuffer, extRamBuffer, audioEnabled) {
     Emulator.stop();
-    emulator = new Emulator(module, romBuffer, extRamBuffer);
+    emulator = new Emulator(module, romBuffer, extRamBuffer, audioEnabled);
     emulator.run();
   }
 
@@ -153,7 +213,7 @@ class Emulator {
     }
   }
 
-  constructor(module, romBuffer, extRamBuffer) {
+  constructor(module, romBuffer, extRamBuffer, audioEnabled) {
     this.module = module;
     // Align size up to 32k.
     const size = (romBuffer.byteLength + 0x7fff) & ~0x7fff;
@@ -162,13 +222,13 @@ class Emulator {
         .fill(0)
         .set(new Uint8Array(romBuffer));
     this.e = this.module._emulator_new_simple(
-        this.romDataPtr, size, Audio.ctx.sampleRate, AUDIO_FRAMES,
+        this.romDataPtr, size, Audio.ctx ? Audio.ctx.sampleRate : 48000, AUDIO_FRAMES,
         CGB_COLOR_CURVE);
     if (this.e == 0) {
       throw new Error('Invalid ROM.');
     }
 
-    this.audio = new Audio(module, this.e);
+    this.audio = new Audio(module, this.e, audioEnabled);
     this.video = new Video(module, this.e, $('canvas'));
     this.rewind = new Rewind(module, this.e);
     this.rewindIntervalId = 0;
@@ -611,8 +671,8 @@ class Emulator {
 }
 
 class Audio {
-  constructor(module, e) {
-    this.started = false;
+  constructor(module, e, started) {
+    this.started = started;
     this.module = module;
     this.buffer = makeWasmBuffer(
         this.module, this.module._get_audio_buffer_ptr(e),
@@ -620,21 +680,9 @@ class Audio {
     this.startSec = 0;
     this.resume();
 
-    this.boundStartPlayback = this.startPlayback.bind(this);
-    window.addEventListener('keydown', this.boundStartPlayback, true);
-    window.addEventListener('click', this.boundStartPlayback, true);
-    window.addEventListener('touchend', this.boundStartPlayback, true);
   }
 
-  startPlayback() {
-    window.removeEventListener('touchend', this.boundStartPlayback, true);
-    window.removeEventListener('keydown', this.boundStartPlayback, true);
-    window.removeEventListener('click', this.boundStartPlayback, true);
-    this.started = true;
-    this.resume();
-  }
-
-  get sampleRate() { return Audio.ctx.sampleRate; }
+  get sampleRate() { return Audio.ctx ? Audio.ctx.sampleRate : 48000; }
 
   pushBuffer() {
     if (!this.started) { return; }
@@ -665,28 +713,22 @@ class Audio {
   }
 
   pause() {
-    if (!this.started) { return; }
+    if (!this.started || !Audio.ctx) { return; }
     Audio.ctx.suspend();
   }
 
   resume() {
-    if (!this.started) { return; }
+    if (!this.started || !Audio.ctx) { return; }
     Audio.ctx.resume();
   }
 
   destroy() {
-    if (this.boundStartPlayback) {
-      window.removeEventListener('keydown',  this.boundStartPlayback, true);
-      window.removeEventListener('click',    this.boundStartPlayback, true);
-      window.removeEventListener('touchend', this.boundStartPlayback, true);
-      this.boundStartPlayback = null;
-    }
     this.buffer = null;
     this.started = false;
   }
 }
 
-Audio.ctx = new AudioContext;
+Audio.ctx = typeof AudioContext === 'undefined' ? null : new AudioContext;
 
 class Video {
   constructor(module, e, el) {

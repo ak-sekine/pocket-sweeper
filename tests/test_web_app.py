@@ -35,3 +35,13 @@ class WebAppContractTests(unittest.TestCase):
         html = (WEB / "index.html").read_text(encoding="utf-8")
         for path in re.findall(r'(?:src|href)="([^"]+)"', html):
             self.assertFalse(path.startswith("/"), path)
+
+    def test_startup_audio_gate_is_explicit_and_fixed(self):
+        html = (WEB / "index.html").read_text(encoding="utf-8")
+        js = (WEB / "vendor" / "binjgb-simple.js").read_text(encoding="utf-8")
+        for control in ("startup-gate", "start-with-sound", "start-without-sound"):
+            self.assertIn(f'id="{control}"', html)
+        self.assertIn("waitForAutoplayPermission", js)
+        self.assertIn("window.__pocketSweeperStartup", js)
+        self.assertIn("Audio.ctx.resume()", js)
+        self.assertIn("Start without sound", html)
