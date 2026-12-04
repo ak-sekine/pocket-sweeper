@@ -18,6 +18,7 @@ Main::
     call Random_Init
     call Board_Init
     call Game_InitTitle
+    call Sound_PlayTitleBgm
     call WaitVBlank
     call Cursor_Init
 .loop:

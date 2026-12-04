@@ -139,7 +139,6 @@ wGamePreviousPauseSelection::
 SECTION "Game", ROM0
 
 Game_InitTitle::
-    call Sound_StopBgm
     xor a
     ld [wGameDrawHead], a
     ld [wGameDrawTail], a
@@ -176,7 +175,6 @@ Game_InitTitle::
     ld [wGamePreviousPauseSelection], a
     inc a
     ld [wGameTitle], a
-    call Sound_PlayTitleBgm
     ret
 
 Game_Init::
@@ -580,6 +578,7 @@ Game_RestartFromPause:
 
 Game_ReturnToTitleFromPause:
     call Game_InitTitle
+    call Sound_PlayTitleBgm
     ld a, 1
     ld [wGameTitleDrawPending], a
     ret
@@ -887,12 +886,12 @@ Game_RestartAfterEnd:
 
 Game_ReturnToTitleAfterEnd:
     call Game_InitTitle
+    call Sound_PlayTitleBgm
     ld a, 1
     ld [wGameTitleDrawPending], a
     ret
 
 Game_EnterDifficultySelectFromTitle:
-    call Sound_StopBgm
     xor a
     ld [wGameTitle], a
     ld [wGamePaused], a
