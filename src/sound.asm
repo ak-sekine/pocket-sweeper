@@ -45,6 +45,7 @@ Sound_Init::
 
 IF !DEF(SOUND_NO_TEST_BGM)
 Sound_PlayTestBgm::
+    call Sound_StopBgm
     ld hl, TestBgm
     call hUGE_init_v2
     xor a
@@ -54,6 +55,7 @@ Sound_PlayTestBgm::
     ret
 
 Sound_PlayTitleBgm::
+    call Sound_StopBgm
     ld hl, bgm_title
     call hUGE_init_v2
     xor a
