@@ -87,7 +87,7 @@ Issue #7成立後は `main` を唯一の恒常的な開発基準、通常の作�
 
 ### Web開発版と正式ROM版
 
-Web版は固定ROMを同梱した開発版・動作確認環境としてGitHub Pagesで配信しています。確認URLは https://ak-sekine.github.io/pocket-sweeper/ です。mainの検証成功済みソースから生成し、ゲームロジックをWeb向けに重複実装しません。通常のユーザー確認方法と公開commit/ROM SHAの記録はAGENTS.md「Web開発版と正式ROMリリース」を参照してください。正式ROMの公開資格や受入を意味しません。
+Web版は固定ROMを同梱した開発版・動作確認環境としてGitHub Pagesで配信しています。確認URL、画面タップ起動方法、公開commit/ROM SHA、未確認範囲は [`docs/web-pages.md`](docs/web-pages.md) に記録します。正式ROMの公開資格や受入を意味しません。
 
 正式リリース対象はGame Boy ROMで、GitHub Releasesを配布先の基本案とします。公開には対象commit、必要な検証とHuman確認、version/tag、ROM SHA-256、release notesの固定とユーザーの明示承認が必要です。mainへのpushだけで正式リリースしません。ゲーム全体の説明・build方法等は保持し、Web開発版と正式ROM版それぞれの公開先・更新・動作環境・既知制限を区別します。Issue #46のREADME最終作業は、ゲーム全体の別受入作業として未完了のまま管理します。
 

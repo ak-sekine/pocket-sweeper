@@ -1,6 +1,6 @@
 # GitHub Pages 開発版
 
-Issue #4 の候補実装。これは正式ROMの代替ではなく、同じソースから毎回生成したROMをブラウザで確認する開発版である。Pages公開はこの候補では実行せず、`main` へ承認・反映されたworkflowだけが公開jobの条件を満たす。
+Issue #4 の開発版実装。これは正式ROMの代替ではなく、同じソースから毎回生成したROMをブラウザで確認する開発版である。`main` の検証成功workflowだけがPagesへ公開する。
 
 ## 構成
 
@@ -10,7 +10,7 @@ Issue #4 の候補実装。これは正式ROMの代替ではなく、同じソ�
 - `web/metadata.js`: `build-info.json` のsource SHA、ROM SHA-256、UTC build時刻をcanvas外へ表示する。
 - Pages staging: `make clean && make` の `build/pocket-sweeper.gb` を `staging/rom/` へコピーし、同じbytesのhashをmetadataへ記録する。生成ROMはGit履歴へ追加しない。
 
-GitHub Pagesのsubpathからも動くよう、HTML、script、WASM、ROM、metadataの参照は相対pathにする。PWA、offline cache、任意ROM指定、第三者ROM、link通信は対象外である。音声はbinjgbのAudioContextとブラウザのgesture制約に従い、必要な場合は最初のユーザー操作で解除される。
+GitHub Pagesのsubpathからも動くよう、HTML、script、WASM、ROM、metadataの参照は相対pathにする。PWA、offline cache、任意ROM指定、第三者ROM、link通信は対象外である。ページ表示時はROMを進めず、ゲーム画面（canvas）の最初のクリック・タップ、またはcanvasへフォーカスした標準キーボード操作で一度だけ起動する。画面外の操作は起動トリガーにしない。音声はbinjgbのAudioContextとブラウザのgesture制約に従い、解除が失敗しても短い上限後にゲーム自体を起動する。
 
 ## DMG palette
 
@@ -40,10 +40,19 @@ Web版はSameBoy `GB_PALETTE_DMG`相当の緑4階調（`#C6DE8C`, `#84A563`, `#3
 5. deploy後にdeployment URLから `build-info.json` とROMを再取得し、source SHAとROM bytes SHA-256を照合する。失敗時は検証エラーとして止め、rollbackや再公開を自動実行しない。
 6. concurrencyをrun単位で排他し、古いrunをcancelせず順序を保つ。main tip照合に失敗したrunは公開しない。
 
-候補branchでは`publish`条件を満たさないため、Pages設定・公開URL・Secrets・正式ROM・Release/tagは変更しない。Pages初回有効化時には、ユーザーがPages source/environmentを承認し、`github-pages` environmentの保護ルールと公開URLを確認する必要がある。
+候補branchでは`publish`条件を満たさないため、Pages設定・公開URL・Secrets・正式ROM・Release/tagは変更しない。現在のPages設定は既存のGitHub Actions sourceを使用する。設定変更は行わない。
 
 ## 確認範囲
 
 候補 `09d1e3d` のCIでは、正規のmain BGM/サウンドfixture生成をworkflowへ組み込み、標準suite `391 tests OK (skipped=1)` を確認済みである。ubuntu-24.04上の公式Chromium/WebKitで実stagingのROM/WASM load、keyboard/touch event、canvas、network、page errorを確認した。以前のbaselineにあったサウンド生成物不足12 errorsは、fixture準備で解消した。成功run: [GitHub Actions #47222842941](https://github.com/ak-sekine/pocket-sweeper/actions/runs/47222842941)。この候補ではpublishはskipされ、Pages公開は行っていない。
 
-Human確認が必要な項目は、iPhone Safari実機のtouch・表示比、audio gesture、SameBoy/実機との差、操作感である。CIのChromium smoke test（WebKit binary取得成功時はWebKitも）は実stagingのロード、入力イベント、canvas screenshot上の緑4階調を確認するが、iPhone Safari・実機確認の代替ではない。Safari・実機確認はこの候補では完了扱いにしない。#9の単体候補証跡 `2225fccd` とROM SHA-256 `d58248b733a6324e5044150e4affee4fa6770f665083d50545a52d900a56d738` は#4統合候補のsource/ROMとは別物であり、将来統合時に新しいsource SHAとROM SHA-256を必ず測定する。
+Human確認が必要な項目は、iPhone Safari実機のtouch・表示比、audio gesture、SameBoy/実機との差、操作感である。CIのChromium/WebKit smoke testは実stagingのロード、入力イベント、canvas screenshot上の緑4階調、起動前停止、画面クリック起動を確認するが、iPhone Safari・実機確認の代替ではない。Safari・実機確認は端末・ブラウザーを特定しない限り完了扱いにしない。#9の単体候補証跡 `2225fccd` とROM SHA-256 `d58248b733a6324e5044150e4affee4fa6770f665083d50545a52d900a56d738` は#4統合候補のsource/ROMとは別物であり、将来統合時に新しいsource SHAとROM SHA-256を必ず測定する。
+
+## 現行公開記録
+
+- 確認URL: https://ak-sekine.github.io/pocket-sweeper/
+- 公開元commit: `aaae6395a6039e59aabf0eaa2d780a98a502bd18`
+- 公開workflow: [GitHub Actions #47372275304](https://github.com/ak-sekine/pocket-sweeper/actions/runs/47372275304)
+- 配信ROM SHA-256: `ff334c42fdb3dbe267c4e36743e799bc6d7e6d7dee879c3bc051bb8a2271a95`
+- ユーザー確認済み: 公開Web版の画面タップ起動とタイトルBGM。端末・ブラウザーは未報告。
+- 未確認: iPhone Safari実機、PC実機キーボード、SameBoy/実機との完全一致、正式ROM受入。
