@@ -22,12 +22,12 @@ Web版はSameBoy `GB_PALETTE_DMG`相当の緑4階調（`#C6DE8C`, `#84A563`, `#3
 |---|---|---|---|
 | 固定ROM自動起動 | upstream `docs/simple.js` に `ROM_FILENAME` があり、fetchして起動する。今回 `./rom/pocket-sweeper.gb` へ固定できる | library/cartridge UIが中心で、固定ROMだけを自動起動する標準設定/APIと除外方法は未確認 | binjgb候補 |
 | touch / keyboard / audio | simple embeddingにon-screen gamepad、keyboard、AudioContextがある | touch、keyboard、audioの機能をREADMEで確認できる | binjgbで今回の小規模UIを実装 |
-| iPhone Safari | upstream READMEはtouch対応を明記するが、この候補でSafari実機は未確認 | READMEにiPhone install/touch記載あり。ただし本候補の固定構成で未確認 | Human確認待ち |
+| iPhone Safari | upstream READMEはtouch対応を明記。現行公開版でゲーム画面表示、十字キー、A/B/STARTを本人確認済み | READMEにiPhone install/touch記載あり。ただし本候補の固定構成で未確認 | binjgb固定構成の実機確認済み。SELECTのゲーム内用途は#10で未確定 |
 | license / 配布物 | upstream `LICENSE` MIT、`docs/LICENSE.gbstudio` noticeをvendorへ保持 | MIT。依存・collection・UIの除外範囲確認が必要 | binjgbの固定配布物を採用候補 |
 | 将来link拡張 | READMEに標準link機能の記載なし。非対応とは断定しない | `docs/ONLINE_LINK.md` にWebRTC online linkがある | link通信は今回対象外。将来要件なら再評価 |
 | pinned source | commit `666cb0c8cd52b9a34fcea8f4b3ff00f26dcba447`、MIT | main `3a01e3054f4819fdfb4c5599940db298b082cf91`、MIT | binjgbを固定候補 |
 
-採用候補の根拠は、固定ROMのfetch起動、相対path、既存のtouch/keyboard/audio、公開物を最小化できること。binjgbのiPhone Safari実機、音声開始、Canvas互換性は未確認であり、Cartoucheの固定ROM専用化と配布物削減方法も未確認である。正式な第三者license採用判断は、必要なnoticeと依存一覧を確認してから行う。
+採用候補の根拠は、固定ROMのfetch起動、相対path、既存のtouch/keyboard/audio、公開物を最小化できること。binjgb固定構成のiPhone Safariでは、現行公開版の表示と十字キー・A/B/START入力を本人確認済み。音声開始の端末別確認、PC実機キーボード、SameBoy/実機との差は別途未確認であり、Cartoucheの固定ROM専用化と配布物削減方法も未確認である。正式な第三者license採用判断は、必要なnoticeと依存一覧を確認してから行う。
 
 ## CI / Pagesの公開境界
 
@@ -44,9 +44,9 @@ Web版はSameBoy `GB_PALETTE_DMG`相当の緑4階調（`#C6DE8C`, `#84A563`, `#3
 
 ## 確認範囲
 
-候補 `09d1e3d` のCIでは、正規のmain BGM/サウンドfixture生成をworkflowへ組み込み、標準suite `391 tests OK (skipped=1)` を確認済みである。ubuntu-24.04上の公式Chromium/WebKitで実stagingのROM/WASM load、keyboard/touch event、canvas、network、page errorを確認した。以前のbaselineにあったサウンド生成物不足12 errorsは、fixture準備で解消した。成功run: [GitHub Actions #47222842941](https://github.com/ak-sekine/pocket-sweeper/actions/runs/47222842941)。この候補ではpublishはskipされ、Pages公開は行っていない。
+候補 `09d1e3d` のCIでは、正規のmain BGM/サウンドfixture生成をworkflowへ組み込み、標準suite `391 tests OK (skipped=1)` を確認済みである。これは過去候補時点の履歴であり、現行公開版の記録とは区別する。ubuntu-24.04上の公式Chromium/WebKitで実stagingのROM/WASM load、keyboard/touch event、canvas、network、page errorを確認した。以前のbaselineにあったサウンド生成物不足12 errorsは、fixture準備で解消した。成功run: [GitHub Actions #47222842941](https://github.com/ak-sekine/pocket-sweeper/actions/runs/47222842941)。この候補ではpublishはskipされ、Pages公開は行っていない。
 
-Human確認が必要な項目は、iPhone Safari実機のtouch・表示比、audio gesture、SameBoy/実機との差、操作感である。CIのChromium/WebKit smoke testは実stagingのロード、入力イベント、canvas screenshot上の緑4階調、起動前停止、画面クリック起動を確認するが、iPhone Safari・実機確認の代替ではない。Safari・実機確認は端末・ブラウザーを特定しない限り完了扱いにしない。#9の単体候補証跡 `2225fccd` とROM SHA-256 `d58248b733a6324e5044150e4affee4fa6770f665083d50545a52d900a56d738` は#4統合候補のsource/ROMとは別物であり、将来統合時に新しいsource SHAとROM SHA-256を必ず測定する。
+Human確認が必要な項目は、iPhone Safariで未確認の音声開始、PC実機キーボード、SameBoy/実機との差、操作感である。iPhone Safariでは現行公開版のゲーム画面表示と十字キー・A/B/STARTを本人確認済み。SELECTはWebから入力を送るがゲーム内用途は未確定のため反応確認対象外（#10）。CIのChromium/WebKit smoke testは実stagingのロード、入力イベント、canvas screenshot上の緑4階調、起動前停止、画面クリック起動を確認するが、iPhone Safari・実機確認の代替ではない。#9の単体候補証跡 `2225fccd` とROM SHA-256 `d58248b733a6324e5044150e4affee4fa6770f665083d50545a52d900a56d738` は#4統合候補のsource/ROMとは別物であり、将来統合時に新しいsource SHAとROM SHA-256を必ず測定する。
 
 ## 現行公開記録
 
@@ -54,5 +54,5 @@ Human確認が必要な項目は、iPhone Safari実機のtouch・表示比、aud
 - 公開元commit: `aaae6395a6039e59aabf0eaa2d780a98a502bd18`
 - 公開workflow: [GitHub Actions #47372275304](https://github.com/ak-sekine/pocket-sweeper/actions/runs/47372275304)
 - 配信ROM SHA-256: `ff334c42fdb3dbe267c4e36743e799bc6d7e6d7dee879c3bc051bb8a2271a95`
-- ユーザー確認済み: 公開Web版の画面タップ起動とタイトルBGM。端末・ブラウザーは未報告。
-- 未確認: iPhone Safari実機、PC実機キーボード、SameBoy/実機との完全一致、正式ROM受入。
+- ユーザー確認済み: 公開Web版の画面タップ起動とタイトルBGM（この報告の端末・ブラウザーは未報告）。別報告でiPhone Safariのゲーム画面表示、十字キー、A/B/STARTを確認済み。
+- 未確認: PC実機キーボード、iPhone Safariでの音声開始、SameBoy/実機との完全一致、SELECTのゲーム内用途、正式ROM受入。
