@@ -72,11 +72,12 @@ const selectEl = $('#controller_select');
 const startEl = $('#controller_start');
 const bEl = $('#controller_b');
 const aEl = $('#controller_a');
-const startupGateEl = $('#startup-gate');
-const startWithSoundEl = $('#start-with-sound');
-const startWithoutSoundEl = $('#start-without-sound');
+const startupHintEl = $('#startup-hint');
+const canvasEl = $('#mainCanvas');
 
 window.__pocketSweeperStartup = { state: 'loading', audio: 'pending', emulatorStarted: false };
+let startupRequested = false;
+let startupResources = null;
 
 const binjgbPromise = Binjgb();
 
@@ -129,25 +130,6 @@ class VM {
 
 const vm = new VM();
 
-async function waitForAutoplayPermission() {
-  if (!Audio.ctx) return false;
-  if (Audio.ctx.state === 'running') return true;
-  try {
-    await Promise.race([
-      Audio.ctx.resume(),
-      new Promise((resolve) => setTimeout(resolve, 300)),
-    ]);
-  } catch (error) {
-    console.info('Audio autoplay was not permitted:', error);
-  }
-  return Audio.ctx.state === 'running';
-}
-
-function hideStartupGate() {
-  startupGateEl.hidden = true;
-  startupGateEl.setAttribute('aria-hidden', 'true');
-}
-
 function startEmulator(module, romBuffer, extRam, audioEnabled) {
   if (window.__pocketSweeperStartup.emulatorStarted) return;
   window.__pocketSweeperStartup.emulatorStarted = true;
@@ -155,41 +137,66 @@ function startEmulator(module, romBuffer, extRam, audioEnabled) {
   Emulator.start(module, romBuffer, extRam, audioEnabled);
   emulator.setDmgPalette();
   window.__pocketSweeperStartup.state = 'started';
-  hideStartupGate();
+  startupHintEl.hidden = true;
 }
 
-// Load the fixed ROM, but do not advance it until autoplay is allowed or the
-// user chooses one of the explicit startup actions.
+function startFromUserGesture() {
+  if (window.__pocketSweeperStartup.emulatorStarted) return;
+  if (startupRequested && !startupResources) return;
+  startupRequested = true;
+  // Invoke resume synchronously inside the trusted gesture before any await.
+  // The bounded continuation below never prevents the emulator from starting.
+  let resumePromise = null;
+  if (Audio.ctx && Audio.ctx.state !== 'running') {
+    try { resumePromise = Audio.ctx.resume(); } catch (error) { console.info('Audio could not be enabled:', error); }
+  }
+  const finish = () => {
+    if (!startupResources) return;
+    startEmulator(startupResources.module, startupResources.romBuffer, startupResources.extRam,
+                  !!Audio.ctx && Audio.ctx.state === 'running');
+  };
+  if (resumePromise && typeof resumePromise.then === 'function') {
+    Promise.race([resumePromise.catch(() => undefined), new Promise((resolve) => setTimeout(resolve, 250))])
+      .then(finish);
+  } else {
+    finish();
+  }
+}
+
+function isGameScreenEvent(event) {
+  return event.currentTarget === canvasEl;
+}
+
+canvasEl.addEventListener('pointerdown', (event) => {
+  if (!isGameScreenEvent(event)) return;
+  event.preventDefault();
+  canvasEl.focus();
+  startFromUserGesture();
+}, { passive: false });
+canvasEl.addEventListener('keydown', (event) => {
+  if (!isGameScreenEvent(event) || window.__pocketSweeperStartup.emulatorStarted) return;
+  event.preventDefault();
+  startFromUserGesture();
+});
+
+// Load the fixed ROM, but never advance it until the game screen receives a
+// user gesture. This also covers browsers that permit autoplay: the page is
+// intentionally idle until the user starts the game screen.
 (async function go() {
   try {
     let response = await fetch(ROM_FILENAME);
     let romBuffer = await response.arrayBuffer();
     const extRam = new Uint8Array(JSON.parse(localStorage.getItem('extram')));
     const module = await binjgbPromise;
-    if (await waitForAutoplayPermission()) {
-      startEmulator(module, romBuffer, extRam, true);
-      return;
-    }
+    startupResources = { module, romBuffer, extRam };
     window.__pocketSweeperStartup.state = 'waiting-for-user';
-    startWithSoundEl.addEventListener('click', async () => {
-      startWithSoundEl.disabled = true;
-      startWithoutSoundEl.disabled = true;
-      try { await Audio.ctx.resume(); } catch (error) {
-        console.info('Audio could not be enabled:', error);
-      }
-      startEmulator(module, romBuffer, extRam, !!Audio.ctx && Audio.ctx.state === 'running');
-    }, { once: true });
-    startWithoutSoundEl.addEventListener('click', () => {
-      startWithSoundEl.disabled = true;
-      startWithoutSoundEl.disabled = true;
-      startEmulator(module, romBuffer, extRam, false);
-    }, { once: true });
+    if (startupRequested) startFromUserGesture();
   } catch (error) {
     window.__pocketSweeperStartup.state = 'error';
     const errorEl = $('#build-error');
     errorEl.textContent = String(error && error.stack || error);
     errorEl.hidden = false;
-    startupGateEl.hidden = true;
+    startupHintEl.hidden = true;
   }
 })();
 

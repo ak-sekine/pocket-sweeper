@@ -47,7 +47,7 @@ class Issue9BrowserSmoke(unittest.TestCase):
                 startup = page.evaluate("window.__pocketSweeperStartup")
                 if startup["state"] == "waiting-for-user":
                     self.assertFalse(startup["emulatorStarted"], name + " emulator advanced before startup choice")
-                    page.locator("#start-with-sound").click()
+                    page.locator("#mainCanvas").click(position={"x": 80, "y": 72})
                     page.wait_for_function("window.__pocketSweeperStartup.state === 'started'")
                 page.wait_for_function("document.querySelector('#mainCanvas').toDataURL().length > 1000")
 
