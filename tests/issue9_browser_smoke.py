@@ -43,6 +43,12 @@ class Issue9BrowserSmoke(unittest.TestCase):
                 context = browser.new_context(viewport={"width": 960, "height": 720})
                 page = context.new_page()
                 page.goto(BASE_URL, wait_until="networkidle", timeout=30_000)
+                page.wait_for_function("window.__pocketSweeperStartup && ['started', 'waiting-for-user'].includes(window.__pocketSweeperStartup.state)")
+                startup = page.evaluate("window.__pocketSweeperStartup")
+                if startup["state"] == "waiting-for-user":
+                    self.assertFalse(startup["emulatorStarted"], name + " emulator advanced before startup choice")
+                    page.locator("#start-with-sound").click()
+                    page.wait_for_function("window.__pocketSweeperStartup.state === 'started'")
                 page.wait_for_function("document.querySelector('#mainCanvas').toDataURL().length > 1000")
 
                 def read_memory():
