@@ -61,6 +61,7 @@ jobs:
           set -euo pipefail
           mkdir -p obj
           python3 tools/json_to_huge_asm.py assets/bgm_title.json obj/bgm_title.asm
+          python3 tools/patch_title_loop.py obj/bgm_title.asm
           python3 tools/json_to_huge_asm.py assets/bgm_game.json obj/bgm_game.asm
           python3 tools/json_to_huge_asm.py assets/bgm_clear.json obj/bgm_clear.asm
       - name: Build the ROM

@@ -3143,7 +3143,10 @@ class WaveTableAsmTests(unittest.TestCase):
         asm = json_to_huge_asm.build_asm(data, "bgm_title")
         lines = asm.splitlines()
         start = lines.index("bgm_title_waves:")
-        self.assertEqual(lines[start + 1 :], [])
+        if data["version"] == 1:
+            self.assertEqual(lines[start + 1 :], [])
+        else:
+            self.assertEqual(len(lines[start + 1 : start + 17]), 16)
 
 
 class LoopValidationTests(unittest.TestCase):

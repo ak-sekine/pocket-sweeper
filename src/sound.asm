@@ -52,6 +52,15 @@ Sound_PlayTestBgm::
     ld a, 1
     ld [wSoundPlaybackActive], a
     ret
+
+Sound_PlayTitleBgm::
+    ld hl, bgm_title
+    call hUGE_init_v2
+    xor a
+    ld [wSoundBgmFinishedEvent], a
+    ld a, 1
+    ld [wSoundPlaybackActive], a
+    ret
 ENDC
 
 ; Start a Version 2 song descriptor supplied in HL.

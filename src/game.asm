@@ -176,6 +176,7 @@ Game_InitTitle::
     ld [wGamePreviousPauseSelection], a
     inc a
     ld [wGameTitle], a
+    call Sound_PlayTitleBgm
     ret
 
 Game_Init::
@@ -891,6 +892,7 @@ Game_ReturnToTitleAfterEnd:
     ret
 
 Game_EnterDifficultySelectFromTitle:
+    call Sound_StopBgm
     xor a
     ld [wGameTitle], a
     ld [wGamePaused], a
