@@ -167,7 +167,7 @@ function isGameScreenEvent(event) {
   return event.currentTarget === canvasEl;
 }
 
-canvasEl.addEventListener('pointerdown', (event) => {
+canvasEl.addEventListener('click', (event) => {
   if (!isGameScreenEvent(event)) return;
   event.preventDefault();
   canvasEl.focus();

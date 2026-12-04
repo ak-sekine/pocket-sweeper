@@ -36,7 +36,7 @@ class BrowserSmokeTests(unittest.TestCase):
             self.assertFalse(page.evaluate("window.__pocketSweeperStartup.emulatorStarted"))
             page.wait_for_timeout(500)
             self.assertFalse(page.evaluate("window.__pocketSweeperStartup.emulatorStarted"))
-            page.mouse.click(5, 5)
+            page.locator("#license").click()
             self.assertFalse(page.evaluate("window.__pocketSweeperStartup.emulatorStarted"))
             page.locator("#mainCanvas").click(position={"x": 80, "y": 72})
             page.wait_for_function("window.__pocketSweeperStartup.state === 'started'")

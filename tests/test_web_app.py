@@ -46,5 +46,5 @@ class WebAppContractTests(unittest.TestCase):
         self.assertNotIn('id="start-without-sound"', html)
         self.assertIn("window.__pocketSweeperStartup", js)
         self.assertIn("Audio.ctx.resume()", js)
-        self.assertIn("pointerdown", js)
+        self.assertIn("addEventListener('click'", js)
         self.assertIn("startupRequested", js)
