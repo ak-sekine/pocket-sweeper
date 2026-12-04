@@ -144,7 +144,9 @@
           "note": "A4",
           "length": 2,
           "instrument": 1
-        },
+        }
+      ],
+      "loop": [
         {
           "note": "G#4",
           "length": 1,
@@ -284,9 +286,7 @@
           "note": "A#4",
           "length": 1,
           "instrument": 1
-        }
-      ],
-      "loop": [
+        },
         {
           "note": "B4",
           "length": 1,
@@ -392,27 +392,27 @@
     "pulse2": {
       "intro": [
         {
-          "note": "A4",
+          "note": "A3",
           "length": 3,
           "instrument": 2
         },
         {
-          "note": "B4",
+          "note": "B3",
           "length": 1,
           "instrument": 2
         },
         {
-          "note": "C#5",
+          "note": "C#4",
           "length": 1,
           "instrument": 2
         },
         {
-          "note": "C5",
+          "note": "C4",
           "length": 1,
           "instrument": 2
         },
         {
-          "note": "C#5",
+          "note": "C#4",
           "length": 2,
           "instrument": 2
         },
@@ -422,113 +422,33 @@
           "instrument": 2
         },
         {
-          "note": "F4",
+          "note": "F3",
           "length": 1,
           "instrument": 2
         },
         {
-          "note": "F#4",
+          "note": "F#3",
           "length": 2,
           "instrument": 2
         },
         {
-          "note": "D4",
+          "note": "D3",
           "length": 2,
           "instrument": 2
         },
         {
-          "note": "C#4",
+          "note": "C#3",
           "length": 4,
           "instrument": 2
         },
         {
-          "note": "C#4",
+          "note": "C#3",
           "length": 1,
           "instrument": 2
         },
         {
-          "note": "C4",
+          "note": "C3",
           "length": 1,
-          "instrument": 2
-        },
-        {
-          "note": "B3",
-          "length": 3,
-          "instrument": 2
-        },
-        {
-          "note": "E4",
-          "length": 1,
-          "instrument": 2
-        },
-        {
-          "note": "G#4",
-          "length": 2,
-          "instrument": 2
-        },
-        {
-          "note": "B3",
-          "length": 2,
-          "instrument": 2
-        },
-        {
-          "note": "E4",
-          "length": 3,
-          "instrument": 2
-        },
-        {
-          "note": "E4",
-          "length": 1,
-          "instrument": 2
-        },
-        {
-          "note": "G#4",
-          "length": 2,
-          "instrument": 2
-        },
-        {
-          "note": "C4",
-          "length": 2,
-          "instrument": 2
-        },
-        {
-          "note": "C#4",
-          "length": 3,
-          "instrument": 2
-        },
-        {
-          "note": "E4",
-          "length": 1,
-          "instrument": 2
-        },
-        {
-          "note": "A4",
-          "length": 2,
-          "instrument": 2
-        },
-        {
-          "note": "E4",
-          "length": 2,
-          "instrument": 2
-        },
-        {
-          "note": "A4",
-          "length": 3,
-          "instrument": 2
-        },
-        {
-          "note": "E4",
-          "length": 1,
-          "instrument": 2
-        },
-        {
-          "note": "A4",
-          "length": 2,
-          "instrument": 2
-        },
-        {
-          "note": "C#4",
-          "length": 2,
           "instrument": 2
         }
       ],
@@ -539,77 +459,157 @@
           "instrument": 2
         },
         {
-          "note": "D4",
+          "note": "E3",
           "length": 1,
           "instrument": 2
         },
         {
-          "note": "B4",
-          "length": 2,
-          "instrument": 2
-        },
-        {
-          "note": "F#4",
-          "length": 2,
-          "instrument": 2
-        },
-        {
-          "note": "D4",
-          "length": 2,
-          "instrument": 2
-        },
-        {
-          "note": "D4",
+          "note": "G#3",
           "length": 2,
           "instrument": 2
         },
         {
           "note": "B3",
-          "length": 1,
-          "instrument": 2
-        },
-        {
-          "note": "C#4",
-          "length": 1,
-          "instrument": 2
-        },
-        {
-          "note": "D4",
           "length": 2,
           "instrument": 2
         },
         {
-          "note": "C#4",
+          "note": "E3",
           "length": 3,
           "instrument": 2
         },
         {
-          "note": "E4",
+          "note": "E3",
           "length": 1,
           "instrument": 2
         },
         {
-          "note": "A4",
+          "note": "G#3",
           "length": 2,
           "instrument": 2
         },
         {
-          "note": "E4",
+          "note": "C3",
           "length": 2,
           "instrument": 2
         },
         {
-          "note": "C4",
+          "note": "C#3",
+          "length": 3,
+          "instrument": 2
+        },
+        {
+          "note": "E3",
+          "length": 1,
+          "instrument": 2
+        },
+        {
+          "note": "A3",
           "length": 2,
           "instrument": 2
         },
         {
-          "note": "C#4",
+          "note": "E3",
           "length": 2,
           "instrument": 2
         },
         {
-          "note": "A4",
+          "note": "A3",
+          "length": 3,
+          "instrument": 2
+        },
+        {
+          "note": "E3",
+          "length": 1,
+          "instrument": 2
+        },
+        {
+          "note": "A3",
+          "length": 2,
+          "instrument": 2
+        },
+        {
+          "note": "C#3",
+          "length": 2,
+          "instrument": 2
+        },
+        {
+          "note": "B3",
+          "length": 3,
+          "instrument": 2
+        },
+        {
+          "note": "D3",
+          "length": 1,
+          "instrument": 2
+        },
+        {
+          "note": "B3",
+          "length": 2,
+          "instrument": 2
+        },
+        {
+          "note": "F#3",
+          "length": 2,
+          "instrument": 2
+        },
+        {
+          "note": "D3",
+          "length": 2,
+          "instrument": 2
+        },
+        {
+          "note": "D3",
+          "length": 2,
+          "instrument": 2
+        },
+        {
+          "note": "B3",
+          "length": 1,
+          "instrument": 2
+        },
+        {
+          "note": "C#3",
+          "length": 1,
+          "instrument": 2
+        },
+        {
+          "note": "D3",
+          "length": 2,
+          "instrument": 2
+        },
+        {
+          "note": "C#3",
+          "length": 3,
+          "instrument": 2
+        },
+        {
+          "note": "E3",
+          "length": 1,
+          "instrument": 2
+        },
+        {
+          "note": "A3",
+          "length": 2,
+          "instrument": 2
+        },
+        {
+          "note": "E3",
+          "length": 2,
+          "instrument": 2
+        },
+        {
+          "note": "C3",
+          "length": 2,
+          "instrument": 2
+        },
+        {
+          "note": "C#3",
+          "length": 2,
+          "instrument": 2
+        },
+        {
+          "note": "A3",
           "length": 1,
           "instrument": 2
         },
@@ -619,12 +619,12 @@
           "instrument": 2
         },
         {
-          "note": "C#4",
+          "note": "C#3",
           "length": 1,
           "instrument": 2
         },
         {
-          "note": "C4",
+          "note": "C3",
           "length": 1,
           "instrument": 2
         }
