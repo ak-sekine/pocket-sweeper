@@ -31,7 +31,7 @@ class BrowserSmokeTests(unittest.TestCase):
             page.on("pageerror", lambda error: errors.append(str(error)))
             page.on("requestfinished", lambda request: requests.append(request.url))
             page.goto(BASE_URL, wait_until="networkidle", timeout=30_000)
-            page.wait_for_function("['started', 'waiting-for-user'].includes(window.__pocketSweeperStartup.state)")
+            page.wait_for_function("window.__pocketSweeperStartup.state === 'waiting-for-user'")
             self.assertEqual(page.evaluate("window.__pocketSweeperStartup.state"), "waiting-for-user")
             self.assertFalse(page.evaluate("window.__pocketSweeperStartup.emulatorStarted"))
             page.wait_for_timeout(500)
