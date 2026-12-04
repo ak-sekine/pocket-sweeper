@@ -74,7 +74,7 @@ Issueの完了判断には、範囲達成、受入条件、必要な自動検証
 
 ## Web開発版と正式ROMリリース
 
-Web版は開発版・動作確認環境で、GitHub Pagesへmainの検証成功済みソースから公開する方針です。固定ROMを同梱し、ゲームロジックをWeb向けに重複実装しません。配信commit SHA、build日時、ROM識別子とROM SHA-256を追跡できる設計とします。失敗時に不完全な成果物や古いWorkflow実行による公開巻戻りを許しません。公開環境はIssue #4の作業完了後に利用可能になる想定であり、現在公開済みとは記載しません。
+Web版は開発版・動作確認環境で、GitHub Pagesの https://ak-sekine.github.io/pocket-sweeper/ にmainの検証成功済みソースから公開しています。固定ROMを同梱し、ゲームロジックをWeb向けに重複実装しません。配信commit SHA、build日時、ROM識別子とROM SHA-256を追跡できる設計とします。失敗時に不完全な成果物や古いWorkflow実行による公開巻戻りを許しません。通常のユーザー確認（操作・表示・音・プレイ感）は公開中のGitHub Pages Web開発版を第一選択とし、Webで再現・評価できない項目、エミュレータ差異の切り分け、既存仕様や正式ROM受入で特定環境が明示必須の場合に限り、理由と必要項目を示してSameBoy・実機等を使います。URLと公開commit SHA・ROM SHA-256の対応、未確認事項を記録します。
 
 正式リリース対象はGame Boy ROMで、GitHub Releasesを配布先の基本案とします。対象機能・対象commit SHA・必要な自動/Human検証・ROM生成物とSHA-256・version/tag・release notesを確定し、ユーザーの明示的公開承認後に公開します。正式ROM release作業は承認済みのRelease専用手順/Issueに従います。
 
