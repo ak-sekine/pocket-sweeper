@@ -100,10 +100,36 @@ class Issue9BrowserSmoke(unittest.TestCase):
                 self.assertEqual(board[target_y * width + target_x] & 0x0F, 0, name + " first cell is not zero")
 
                 if name == "easy-center":
+                    playfield_map = page.evaluate("""() => { const em = window.eval('emulator');
+                        return Array.from({length: 360}, (_, i) => em.module._emulator_read_mem(em.e, 0x9800 + i) & 255);
+                    }""")
                     tap("Enter")
                     page.wait_for_function("(a) => window.eval('emulator').module._emulator_read_mem(window.eval('emulator').e, a) === 1", arg=s["wGamePaused"])
                     page.wait_for_function("(a) => window.eval('emulator').module._emulator_read_mem(window.eval('emulator').e, a) === 255", arg=s["wGamePauseStageRow"])
                     page.wait_for_function("() => (window.eval('emulator').module._emulator_read_mem(window.eval('emulator').e, 0xff40) & 8) !== 0")
+                    pause_map = page.evaluate("""() => { const em = window.eval('emulator');
+                        return Array.from({length: 360}, (_, i) => em.module._emulator_read_mem(em.e, 0x9c00 + i) & 255);
+                    }""")
+                    self.assertEqual(pause_map[6 * 32 + 1], 15, "pause top-left frame missing")
+                    self.assertEqual(pause_map[6 * 32 + 19], 16, "pause top-right frame missing")
+                    self.assertEqual(pause_map[12 * 32 + 1], 17, "pause bottom-left frame missing")
+                    self.assertEqual(pause_map[12 * 32 + 19], 18, "pause bottom-right frame missing")
+                    self.assertEqual(pause_map[8 * 32 + 10], 14, "pause interior background missing")
+                    for row in range(18):
+                        for col in range(20):
+                            if not (1 <= col <= 19 and 6 <= row <= 12):
+                                self.assertEqual(pause_map[row * 32 + col], playfield_map[row * 32 + col],
+                                                 f"pause changed outside menu at {col},{row}")
+                    tap("Enter")
+                    page.wait_for_function("(a) => window.eval('emulator').module._emulator_read_mem(window.eval('emulator').e, a) === 0", arg=s["wGamePaused"])
+                    page.wait_for_function("() => (window.eval('emulator').module._emulator_read_mem(window.eval('emulator').e, 0xff40) & 8) === 0")
+                    resumed_map = page.evaluate("""() => { const em = window.eval('emulator');
+                        return Array.from({length: 360}, (_, i) => em.module._emulator_read_mem(em.e, 0x9800 + i) & 255);
+                    }""")
+                    self.assertEqual(resumed_map, playfield_map, "resume did not restore the playfield map")
+                    tap("Enter")
+                    page.wait_for_function("(a) => window.eval('emulator').module._emulator_read_mem(window.eval('emulator').e, a) === 1", arg=s["wGamePaused"])
+                    page.wait_for_function("(a) => window.eval('emulator').module._emulator_read_mem(window.eval('emulator').e, a) === 255", arg=s["wGamePauseStageRow"])
                     tap("ArrowDown")
                     page.wait_for_function("(a) => window.eval('emulator').module._emulator_read_mem(window.eval('emulator').e, a) === 1", arg=s["wGamePauseSelection"])
                     tap("x")
