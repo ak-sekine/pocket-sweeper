@@ -236,11 +236,12 @@ Graphics_StagePause::
     ld a, [wGamePauseStageRow]
     inc a
     ld [wGamePauseStageRow], a
+    cp 18
+    jr z, .copyDone
     dec b
     jr nz, .copyRows
-    ld a, [wGamePauseStageRow]
-    cp 18
-    ret nz
+.copyDone:
+    ret
 .drawPause:
     cp 18
     jr nz, .pauseFrame
