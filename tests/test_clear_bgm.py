@@ -11,6 +11,10 @@ class ClearBgmTests(unittest.TestCase):
         data = json.loads((ROOT / "assets" / "bgm_clear.json").read_text())
         self.assertEqual(data["version"], 2)
         self.assertEqual(data["tempo"], 3)
+        self.assertEqual(data["instruments"][0]["initial_volume"], 10)
+        self.assertEqual(data["instruments"][0]["envelope_sweep"], 2)
+        self.assertEqual(data["instruments"][1]["initial_volume"], 8)
+        self.assertEqual(data["instruments"][1]["envelope_sweep"], 2)
         self.assertEqual(data["loop"], {"mode": "none"})
         self.assertEqual(data["order"], {
             "pulse1": ["clear"], "pulse2": ["clear"],

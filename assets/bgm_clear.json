@@ -12,18 +12,18 @@
       "name": "Clear Lead",
       "channel": "pulse1",
       "duty": 2,
-      "initial_volume": 8,
+      "initial_volume": 10,
       "envelope_direction": "down",
-      "envelope_sweep": 1
+      "envelope_sweep": 2
     },
     {
       "id": 2,
       "name": "Clear Harmony",
       "channel": "pulse2",
       "duty": 3,
-      "initial_volume": 5,
+      "initial_volume": 8,
       "envelope_direction": "down",
-      "envelope_sweep": 1
+      "envelope_sweep": 2
     }
   ],
   "order": {
