@@ -16,8 +16,8 @@ class HowToPlayTests(unittest.TestCase):
         init = self.game.split("Game_InitTitle::", 1)[1].split("Game_Init::", 1)[0]
         self.assertIn("ld [wGameTitleSelection], a", init)
         title = self.game.split(".checkTitle:", 1)[1].split(".checkEnded:", 1)[0]
-        self.assertIn("and PAD_START", title)
-        self.assertIn("jp nz, Game_EnterDifficultySelectFromTitle", title)
+        self.assertIn("and PAD_A | PAD_START", title)
+        self.assertIn("jp z, Game_EnterDifficultySelectFromTitle", title)
 
     def test_help_keeps_title_guard_for_cursor_and_does_not_move_board_cursor(self):
         enter = self.game.split("Game_EnterHowToPlay:", 1)[1].split("Game_ReturnToTitleFromHowToPlay:", 1)[0]

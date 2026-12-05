@@ -417,10 +417,6 @@ Game_HandleInput::
     jr z, .checkEnded
 
     ld a, [wJoyPressed]
-    and PAD_START
-    jp nz, Game_EnterDifficultySelectFromTitle
-
-    ld a, [wJoyPressed]
     and PAD_UP | PAD_DOWN
     jr z, .checkTitleConfirm
     ld a, [wGameTitleSelection]
@@ -432,7 +428,7 @@ Game_HandleInput::
 
 .checkTitleConfirm:
     ld a, [wJoyPressed]
-    and PAD_A
+    and PAD_A | PAD_START
     ret z
     ld a, [wGameTitleSelection]
     and a
