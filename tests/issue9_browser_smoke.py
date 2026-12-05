@@ -12,7 +12,7 @@ SYM_PATH = Path(os.environ.get("POCKET_SWEEPER_SYM", "obj/pocket-sweeper.sym"))
 
 def symbols():
     result = {}
-    wanted = {"wBoard", "wMinesPlaced", "wGameDifficultySelect", "wGameCurrentDifficulty", "wGamePlayfieldStageRow", "wGamePauseStageRow", "wGamePauseSelection",
+    wanted = {"wBoard", "wMinesPlaced", "wGameDifficultySelect", "wGameCurrentDifficulty", "wGamePlayfieldStageRow", "wGamePauseStageRow", "wGamePauseSelection", "wGameTitleStageRow",
               "wBoardWidth", "wBoardHeight", "wGameOver", "wGamePaused", "wCursorX", "wCursorY"}
     for line in SYM_PATH.read_text(encoding="utf-8").splitlines():
         match = re.match(r"^[0-9a-fA-F]{2}:([0-9a-fA-F]{4}) (\w+)$", line)
@@ -143,6 +143,18 @@ class Issue9BrowserSmoke(unittest.TestCase):
                     tap("x")
                     page.wait_for_function("(a) => window.eval('emulator').module._emulator_read_mem(window.eval('emulator').e, a) === 0", arg=s["wMinesPlaced"])
                     self.assertEqual(read_memory()["difficulty"], difficulty, "restart changed difficulty")
+                    tap("Enter")
+                    page.wait_for_function("(a) => window.eval('emulator').module._emulator_read_mem(window.eval('emulator').e, a) === 1", arg=s["wGamePaused"])
+                    page.wait_for_function("(a) => window.eval('emulator').module._emulator_read_mem(window.eval('emulator').e, a) === 255", arg=s["wGamePauseStageRow"])
+                    tap("ArrowDown")
+                    tap("ArrowDown")
+                    tap("x")
+                    page.wait_for_function("(a) => window.eval('emulator').module._emulator_read_mem(window.eval('emulator').e, a) === 255", arg=s["wGameTitleStageRow"])
+                    title_map = read_map(0x9800)
+                    self.assertGreater(sum(tile != 14 for tile in title_map[32:7 * 32]), 20, "title logo missing after pause return")
+                    self.assertEqual(title_map[8 * 32 + 8], 14, "playfield tile remained on returned title")
+                    self.assertNotEqual(title_map[10 * 32 + 5], 14, "title menu missing after pause return")
+                    self.assertNotEqual(title_map[16 * 32], 14, "title copyright missing after pause return")
                 context.close()
             browser.close()
 

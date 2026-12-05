@@ -343,6 +343,10 @@ Graphics_StageTitle::
     jr c, .clearTitle
     cp 19
     jr z, .logo
+    cp 20
+    jr z, .logo
+    cp 21
+    jr z, .logo
     cp 22
     jp z, .menu
     cp 23
