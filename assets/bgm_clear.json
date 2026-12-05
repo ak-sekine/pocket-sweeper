@@ -2,7 +2,7 @@
   "version": 2,
   "title": "Pocket Sweeper Aida Clear",
   "type": "bgm",
-  "tempo": 5,
+  "tempo": 3,
   "loop": {
     "mode": "none"
   },
@@ -43,7 +43,7 @@
             "effect_param": null
           },
           {
-            "note": "G4",
+            "note": "D#4",
             "length": 3,
             "instrument": 1,
             "effect": null,

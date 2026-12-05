@@ -10,6 +10,7 @@ class ClearBgmTests(unittest.TestCase):
     def test_approved_aida_two_voice_phrase_is_preserved(self):
         data = json.loads((ROOT / "assets" / "bgm_clear.json").read_text())
         self.assertEqual(data["version"], 2)
+        self.assertEqual(data["tempo"], 3)
         self.assertEqual(data["loop"], {"mode": "none"})
         self.assertEqual(data["order"], {
             "pulse1": ["clear"], "pulse2": ["clear"],
@@ -18,7 +19,7 @@ class ClearBgmTests(unittest.TestCase):
         lead = data["patterns"]["pulse1"]["clear"]
         bass = data["patterns"]["pulse2"]["clear"]
         self.assertEqual([(e["note"], e["length"]) for e in lead if e["note"] != "rest"], [
-            ("A#4", 3), ("G4", 3), ("A#4", 3), ("C5", 5),
+            ("A#4", 3), ("D#4", 3), ("A#4", 3), ("C5", 5),
             ("C5", 5), ("C5", 4), ("C5", 3), ("C#5", 3),
             ("G#4", 4), ("C5", 19),
         ])

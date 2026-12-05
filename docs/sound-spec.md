@@ -1165,7 +1165,7 @@ Version 1 JSONとPulse1 / Pulse2を使った旧制作フローでは、以下の
 | --- | --- | --- | --- |
 | タイトルBGM | `assets/bgm_title.json` | タイトル画面 | 明るく短い2パターンのループとし、ゲーム開始前の期待感を出す。 |
 | プレイ中BGM | `assets/bgm_game.json` | 通常プレイ中 | 長時間聴いても邪魔になりにくい、落ち着いた2パターンのループとする。 |
-| クリアBGM | `assets/bgm_clear.json` | クリア時 | 短い達成感のあるフレーズとし、旧試作ではBGMデータとして作成する。 |
+| クリアBGM | `assets/bgm_clear.json` | クリア時 | Verdi《Aida》Grand March（1885 G. Schirmer/Sibley Library, 印刷p.5第2段）の三連符・ファンファーレ引用と自作終止による、承認済み約2.1秒のGame Boy 2声編曲。第三者録音は使用しない。 |
 
 - BGMの正本はJSONとし、`assets/` 直下へ配置する。
 - 旧試作ではPulse1 / Pulse2を使用し、Wave / Noiseは空patternとする。
