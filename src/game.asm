@@ -102,6 +102,8 @@ wGamePauseStageRow::
     ds 1
 wGameTitleStageRow::
     ds 1
+wGameTitleReturnStageRow::
+    ds 1
 wGameDifficultyCursorDrawPending::
     ds 1
 wGamePauseDrawPending::
@@ -180,6 +182,8 @@ Game_InitTitle::
     ld [wGamePlayfieldBoardRow], a
     ld [wGamePauseStageRow], a
     ld [wGameTitleStageRow], a
+    ld a, TITLE_STAGE_DONE
+    ld [wGameTitleReturnStageRow], a
     xor a
     ld [wGameDifficultyCursorDrawPending], a
     ld [wGamePauseDrawPending], a
@@ -232,6 +236,8 @@ Game_Init::
     ld [wGamePlayfieldBoardRow], a
     ld [wGamePauseStageRow], a
     ld [wGameTitleStageRow], a
+    ld a, TITLE_STAGE_DONE
+    ld [wGameTitleReturnStageRow], a
     xor a
     ld [wGameDifficultyCursorDrawPending], a
     ld [wGamePauseDrawPending], a
@@ -1025,7 +1031,9 @@ Game_RestartAfterEnd:
 Game_ReturnToTitleAfterEnd:
     call Game_InitTitle
     call Sound_PlayTitleBgm
-    ld a, 1
+    xor a
+    ld [wGameTitleStageRow], a
+    ld [wGameTitleReturnStageRow], a
     ld [wGameTitleDrawPending], a
     ret
 

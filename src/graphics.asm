@@ -288,6 +288,55 @@ Graphics_ShowPlayfieldMap::
 ; Build a title screen in hidden $9800, then refresh hidden help content in
 ; $9C00 before accepting title input.
 Graphics_StageTitle::
+    ld a, [wGameTitleReturnStageRow]
+    cp TITLE_STAGE_DONE
+    jr z, .titleReady
+    ld b, 4
+.copyReturnRows:
+    ld a, [wGameTitleReturnStageRow]
+    ld l, a
+    ld h, 0
+    rept 5
+        add hl, hl
+    endr
+    ld de, BG_MAP
+    add hl, de
+    push hl
+    ld a, [wGameTitleReturnStageRow]
+    ld l, a
+    ld h, 0
+    rept 5
+        add hl, hl
+    endr
+    ld de, BG_MAP_ALT
+    add hl, de
+    pop de
+    ld c, 20
+.copyReturnRow:
+    ld a, [de]
+    inc de
+    ld [hli], a
+    dec c
+    jr nz, .copyReturnRow
+    ld a, [wGameTitleReturnStageRow]
+    inc a
+    ld [wGameTitleReturnStageRow], a
+    cp 18
+    jr z, .finishReturnCopy
+    dec b
+    jr nz, .copyReturnRows
+    ret
+.finishReturnCopy:
+    ld a, LCDCF_BG9C00
+    ldh a, [rLCDC]
+    or LCDCF_BG9C00
+    ldh [rLCDC], a
+    ld a, TITLE_STAGE_DONE
+    ld [wGameTitleReturnStageRow], a
+    xor a
+    ld [wGameTitleStageRow], a
+    ret
+.titleReady:
     ld a, [wGameTitleStageRow]
     cp 18
     jr c, .clearTitle
