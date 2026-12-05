@@ -101,14 +101,14 @@ class Issue9BrowserSmoke(unittest.TestCase):
 
                 if name == "easy-center":
                     playfield_map = page.evaluate("""() => { const em = window.eval('emulator');
-                        return Array.from({length: 360}, (_, i) => em.module._emulator_read_mem(em.e, 0x9800 + i) & 255);
+                        return Array.from({length: 32 * 18}, (_, i) => em.module._emulator_read_mem(em.e, 0x9800 + i) & 255);
                     }""")
                     tap("Enter")
                     page.wait_for_function("(a) => window.eval('emulator').module._emulator_read_mem(window.eval('emulator').e, a) === 1", arg=s["wGamePaused"])
                     page.wait_for_function("(a) => window.eval('emulator').module._emulator_read_mem(window.eval('emulator').e, a) === 255", arg=s["wGamePauseStageRow"])
                     page.wait_for_function("() => (window.eval('emulator').module._emulator_read_mem(window.eval('emulator').e, 0xff40) & 8) !== 0")
                     pause_map = page.evaluate("""() => { const em = window.eval('emulator');
-                        return Array.from({length: 360}, (_, i) => em.module._emulator_read_mem(em.e, 0x9c00 + i) & 255);
+                        return Array.from({length: 32 * 18}, (_, i) => em.module._emulator_read_mem(em.e, 0x9c00 + i) & 255);
                     }""")
                     self.assertEqual(pause_map[6 * 32 + 1], 15, "pause top-left frame missing")
                     self.assertEqual(pause_map[6 * 32 + 19], 16, "pause top-right frame missing")
@@ -124,7 +124,7 @@ class Issue9BrowserSmoke(unittest.TestCase):
                     page.wait_for_function("(a) => window.eval('emulator').module._emulator_read_mem(window.eval('emulator').e, a) === 0", arg=s["wGamePaused"])
                     page.wait_for_function("() => (window.eval('emulator').module._emulator_read_mem(window.eval('emulator').e, 0xff40) & 8) === 0")
                     resumed_map = page.evaluate("""() => { const em = window.eval('emulator');
-                        return Array.from({length: 360}, (_, i) => em.module._emulator_read_mem(em.e, 0x9800 + i) & 255);
+                        return Array.from({length: 32 * 18}, (_, i) => em.module._emulator_read_mem(em.e, 0x9800 + i) & 255);
                     }""")
                     self.assertEqual(resumed_map, playfield_map, "resume did not restore the playfield map")
                     tap("Enter")
