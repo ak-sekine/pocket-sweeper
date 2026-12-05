@@ -380,9 +380,8 @@ Graphics_StageTitle::
     jr z, .menu
     cp 21
     jr z, .copyright
-    cp 26
+    cp 40
     jr nc, .help
-    ld b, 4
 .clearHelp:
     ld a, [wGameTitleStageRow]
     sub 22
@@ -423,11 +422,11 @@ Graphics_StageTitle::
     ld a, [wGameTitleStageRow]
     inc a
     ld [wGameTitleStageRow], a
+    cp 18
+    jr z, .titleClearDone
     dec b
     jr nz, .clearTitleRows
-    ld a, [wGameTitleStageRow]
-    cp 18
-    ret nz
+.titleClearDone:
     ld a, 19
     ld [wGameTitleStageRow], a
     ret
