@@ -573,6 +573,7 @@ Game_OpenPauseMenu:
     ld [wGamePaused], a
     ld [wGamePauseDrawPending], a
     xor a
+    ld [wGamePauseDrawPending], a
     ld [wGamePauseStageRow], a
     ret
 
@@ -1278,7 +1279,7 @@ Game_DrawPauseMenuAlt::
     ld c, PAUSE_MENU_TITLE
     jp Game_DrawPauseMenuItem
 
-Game_DrawPauseFrameAlt:
+Game_DrawPauseFrameAlt::
     ld hl, BG_MAP_ALT + PAUSE_MENU_Y * BG_MAP_WIDTH + PAUSE_MENU_X
     ld a, TILE_PAUSE_TOP_LEFT
     ld [hli], a
@@ -1313,7 +1314,7 @@ Game_DrawPauseFrameAlt:
     ld [hl], a
     ret
 
-Game_ClearPauseMenuAlt:
+Game_ClearPauseMenuAlt::
     ld hl, BG_MAP_ALT + PAUSE_MENU_Y * BG_MAP_WIDTH + PAUSE_MENU_X
     ld b, PAUSE_MENU_HEIGHT
 .clearAltRow:
@@ -1328,6 +1329,24 @@ Game_ClearPauseMenuAlt:
     dec b
     jr nz, .clearAltRow
     ret
+
+Game_DrawPauseResumeAlt::
+    ld de, BG_MAP_ALT + (PAUSE_MENU_Y + 1) * BG_MAP_WIDTH + PAUSE_MENU_X + 2
+    ld hl, PauseResumeText
+    ld c, PAUSE_MENU_RESUME
+    jp Game_DrawPauseMenuItem
+
+Game_DrawPauseRestartAlt::
+    ld de, BG_MAP_ALT + (PAUSE_MENU_Y + 3) * BG_MAP_WIDTH + PAUSE_MENU_X + 2
+    ld hl, PauseRestartText
+    ld c, PAUSE_MENU_RESTART
+    jp Game_DrawPauseMenuItem
+
+Game_DrawPauseTitleAlt::
+    ld de, BG_MAP_ALT + (PAUSE_MENU_Y + 5) * BG_MAP_WIDTH + PAUSE_MENU_X + 2
+    ld hl, PauseBackToTitleText
+    ld c, PAUSE_MENU_TITLE
+    jp Game_DrawPauseMenuItem
 
 Game_DrawPauseFrame:
     ld hl, BG_MAP + PAUSE_MENU_Y * BG_MAP_WIDTH + PAUSE_MENU_X

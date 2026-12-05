@@ -238,7 +238,35 @@ Graphics_StagePause::
     cp 18
     ret nz
 .drawPause:
-    call Game_DrawPauseMenuAlt
+    cp 18
+    jr nz, .pauseFrame
+    call Game_ClearPauseMenuAlt
+    inc a
+    ld [wGamePauseStageRow], a
+    ret
+.pauseFrame:
+    cp 19
+    jr nz, .pauseResume
+    call Game_DrawPauseFrameAlt
+    inc a
+    ld [wGamePauseStageRow], a
+    ret
+.pauseResume:
+    cp 20
+    jr nz, .pauseRestart
+    call Game_DrawPauseResumeAlt
+    inc a
+    ld [wGamePauseStageRow], a
+    ret
+.pauseRestart:
+    cp 21
+    jr nz, .pauseTitle
+    call Game_DrawPauseRestartAlt
+    inc a
+    ld [wGamePauseStageRow], a
+    ret
+.pauseTitle:
+    call Game_DrawPauseTitleAlt
     ldh a, [rLCDC]
     or LCDCF_BG9C00
     ldh [rLCDC], a

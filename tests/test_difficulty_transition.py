@@ -66,7 +66,8 @@ class DifficultyTransitionTests(unittest.TestCase):
         graphics = self.graphics.split("Graphics_StagePause::", 1)[1].split("Graphics_DisableLCD::", 1)[0]
         self.assertIn("BG_MAP", graphics)
         self.assertIn("BG_MAP_ALT", graphics)
-        self.assertIn("call Game_DrawPauseMenuAlt", graphics)
+        self.assertIn("call Game_DrawPauseFrameAlt", graphics)
+        self.assertIn("call Game_DrawPauseResumeAlt", graphics)
         self.assertIn("or LCDCF_BG9C00", graphics)
         self.assertIn("Graphics_ShowPlayfieldMap", self.game)
         self.assertIn("Game_DrawPauseMenuAlt::", self.game)
