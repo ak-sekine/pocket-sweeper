@@ -197,6 +197,62 @@ Graphics_StagePlayfield::
     ldh [rLCDC], a
     ret
 
+; Copy the visible playfield to the hidden $9C00 map, four rows per VBlank.
+Graphics_StagePause::
+    ld a, [wGamePauseStageRow]
+    cp 18
+    jr nc, .drawPause
+    ld b, 4
+.copyRows:
+    ld a, [wGamePauseStageRow]
+    ld l, a
+    ld h, 0
+    rept 5
+        add hl, hl
+    endr
+    ld de, BG_MAP
+    add hl, de
+    push hl
+    ld a, [wGamePauseStageRow]
+    ld l, a
+    ld h, 0
+    rept 5
+        add hl, hl
+    endr
+    ld de, BG_MAP_ALT
+    add hl, de
+    pop de
+    ld c, 20
+.copyRow:
+    ld a, [de]
+    inc de
+    ld [hli], a
+    dec c
+    jr nz, .copyRow
+    ld a, [wGamePauseStageRow]
+    inc a
+    ld [wGamePauseStageRow], a
+    dec b
+    jr nz, .copyRows
+    ld a, [wGamePauseStageRow]
+    cp 18
+    ret nz
+.drawPause:
+    call Game_DrawPauseMenuAlt
+    ldh a, [rLCDC]
+    or LCDCF_BG9C00
+    ldh [rLCDC], a
+    ld a, PAUSE_STAGE_DONE
+    ld [wGamePauseStageRow], a
+    ret
+
+Graphics_ShowPlayfieldMap::
+    call ClearOAM
+    ldh a, [rLCDC]
+    and ~LCDCF_BG9C00
+    ldh [rLCDC], a
+    ret
+
 Graphics_DisableLCD::
     jp DisableLCD
 

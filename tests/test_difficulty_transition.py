@@ -61,6 +61,16 @@ class DifficultyTransitionTests(unittest.TestCase):
         self.assertIn("wGamePlayfieldStageRow", sprite)
         self.assertIn("Cursor_HideSprite", sprite)
 
+    def test_pause_uses_hidden_map_and_resume_only_switches_map(self):
+        self.assertIn("DEF PAUSE_STAGE_DONE EQU $FF", (ROOT / "include" / "graphics.inc").read_text())
+        graphics = self.graphics.split("Graphics_StagePause::", 1)[1].split("Graphics_DisableLCD::", 1)[0]
+        self.assertIn("BG_MAP", graphics)
+        self.assertIn("BG_MAP_ALT", graphics)
+        self.assertIn("call Game_DrawPauseMenuAlt", graphics)
+        self.assertIn("or LCDCF_BG9C00", graphics)
+        self.assertIn("Graphics_ShowPlayfieldMap", self.game)
+        self.assertIn("Game_DrawPauseMenuAlt::", self.game)
+
 
 if __name__ == "__main__":
     unittest.main()

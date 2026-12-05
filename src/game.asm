@@ -98,6 +98,8 @@ wGamePlayfieldStageRow::
     ds 1
 wGamePlayfieldBoardRow::
     ds 1
+wGamePauseStageRow::
+    ds 1
 wGameDifficultyCursorDrawPending::
     ds 1
 wGamePauseDrawPending::
@@ -173,6 +175,7 @@ Game_InitTitle::
     ld [wGameDifficultyStageRow], a
     ld [wGamePlayfieldStageRow], a
     ld [wGamePlayfieldBoardRow], a
+    ld [wGamePauseStageRow], a
     xor a
     ld [wGameDifficultyCursorDrawPending], a
     ld [wGamePauseDrawPending], a
@@ -222,6 +225,7 @@ Game_Init::
     ld [wGameDifficultyStageRow], a
     ld [wGamePlayfieldStageRow], a
     ld [wGamePlayfieldBoardRow], a
+    ld [wGamePauseStageRow], a
     xor a
     ld [wGameDifficultyCursorDrawPending], a
     ld [wGamePauseDrawPending], a
@@ -257,6 +261,13 @@ Game_UpdateDisplay::
     ret
 
 .checkDifficultyStage:
+    ld a, [wGamePauseStageRow]
+    cp PAUSE_STAGE_DONE
+    jr z, .checkDifficultyStageActual
+    call Graphics_StagePause
+    ret
+
+.checkDifficultyStageActual:
     ld a, [wGameDifficultyStageRow]
     cp DIFFICULTY_STAGE_DONE
     jr z, .checkTitleDraw
@@ -316,7 +327,7 @@ Game_UpdateDisplay::
 
     xor a
     ld [wGameResumeDrawPending], a
-    jp Game_RedrawPlayfieldAfterPause
+    jp Graphics_ShowPlayfieldMap
 
 .checkPauseDraw:
     ld a, [wGamePauseDrawPending]
@@ -461,6 +472,9 @@ Game_UpdateEndMessage:
     ret
 
 Game_HandleInput::
+    ld a, [wGamePauseStageRow]
+    cp PAUSE_STAGE_DONE
+    ret nz
     ld a, [wGamePlayfieldStageRow]
     cp PLAYFIELD_STAGE_DONE
     ret nz
@@ -558,6 +572,8 @@ Game_OpenPauseMenu:
     inc a
     ld [wGamePaused], a
     ld [wGamePauseDrawPending], a
+    xor a
+    ld [wGamePauseStageRow], a
     ret
 
 Game_HandleDifficultySelectInput:
@@ -1246,6 +1262,73 @@ Game_DrawPauseMenu:
     ld c, PAUSE_MENU_TITLE
     jp Game_DrawPauseMenuItem
 
+Game_DrawPauseMenuAlt::
+    call Game_ClearPauseMenuAlt
+    call Game_DrawPauseFrameAlt
+    ld de, BG_MAP_ALT + (PAUSE_MENU_Y + 1) * BG_MAP_WIDTH + PAUSE_MENU_X + 2
+    ld hl, PauseResumeText
+    ld c, PAUSE_MENU_RESUME
+    call Game_DrawPauseMenuItem
+    ld de, BG_MAP_ALT + (PAUSE_MENU_Y + 3) * BG_MAP_WIDTH + PAUSE_MENU_X + 2
+    ld hl, PauseRestartText
+    ld c, PAUSE_MENU_RESTART
+    call Game_DrawPauseMenuItem
+    ld de, BG_MAP_ALT + (PAUSE_MENU_Y + 5) * BG_MAP_WIDTH + PAUSE_MENU_X + 2
+    ld hl, PauseBackToTitleText
+    ld c, PAUSE_MENU_TITLE
+    jp Game_DrawPauseMenuItem
+
+Game_DrawPauseFrameAlt:
+    ld hl, BG_MAP_ALT + PAUSE_MENU_Y * BG_MAP_WIDTH + PAUSE_MENU_X
+    ld a, TILE_PAUSE_TOP_LEFT
+    ld [hli], a
+    ld b, PAUSE_MENU_WIDTH - 2
+    ld a, TILE_PAUSE_HORIZONTAL
+.topAlt:
+    ld [hli], a
+    dec b
+    jr nz, .topAlt
+    ld a, TILE_PAUSE_TOP_RIGHT
+    ld [hl], a
+    ld hl, BG_MAP_ALT + (PAUSE_MENU_Y + 1) * BG_MAP_WIDTH + PAUSE_MENU_X
+    call Game_DrawPauseFrameMiddleRow
+    ld hl, BG_MAP_ALT + (PAUSE_MENU_Y + 2) * BG_MAP_WIDTH + PAUSE_MENU_X
+    call Game_DrawPauseFrameMiddleRow
+    ld hl, BG_MAP_ALT + (PAUSE_MENU_Y + 3) * BG_MAP_WIDTH + PAUSE_MENU_X
+    call Game_DrawPauseFrameMiddleRow
+    ld hl, BG_MAP_ALT + (PAUSE_MENU_Y + 4) * BG_MAP_WIDTH + PAUSE_MENU_X
+    call Game_DrawPauseFrameMiddleRow
+    ld hl, BG_MAP_ALT + (PAUSE_MENU_Y + 5) * BG_MAP_WIDTH + PAUSE_MENU_X
+    call Game_DrawPauseFrameMiddleRow
+    ld hl, BG_MAP_ALT + (PAUSE_MENU_Y + PAUSE_MENU_HEIGHT - 1) * BG_MAP_WIDTH + PAUSE_MENU_X
+    ld a, TILE_PAUSE_BOTTOM_LEFT
+    ld [hli], a
+    ld b, PAUSE_MENU_WIDTH - 2
+    ld a, TILE_PAUSE_HORIZONTAL
+.bottomAlt:
+    ld [hli], a
+    dec b
+    jr nz, .bottomAlt
+    ld a, TILE_PAUSE_BOTTOM_RIGHT
+    ld [hl], a
+    ret
+
+Game_ClearPauseMenuAlt:
+    ld hl, BG_MAP_ALT + PAUSE_MENU_Y * BG_MAP_WIDTH + PAUSE_MENU_X
+    ld b, PAUSE_MENU_HEIGHT
+.clearAltRow:
+    ld c, PAUSE_MENU_WIDTH
+    ld a, TILE_BLANK
+.clearAltColumn:
+    ld [hli], a
+    dec c
+    jr nz, .clearAltColumn
+    ld de, BG_MAP_WIDTH - PAUSE_MENU_WIDTH
+    add hl, de
+    dec b
+    jr nz, .clearAltRow
+    ret
+
 Game_DrawPauseFrame:
     ld hl, BG_MAP + PAUSE_MENU_Y * BG_MAP_WIDTH + PAUSE_MENU_X
     ld a, TILE_PAUSE_TOP_LEFT
@@ -1334,12 +1417,24 @@ Game_GetPauseMenuCursorAddress:
     cp PAUSE_MENU_TITLE
     jr z, .title
     ld hl, BG_MAP + (PAUSE_MENU_Y + 1) * BG_MAP_WIDTH + PAUSE_MENU_X + 2
+    ldh a, [rLCDC]
+    bit 3, a
+    ret z
+    ld hl, BG_MAP_ALT + (PAUSE_MENU_Y + 1) * BG_MAP_WIDTH + PAUSE_MENU_X + 2
     ret
 .restart:
     ld hl, BG_MAP + (PAUSE_MENU_Y + 3) * BG_MAP_WIDTH + PAUSE_MENU_X + 2
+    ldh a, [rLCDC]
+    bit 3, a
+    ret z
+    ld hl, BG_MAP_ALT + (PAUSE_MENU_Y + 3) * BG_MAP_WIDTH + PAUSE_MENU_X + 2
     ret
 .title:
     ld hl, BG_MAP + (PAUSE_MENU_Y + 5) * BG_MAP_WIDTH + PAUSE_MENU_X + 2
+    ldh a, [rLCDC]
+    bit 3, a
+    ret z
+    ld hl, BG_MAP_ALT + (PAUSE_MENU_Y + 5) * BG_MAP_WIDTH + PAUSE_MENU_X + 2
     ret
 
 Game_UpdateDifficultySelectCursor:
