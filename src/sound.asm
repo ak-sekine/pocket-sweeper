@@ -286,6 +286,7 @@ Sound_StopSfx:
     ld a, [wSoundSfxActive]
     and a
     jr z, .clear
+    call Sound_SilenceCurrentSfxChannel
     call Sound_UnmuteCurrentSfxChannel
 
 .clear:
@@ -298,6 +299,22 @@ Sound_StopSfx:
     ld [wSoundSfxChannelKind], a
     ld [wSoundSfxStepsRemaining], a
     ld [wSoundSfxActive], a
+    ret
+
+; Stop the hardware voice before giving the channel back to hUGEDriver.
+; hUGE_mute_channel only changes the driver's ownership mask; it does not
+; clear an already-triggered APU envelope, which would otherwise keep CH4
+; audible after the last SFX step.
+Sound_SilenceCurrentSfxChannel:
+    ld a, [wSoundSfxChannelKind]
+    cp SFX_CH_NOISE
+    jr z, .noise
+    xor a
+    ldh [rAUD1ENV], a
+    ret
+.noise:
+    xor a
+    ldh [rAUD4ENV], a
     ret
 
 Sound_UnmuteCurrentSfxChannel:

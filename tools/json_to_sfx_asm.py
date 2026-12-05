@@ -289,19 +289,17 @@ def render_asm_bundle(items: list[tuple[dict[str, Any], str]]) -> str:
     if not items:
         fail("at least one SFX is required")
     chunks = []
+    table = ['SECTION "Sfx Table", ROM0', "", "SfxTable::"]
     for index, (data, label) in enumerate(items):
-        chunk = render_asm(data, label, include_table=index == 0, sfx_id=index)
+        table.append(f"    dw Sfx{pascal_symbol(label)}")
+        chunk = render_asm(data, label, include_table=False, sfx_id=index)
         if index > 0:
             chunk = chunk.replace("DEF SFX_CH_PULSE1 EQU 0\n", "")
             chunk = chunk.replace("DEF SFX_CH_NOISE EQU 3\n", "")
             chunk = chunk.replace("EXPORT SFX_CH_PULSE1\n", "")
             chunk = chunk.replace("EXPORT SFX_CH_NOISE\n", "")
-            # Add the subsequent pointer to the single table section emitted
-            # by the first chunk, before this SFX's data section.
-            marker = f'SECTION "Sfx{pascal_symbol(label)} Data", ROM0'
-            chunk = chunk.replace(marker, f'    dw Sfx{pascal_symbol(label)}\n\n{marker}', 1)
         chunks.append(chunk)
-    return "\n".join(chunks)
+    return "\n".join(["\n".join(table), "", *chunks])
 
 
 def parse_args() -> argparse.Namespace:
