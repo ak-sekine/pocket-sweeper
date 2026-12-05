@@ -169,7 +169,7 @@ Game_InitTitle::
     ld [wGameTitleMapSwitchPending], a
     ld [wGameTitleCursorDrawPending], a
     ld [wGameDifficultySelectDrawPending], a
-    ld a, DIFFICULTY_STAGE_DONE
+    ld a, PLAYFIELD_STAGE_DONE
     ld [wGameDifficultyStageRow], a
     ld [wGamePlayfieldStageRow], a
     ld [wGamePlayfieldBoardRow], a
@@ -218,7 +218,7 @@ Game_Init::
     ld [wGameTitleMapSwitchPending], a
     ld [wGameTitleCursorDrawPending], a
     ld [wGameDifficultySelectDrawPending], a
-    ld a, DIFFICULTY_STAGE_DONE
+    ld a, PLAYFIELD_STAGE_DONE
     ld [wGameDifficultyStageRow], a
     ld [wGamePlayfieldStageRow], a
     ld [wGamePlayfieldBoardRow], a

@@ -129,7 +129,7 @@ Graphics_StagePlayfield::
     ld b, 4
 .stageRows:
     ld a, [wGamePlayfieldStageRow]
-    cp PLAYFIELD_STAGE_DONE
+    cp 18
     jr z, .drawBoardRow
     ld l, a
     ld h, 0
