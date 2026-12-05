@@ -16,9 +16,11 @@ class GameOverSfxContractTests(unittest.TestCase):
         self.assertEqual(data["priority"], 5)
         events = data["patterns"]["main"]["channels"]["noise"]
         self.assertEqual(len(events), 1)
-        self.assertEqual(sum(event["length"] for event in events), 30)
+        self.assertEqual(sum(event["length"] for event in events), 55)
         self.assertEqual(data["instruments"][0]["width_mode"], "15bit")
-        self.assertEqual(data["instruments"][0]["clock_shift"], 5)
+        self.assertEqual(data["instruments"][0]["clock_shift"], 4)
+        self.assertEqual(data["instruments"][0]["envelope_sweep"], 4)
+        self.assertFalse(data["instruments"][0]["length_enable"])
         self.assertEqual(data["patterns"]["main"]["channels"]["pulse1"], [])
         self.assertEqual(data["patterns"]["main"]["channels"]["pulse2"], [])
         self.assertEqual(data["patterns"]["main"]["channels"]["wave"], [])
