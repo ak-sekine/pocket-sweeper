@@ -81,6 +81,11 @@ LoadTiles:
     ld bc, TitleTilesEnd - TitleTiles
     call CopyBytes
 
+    ld hl, BoardFrameTiles
+    ld de, $8000 + TILE_FRAME_TOP_LEFT * TILE_BYTES
+    ld bc, BOARD_FRAME_TILE_COUNT * TILE_BYTES
+    call CopyBytes
+
     ret
 
 LoadGameTiles:
@@ -260,6 +265,48 @@ DrawClosedBoard:
     add hl, de
     dec b
     jr nz, .row
+    jp DrawBoardFrame
+
+DrawBoardFrame:
+    ; Draw only the three outside tiles. The logical board origin and cells
+    ; remain unchanged; all writes stay within the 32x32 BG map.
+    call GetBoardBgAddress
+    ld bc, BG_MAP_WIDTH + 1
+    xor a
+    sub c
+    ld c, a
+    ld a, 0
+    sbc a, b
+    ld b, a
+    add hl, bc
+    ld a, TILE_FRAME_TOP_LEFT
+    ld [hl], a
+    inc hl
+    ld a, [wBoardWidth]
+    ld b, a
+    ld a, TILE_FRAME_TOP
+.top:
+    ld [hli], a
+    dec b
+    jr nz, .top
+
+    call GetBoardBgAddress
+    dec hl
+    ld a, [wBoardHeight]
+    ld b, a
+    ld a, TILE_FRAME_LEFT
+.left:
+    ld [hl], a
+    ld c, a
+    ld a, BG_MAP_WIDTH
+    add a, l
+    ld l, a
+    jr nc, .left_no_carry
+    inc h
+.left_no_carry:
+    ld a, c
+    dec b
+    jr nz, .left
     ret
 
 GetBoardBgAddress:
@@ -278,6 +325,14 @@ GetBoardBgAddress:
     ld b, 0
     add hl, bc
     ret
+
+BoardFrameTiles:
+    ; top-left: right edge plus bottom edge
+    db $01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$FE,$FF
+    ; top: bottom edge only
+    db $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$FE,$FF
+    ; left: right edge only
+    db $01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$00,$01
 
 ClearEndMessageRow:
     ld hl, BG_MAP + 14 * BG_MAP_WIDTH
