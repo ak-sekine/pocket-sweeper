@@ -85,6 +85,8 @@ wGameRestartDrawPending::
     ds 1
 wGameTitleDrawPending::
     ds 1
+wGameTitleMapSwitchPending::
+    ds 1
 wGameTitleCursorDrawPending::
     ds 1
 wGameDifficultySelectDrawPending::
@@ -157,6 +159,7 @@ Game_InitTitle::
     ld [wGameClear], a
     ld [wGameRestartDrawPending], a
     ld [wGameTitleDrawPending], a
+    ld [wGameTitleMapSwitchPending], a
     ld [wGameTitleCursorDrawPending], a
     ld [wGameDifficultySelectDrawPending], a
     ld [wGameDifficultyCursorDrawPending], a
@@ -200,6 +203,7 @@ Game_Init::
     ld [wGameClear], a
     ld [wGameRestartDrawPending], a
     ld [wGameTitleDrawPending], a
+    ld [wGameTitleMapSwitchPending], a
     ld [wGameTitleCursorDrawPending], a
     ld [wGameDifficultySelectDrawPending], a
     ld [wGameDifficultyCursorDrawPending], a
@@ -235,9 +239,17 @@ Game_UpdateDisplay::
 
     xor a
     ld [wGameTitleDrawPending], a
+    ld [wGameTitleMapSwitchPending], a
     ld a, [wGameHowToPlay]
     and a
     jp nz, Graphics_DrawHowToPlayScreen
+    ld a, [wGameTitleMapSwitchPending]
+    and a
+    jr z, .drawTitleFull
+    xor a
+    ld [wGameTitleMapSwitchPending], a
+    jp Graphics_ShowTitleMap
+.drawTitleFull:
     jp Graphics_DrawTitleScreen
 
 .checkDifficultySelectDraw:
@@ -634,6 +646,7 @@ Game_ReturnToTitleFromPause:
     call Sound_PlayTitleBgm
     ld a, 1
     ld [wGameTitleDrawPending], a
+    ld [wGameTitleMapSwitchPending], a
     ret
 
 Game_OpenWorkIndex:
@@ -945,6 +958,7 @@ Game_ReturnToTitleAfterEnd:
     call Sound_PlayTitleBgm
     ld a, 1
     ld [wGameTitleDrawPending], a
+    ld [wGameTitleMapSwitchPending], a
     ret
 
 Game_EnterDifficultySelectFromTitle:
@@ -992,6 +1006,7 @@ Game_ReturnToTitleFromHowToPlay:
     call Game_InitTitle
     ld a, 1
     ld [wGameTitleDrawPending], a
+    ld [wGameTitleMapSwitchPending], a
     ret
 
 Game_ApplyCurrentDifficultySettings:

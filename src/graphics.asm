@@ -6,6 +6,8 @@ SECTION "Graphics", ROM0
 GraphicsInit::
     call DisableLCD
     call LoadTiles
+    call ClearBGMapAlt
+    call DrawHowToPlayScreenAlt
     call DrawTitleScreen
     call ClearOAM
 
@@ -46,11 +48,18 @@ Graphics_UpdateTitleCursor::
     jp DrawTitleCursorUpdate
 
 Graphics_DrawHowToPlayScreen::
-    call DisableLCD
-    call LoadTiles
     call ClearOAM
-    call DrawHowToPlayScreen
-    jp EnableLCD
+    ldh a, [rLCDC]
+    or LCDCF_BG9C00
+    ldh [rLCDC], a
+    ret
+
+Graphics_ShowTitleMap::
+    call ClearOAM
+    ldh a, [rLCDC]
+    and ~LCDCF_BG9C00
+    ldh [rLCDC], a
+    ret
 
 Graphics_DrawDifficultySelectScreen::
     call DisableLCD
@@ -212,6 +221,52 @@ DrawHowToPlayScreen:
     ld hl, HowToBackText
     ld de, BG_MAP + HOW_TO_BACK_Y * BG_MAP_WIDTH + HOW_TO_TEXT_X
     jp DrawText
+
+DrawHowToPlayScreenAlt:
+    ld hl, HowToPlayTitleText
+    ld de, BG_MAP_ALT + HOW_TO_TITLE_Y * BG_MAP_WIDTH + HOW_TO_TITLE_X
+    call DrawText
+    ld hl, HowToRuleText
+    ld de, BG_MAP_ALT + HOW_TO_RULE_Y * BG_MAP_WIDTH + HOW_TO_TEXT_X
+    call DrawText
+    ld hl, HowToNumberText
+    ld de, BG_MAP_ALT + HOW_TO_NUMBER_Y * BG_MAP_WIDTH + HOW_TO_TEXT_X
+    call DrawText
+    ld hl, HowToAroundText
+    ld de, BG_MAP_ALT + HOW_TO_AROUND_Y * BG_MAP_WIDTH + HOW_TO_TEXT_X
+    call DrawText
+    ld hl, HowToMineText
+    ld de, BG_MAP_ALT + HOW_TO_MINE_Y * BG_MAP_WIDTH + HOW_TO_TEXT_X
+    call DrawText
+    ld hl, HowToMoveText
+    ld de, BG_MAP_ALT + HOW_TO_MOVE_Y * BG_MAP_WIDTH + HOW_TO_TEXT_X
+    call DrawText
+    ld hl, HowToOpenText
+    ld de, BG_MAP_ALT + HOW_TO_OPEN_Y * BG_MAP_WIDTH + HOW_TO_TEXT_X
+    call DrawText
+    ld hl, HowToFlagText
+    ld de, BG_MAP_ALT + HOW_TO_FLAG_Y * BG_MAP_WIDTH + HOW_TO_TEXT_X
+    call DrawText
+    ld hl, HowToStartText
+    ld de, BG_MAP_ALT + HOW_TO_START_Y * BG_MAP_WIDTH + HOW_TO_TEXT_X
+    call DrawText
+    ld hl, HowToBackText
+    ld de, BG_MAP_ALT + HOW_TO_BACK_Y * BG_MAP_WIDTH + HOW_TO_TEXT_X
+    jp DrawText
+
+ClearBGMapAlt:
+    ld hl, BG_MAP_ALT
+    ld bc, BG_MAP_WIDTH * BG_MAP_HEIGHT
+    ld a, TILE_BLANK
+.loop:
+    ld [hli], a
+    dec bc
+    ld d, a
+    ld a, b
+    or c
+    ld a, d
+    jr nz, .loop
+    ret
 
 DrawDifficultySelectScreen:
     ld hl, SelectLevelText

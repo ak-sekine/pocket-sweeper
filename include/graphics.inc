@@ -1,5 +1,6 @@
 ; DMG background layout uses tile coordinates, not pixel coordinates.
 DEF BG_MAP            EQU $9800
+DEF BG_MAP_ALT        EQU $9C00
 DEF BG_MAP_WIDTH      EQU 32
 DEF BG_MAP_HEIGHT     EQU 32
 

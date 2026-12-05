@@ -52,6 +52,15 @@ class HowToPlayTests(unittest.TestCase):
             values[row] = int(match.group(1))
         self.assertEqual(list(values.values()), [11, 12, 13, 14, 16])
 
+    def test_help_is_prepared_in_the_alternate_bg_map(self):
+        hardware = (ROOT / "include" / "hardware.inc").read_text(encoding="utf-8")
+        self.assertIn("DEF BG_MAP_ALT        EQU $9C00", (ROOT / "include" / "graphics.inc").read_text())
+        self.assertIn("DEF LCDCF_BG9C00 EQU %00001000", hardware)
+        self.assertIn("ClearBGMapAlt", self.graphics)
+        self.assertIn("BG_MAP_ALT + HOW_TO_MOVE_Y", self.graphics)
+        self.assertIn("or LCDCF_BG9C00", self.graphics)
+        self.assertIn("and ~LCDCF_BG9C00", self.graphics)
+
 
 if __name__ == "__main__":
     unittest.main()
