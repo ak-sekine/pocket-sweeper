@@ -397,6 +397,7 @@ Graphics_StageTitle::
     jr z, .titleClearDone
     dec b
     jr nz, .clearTitleRows
+    ret
 .titleClearDone:
     ld a, 19
     ld [wGameTitleStageRow], a

@@ -73,6 +73,7 @@ class Issue9BrowserSmoke(unittest.TestCase):
                         return Array.from({length: 32 * 18}, (_, i) => read(base + i));
                     }""", arg=base).json_value()
 
+                initial_title_map = read_map(0x9800)
                 tap("Enter")
                 page.wait_for_function("(a) => window.eval('typeof emulator') === 'object' && window.eval('emulator').module._emulator_read_mem(window.eval('emulator').e, a) === 1", arg=s["wGameDifficultySelect"])
                 for _ in range(difficulty):
@@ -151,10 +152,10 @@ class Issue9BrowserSmoke(unittest.TestCase):
                     tap("x")
                     page.wait_for_function("(a) => window.eval('emulator').module._emulator_read_mem(window.eval('emulator').e, a) === 255", arg=s["wGameTitleStageRow"])
                     title_map = read_map(0x9800)
-                    self.assertGreater(sum(tile != 14 for tile in title_map[32:7 * 32]), 20, "title logo missing after pause return")
-                    self.assertEqual(title_map[8 * 32 + 8], 14, "playfield tile remained on returned title")
-                    self.assertNotEqual(title_map[10 * 32 + 5], 14, "title menu missing after pause return")
-                    self.assertNotEqual(title_map[16 * 32], 14, "title copyright missing after pause return")
+                    for row in range(18):
+                        for col in range(20):
+                            self.assertEqual(title_map[row * 32 + col], initial_title_map[row * 32 + col],
+                                             f"returned title differs at {col},{row}")
                 context.close()
             browser.close()
 
