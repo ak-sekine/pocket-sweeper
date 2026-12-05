@@ -12,7 +12,7 @@ BASE_URL = os.environ.get("POCKET_SWEEPER_WEB_URL", "http://127.0.0.1:4173/pocke
 
 
 class BrowserSmokeTests(unittest.TestCase):
-    def _check_browser(self, browser_type, mobile=False):
+    def _check_browser(self, browser_type, mobile=False, viewport=None):
         if browser_type == "webkit" and os.environ.get("POCKET_SWEEPER_WEBKIT_AVAILABLE") != "true":
             self.skipTest("Playwright WebKit binary was unavailable on this runner")
         with sync_playwright() as playwright:
@@ -20,8 +20,9 @@ class BrowserSmokeTests(unittest.TestCase):
             if browser_type == "chromium" and os.environ.get("POCKET_SWEEPER_CHROMIUM_PATH"):
                 launch_options["executable_path"] = os.environ["POCKET_SWEEPER_CHROMIUM_PATH"]
             browser = getattr(playwright, browser_type).launch(**launch_options)
+            viewport = viewport or ({"width": 390, "height": 844} if mobile else {"width": 960, "height": 720})
             context = browser.new_context(
-                viewport={"width": 390 if mobile else 960, "height": 844 if mobile else 720},
+                viewport=viewport,
                 is_mobile=mobile,
                 has_touch=mobile,
             )
@@ -48,6 +49,11 @@ class BrowserSmokeTests(unittest.TestCase):
             self.assertTrue(any(url.endswith("/vendor/binjgb.wasm") for url in requests))
             self.assertFalse(errors, errors)
             self.assertEqual(page.locator("#mainCanvas").get_attribute("width"), "160")
+            box = page.locator("#mainCanvas").bounding_box()
+            self.assertIsNotNone(box)
+            self.assertLessEqual(box["x"] + box["width"], viewport["width"] + 1)
+            self.assertLessEqual(box["y"] + box["height"], viewport["height"] + 1)
+            self.assertAlmostEqual(box["width"] / box["height"], 160 / 144, delta=0.02)
             self.assertGreater(page.locator("#mainCanvas").screenshot().__len__(), 100)
             image = Image.open(BytesIO(page.locator("#mainCanvas").screenshot())).convert("RGB")
             pixels = list(image.getdata())
@@ -70,6 +76,12 @@ class BrowserSmokeTests(unittest.TestCase):
 
     def test_webkit_fixed_rom_keyboard_and_touch_surface(self):
         self._check_browser("webkit", mobile=True)
+
+    def test_chromium_wide_short_viewport_fits_canvas(self):
+        self._check_browser("chromium", viewport={"width": 1920, "height": 955})
+
+    def test_chromium_narrow_viewport_fits_canvas(self):
+        self._check_browser("chromium", viewport={"width": 640, "height": 480})
 
 if __name__ == "__main__":
     unittest.main()

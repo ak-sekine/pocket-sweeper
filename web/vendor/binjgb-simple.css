@@ -22,6 +22,8 @@ body {
 #game {
   display: flex;
   flex-direction: column;
+  align-items: center;
+  justify-content: center;
   position: absolute;
   width: 100%;
   height: 100%;
@@ -29,6 +31,10 @@ body {
 }
 
 #game canvas {
+  flex: 0 0 auto;
+  width: min(100%, calc(100vh * 10 / 9));
+  height: min(100%, calc(100vw * 9 / 10));
+  aspect-ratio: 10 / 9;
   object-fit: contain;
   image-rendering: -moz-crisp-edges;
   image-rendering: -webkit-crisp-edges;
