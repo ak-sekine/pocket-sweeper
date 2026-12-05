@@ -217,6 +217,18 @@ body {
   }
 }
 
+/* In portrait, keep the touch controls in normal flow so the metadata footer
+ * has its own space instead of sharing the controller's fixed overlay. */
+@media only screen and (max-width: 600px) and (orientation: portrait) {
+  #controller {
+    position: relative;
+    bottom: auto;
+    flex: 0 0 auto;
+    height: calc(210px + env(safe-area-inset-bottom, 0px));
+    box-sizing: border-box;
+  }
+}
+
 /* Small devices in landscape */
 @media only screen and (max-device-width: 300px) and (orientation: landscape) {
   html,

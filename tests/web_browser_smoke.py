@@ -68,6 +68,17 @@ class BrowserSmokeTests(unittest.TestCase):
                 self.assertGreater(controller["height"], 0)
                 self.assertLessEqual(box["y"] + box["height"], controller["y"] + 1,
                                      "canvas overlaps the touch controller")
+                self.assertLessEqual(controller["y"] + controller["height"], info["y"] + 1,
+                                     "touch controller overlaps build metadata/footer")
+                for control_id in ("#controller_dpad", "#controller_a", "#controller_b",
+                                   "#controller_start", "#controller_select"):
+                    control = page.locator(control_id).bounding_box()
+                    self.assertIsNotNone(control)
+                    self.assertGreater(control["width"], 0)
+                    self.assertGreater(control["height"], 0)
+                    self.assertGreaterEqual(control["y"], controller["y"] - 1)
+                    self.assertLessEqual(control["y"] + control["height"],
+                                         controller["y"] + controller["height"] + 1)
             self.assertGreater(page.locator("#mainCanvas").screenshot().__len__(), 100)
             image = Image.open(BytesIO(page.locator("#mainCanvas").screenshot())).convert("RGB")
             pixels = list(image.getdata())
@@ -90,6 +101,12 @@ class BrowserSmokeTests(unittest.TestCase):
 
     def test_webkit_fixed_rom_keyboard_and_touch_surface(self):
         self._check_browser("webkit", mobile=True)
+
+    def test_chromium_short_portrait_keeps_footer_below_controller(self):
+        self._check_browser("chromium", mobile=True, viewport={"width": 375, "height": 635})
+
+    def test_chromium_narrow_portrait_keeps_footer_below_controller(self):
+        self._check_browser("chromium", mobile=True, viewport={"width": 390, "height": 600})
 
     def test_chromium_wide_short_viewport_fits_canvas(self):
         self._check_browser("chromium", viewport={"width": 1920, "height": 955})
