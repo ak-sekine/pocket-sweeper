@@ -758,6 +758,8 @@ Game_ToggleCursorFlag:
 
 Game_TriggerGameOver:
     call Sound_StopBgm
+    ld a, SFX_GAME_OVER
+    call Sound_PlaySfx
     ld a, 1
     ld [wGameOver], a
 

@@ -253,7 +253,7 @@ def build_steps(data: dict[str, Any], channel: str) -> list[list[int]]:
     return steps
 
 
-def render_asm(data: dict[str, Any], label_base: str) -> str:
+def render_asm(data: dict[str, Any], label_base: str, *, include_table: bool = True, sfx_id: int = 0) -> str:
     priority = validate_header(data)
     channel = active_channel(data)
     steps = build_steps(data, channel)
@@ -265,17 +265,15 @@ def render_asm(data: dict[str, Any], label_base: str) -> str:
         fail("patterns: total SFX frames must fit in one byte")
 
     lines = [
+        *( ["SECTION \"Sfx Table\", ROM0", "", "SfxTable::", f"    dw {label}", ""] if include_table else [] ),
         f'SECTION "{label} Data", ROM0',
         "",
-        f"DEF {const_name} EQU 0",
+        f"DEF {const_name} EQU {sfx_id}",
         "DEF SFX_CH_PULSE1 EQU 0",
         "DEF SFX_CH_NOISE EQU 3",
         f"EXPORT {const_name}",
         "EXPORT SFX_CH_PULSE1",
         "EXPORT SFX_CH_NOISE",
-        "",
-        "SfxTable::",
-        f"    dw {label}",
         "",
         f"{label}::",
         f"    db {channel_kind}, {priority}, {len(steps)}, {total_frames}",
@@ -286,11 +284,31 @@ def render_asm(data: dict[str, Any], label_base: str) -> str:
     return "\n".join(lines) + "\n"
 
 
+def render_asm_bundle(items: list[tuple[dict[str, Any], str]]) -> str:
+    """Render multiple SFX into one pointer table in table order."""
+    if not items:
+        fail("at least one SFX is required")
+    chunks = []
+    for index, (data, label) in enumerate(items):
+        chunk = render_asm(data, label, include_table=index == 0, sfx_id=index)
+        if index > 0:
+            chunk = chunk.replace("DEF SFX_CH_PULSE1 EQU 0\n", "")
+            chunk = chunk.replace("DEF SFX_CH_NOISE EQU 3\n", "")
+            chunk = chunk.replace("EXPORT SFX_CH_PULSE1\n", "")
+            chunk = chunk.replace("EXPORT SFX_CH_NOISE\n", "")
+            # Add the subsequent pointer to the single table section emitted
+            # by the first chunk, before this SFX's data section.
+            marker = f'SECTION "Sfx{pascal_symbol(label)} Data", ROM0'
+            chunk = chunk.replace(marker, f'    dw Sfx{pascal_symbol(label)}\n\n{marker}', 1)
+        chunks.append(chunk)
+    return "\n".join(chunks)
+
+
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description="Convert Pocket Sweeper SFX JSON into APU register RGBDS ASM."
     )
-    parser.add_argument("input_json", type=Path, help="Input SFX JSON")
+    parser.add_argument("input_json", type=Path, nargs="+", help="Input SFX JSON")
     parser.add_argument("output_asm", type=Path, help="Output SFX ASM")
     return parser.parse_args()
 
@@ -298,18 +316,18 @@ def parse_args() -> argparse.Namespace:
 def main() -> int:
     args = parse_args()
     try:
-        label_base = asm_symbol_from_path(args.output_asm)
-        data = json_to_uge.load_json(args.input_json)
-        asm = render_asm(data, label_base)
+        items = [(json_to_uge.load_json(path), asm_symbol_from_path(path))
+                 for path in args.input_json]
+        asm = render_asm_bundle(items)
         args.output_asm.parent.mkdir(parents=True, exist_ok=True)
         args.output_asm.write_text(asm, encoding="utf-8", newline="\n")
     except Exception as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1
 
-    print(f"input: {args.input_json}")
+    print(f"input: {', '.join(str(path) for path in args.input_json)}")
     print(f"output: {args.output_asm}")
-    print(f"label: {label_base}")
+    print(f"labels: {', '.join(label for _, label in items)}")
     return 0
 
 
