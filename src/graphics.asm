@@ -163,10 +163,16 @@ Graphics_StagePlayfield::
     ld a, [wGamePlayfieldBoardRow]
     ld b, a
 .boardOffset:
+    ld a, [wGamePlayfieldBoardRow]
+    and a
+    jr z, .boardOffsetDone
+    ld b, a
+.boardOffsetLoop:
     ld de, BG_MAP_WIDTH
     add hl, de
     dec b
-    jr nz, .boardOffset
+    jr nz, .boardOffsetLoop
+.boardOffsetDone:
     ld a, [wBoardWidth]
     ld c, a
     ld a, TILE_CLOSED

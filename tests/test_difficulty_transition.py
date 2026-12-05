@@ -42,13 +42,14 @@ class DifficultyTransitionTests(unittest.TestCase):
         self.assertIn("and ~LCDCF_BG9C00", self.graphics.split("Graphics_DrawTitleScreen::", 1)[1].split("Graphics_UpdateTitleCursor::", 1)[0])
 
     def test_playfield_start_is_staged_in_primary_map(self):
-        self.assertIn("DEF PLAYFIELD_STAGE_DONE EQU 18", (ROOT / "include" / "graphics.inc").read_text())
+        self.assertIn("DEF PLAYFIELD_STAGE_DONE EQU $FF", (ROOT / "include" / "graphics.inc").read_text())
         stage = self.graphics.split("Graphics_StagePlayfield::", 1)[1].split("Graphics_DisableLCD::", 1)[0]
         self.assertIn("ld de, BG_MAP", stage)
         self.assertIn("call DrawStatusBar", stage)
         self.assertNotIn("call DrawClosedBoard", stage)
         self.assertIn("wGamePlayfieldBoardRow", stage)
         self.assertIn("call DrawBoardFrame", stage)
+        self.assertIn(".boardOffsetDone", stage)
         self.assertIn("and ~LCDCF_BG9C00", stage)
         self.assertIn("wGamePlayfieldStageRow", self.game)
 
