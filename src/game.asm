@@ -135,6 +135,10 @@ wGamePauseSelection::
     ds 1
 wGamePreviousPauseSelection::
     ds 1
+wGameTitleSelection::
+    ds 1
+wGameHowToPlay::
+    ds 1
 
 SECTION "Game", ROM0
 
@@ -173,6 +177,8 @@ Game_InitTitle::
     ld [wGamePaused], a
     ld [wGamePauseSelection], a
     ld [wGamePreviousPauseSelection], a
+    ld [wGameTitleSelection], a
+    ld [wGameHowToPlay], a
     inc a
     ld [wGameTitle], a
     ret
@@ -210,6 +216,8 @@ Game_Init::
     ld [wGamePaused], a
     ld [wGamePauseSelection], a
     ld [wGamePreviousPauseSelection], a
+    ld [wGameTitleSelection], a
+    ld [wGameHowToPlay], a
     ret
 
 Game_UpdateDisplay::
@@ -219,6 +227,9 @@ Game_UpdateDisplay::
 
     xor a
     ld [wGameTitleDrawPending], a
+    ld a, [wGameHowToPlay]
+    and a
+    jp nz, Graphics_DrawHowToPlayScreen
     jp Graphics_DrawTitleScreen
 
 .checkDifficultySelectDraw:
@@ -391,14 +402,42 @@ Game_UpdateEndMessage:
     ret
 
 Game_HandleInput::
+    ld a, [wGameHowToPlay]
+    and a
+    jr z, .checkTitle
+
+    ld a, [wJoyPressed]
+    and PAD_B
+    ret z
+    jp Game_ReturnToTitleFromHowToPlay
+
+.checkTitle:
     ld a, [wGameTitle]
     and a
     jr z, .checkEnded
 
     ld a, [wJoyPressed]
     and PAD_START
+    jp nz, Game_EnterDifficultySelectFromTitle
+
+    ld a, [wJoyPressed]
+    and PAD_UP | PAD_DOWN
+    jr z, .checkTitleConfirm
+    ld a, [wGameTitleSelection]
+    xor 1
+    ld [wGameTitleSelection], a
+    ld a, 1
+    ld [wGameTitleDrawPending], a
+    ret
+
+.checkTitleConfirm:
+    ld a, [wJoyPressed]
+    and PAD_A
     ret z
-    jp Game_EnterDifficultySelectFromTitle
+    ld a, [wGameTitleSelection]
+    and a
+    jp z, Game_EnterDifficultySelectFromTitle
+    jp Game_EnterHowToPlay
 
 .checkEnded:
     ld a, [wGameDifficultySelect]
@@ -920,6 +959,22 @@ Game_StartFromDifficultySelect:
     ret
 
 Game_ReturnToTitleFromDifficultySelect:
+    call Game_InitTitle
+    ld a, 1
+    ld [wGameTitleDrawPending], a
+    ret
+
+Game_EnterHowToPlay:
+    xor a
+    ld [wGameTitle], a
+    ld [wGameDifficultySelect], a
+    inc a
+    ld [wGameHowToPlay], a
+    ld a, 1
+    ld [wGameTitleDrawPending], a
+    ret
+
+Game_ReturnToTitleFromHowToPlay:
     call Game_InitTitle
     ld a, 1
     ld [wGameTitleDrawPending], a

@@ -1,0 +1,36 @@
+import re
+import unittest
+from pathlib import Path
+
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class HowToPlayTests(unittest.TestCase):
+    def setUp(self):
+        self.game = (ROOT / "src" / "game.asm").read_text(encoding="utf-8")
+        self.graphics = (ROOT / "src" / "graphics.asm").read_text(encoding="utf-8")
+        self.spec = (ROOT / "docs" / "game-spec.md").read_text(encoding="utf-8")
+
+    def test_title_defaults_to_start_and_keeps_start_shortcut(self):
+        init = self.game.split("Game_InitTitle::", 1)[1].split("Game_Init::", 1)[0]
+        self.assertIn("ld [wGameTitleSelection], a", init)
+        title = self.game.split(".checkTitle:", 1)[1].split(".checkEnded:", 1)[0]
+        self.assertIn("and PAD_START", title)
+        self.assertIn("jp nz, Game_EnterDifficultySelectFromTitle", title)
+
+    def test_how_to_has_bounded_text_and_no_bgm_restart(self):
+        self.assertIn("Game_EnterHowToPlay", self.game)
+        self.assertIn("Game_ReturnToTitleFromHowToPlay", self.game)
+        self.assertNotIn("Sound_PlayTitleBgm", self.game.split("Game_EnterHowToPlay:", 1)[1].split("Game_ReturnToTitleFromHowToPlay:", 1)[0])
+        self.assertIn("ld hl, HowToFlagText", self.graphics)
+        for line in re.findall(r"^HowTo[A-Za-z]+Text:\n((?:\s+db .*\n)+)", self.graphics, re.MULTILINE):
+            self.assertLessEqual(line.count("TILE_") + line.count("$FF"), 20)
+
+    def test_spec_records_menu_and_controls(self):
+        for phrase in ("START GAME", "HOW TO PLAY", "Bボタンでタイトルへ戻る", "周囲8マス"):
+            self.assertIn(phrase, self.spec)
+
+
+if __name__ == "__main__":
+    unittest.main()
