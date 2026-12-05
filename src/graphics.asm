@@ -289,15 +289,15 @@ Graphics_StageTitle::
     jr c, .clearTitle
     cp 19
     jr z, .logo
-    cp 20
-    jr z, .menu
-    cp 21
-    jr z, .copyright
-    cp 40
-    jr nc, .help
+    cp 22
+    jp z, .menu
+    cp 23
+    jp z, .copyright
+    cp 42
+    jp nc, .help
 .clearHelp:
     ld a, [wGameTitleStageRow]
-    sub 22
+    sub 24
     ld l, a
     ld h, 0
     rept 5
@@ -344,13 +344,36 @@ Graphics_StageTitle::
     ld [wGameTitleStageRow], a
     ret
 .logo:
-    call DrawTitleLogo
+    ld a, [wGameTitleStageRow]
+    cp 20
+    jr z, .logoRows23
+    cp 21
+    jr z, .logoRows45
+    ld hl, TitleMap
+    ld de, BG_MAP + TITLE_LOGO_BG_Y * BG_MAP_WIDTH + TITLE_LOGO_BG_X
+    ld b, 2
+    call DrawTitleLogoRows
     ld a, 20
+    jr .storeTitleStage
+.logoRows45:
+    ld hl, TitleMap + 4 * TITLE_LOGO_WIDTH
+    ld de, BG_MAP + (TITLE_LOGO_BG_Y + 4) * BG_MAP_WIDTH + TITLE_LOGO_BG_X
+    ld b, 2
+    call DrawTitleLogoRows
+    ld a, 22
+    jr .storeTitleStage
+.logoRows23:
+    ld hl, TitleMap + 2 * TITLE_LOGO_WIDTH
+    ld de, BG_MAP + (TITLE_LOGO_BG_Y + 2) * BG_MAP_WIDTH + TITLE_LOGO_BG_X
+    ld b, 2
+    call DrawTitleLogoRows
+    ld a, 21
+.storeTitleStage:
     ld [wGameTitleStageRow], a
     ret
 .menu:
     call DrawTitleMenu
-    ld a, 21
+    ld a, 23
     ld [wGameTitleStageRow], a
     ret
 .copyright:
@@ -358,11 +381,65 @@ Graphics_StageTitle::
     ldh a, [rLCDC]
     and ~LCDCF_BG9C00
     ldh [rLCDC], a
-    ld a, 22
+    ld a, 24
     ld [wGameTitleStageRow], a
     ret
 .help:
-    call DrawHowToPlayScreenAlt
+    ld a, [wGameTitleStageRow]
+    cp 42
+    jr nz, .helpPair2
+    ld hl, HowToPlayTitleText
+    ld de, BG_MAP_ALT + HOW_TO_TITLE_Y * BG_MAP_WIDTH + HOW_TO_TITLE_X
+    call DrawText
+    ld hl, HowToRuleText
+    ld de, BG_MAP_ALT + HOW_TO_RULE_Y * BG_MAP_WIDTH + HOW_TO_TEXT_X
+    call DrawText
+    jr .helpNext
+.helpPair2:
+    cp 43
+    jr nz, .helpPair3
+    ld hl, HowToNumberText
+    ld de, BG_MAP_ALT + HOW_TO_NUMBER_Y * BG_MAP_WIDTH + HOW_TO_TEXT_X
+    call DrawText
+    ld hl, HowToAroundText
+    ld de, BG_MAP_ALT + HOW_TO_AROUND_Y * BG_MAP_WIDTH + HOW_TO_TEXT_X
+    call DrawText
+    jr .helpNext
+.helpPair3:
+    cp 44
+    jr nz, .helpPair4
+    ld hl, HowToMineText
+    ld de, BG_MAP_ALT + HOW_TO_MINE_Y * BG_MAP_WIDTH + HOW_TO_TEXT_X
+    call DrawText
+    ld hl, HowToMoveText
+    ld de, BG_MAP_ALT + HOW_TO_MOVE_Y * BG_MAP_WIDTH + HOW_TO_TEXT_X
+    call DrawText
+    jr .helpNext
+.helpPair4:
+    cp 45
+    jr nz, .helpPair5
+    ld hl, HowToOpenText
+    ld de, BG_MAP_ALT + HOW_TO_OPEN_Y * BG_MAP_WIDTH + HOW_TO_TEXT_X
+    call DrawText
+    ld hl, HowToFlagText
+    ld de, BG_MAP_ALT + HOW_TO_FLAG_Y * BG_MAP_WIDTH + HOW_TO_TEXT_X
+    call DrawText
+    jr .helpNext
+.helpPair5:
+    cp 46
+    jr nz, .helpDone
+    ld hl, HowToStartText
+    ld de, BG_MAP_ALT + HOW_TO_START_Y * BG_MAP_WIDTH + HOW_TO_TEXT_X
+    call DrawText
+    ld hl, HowToBackText
+    ld de, BG_MAP_ALT + HOW_TO_BACK_Y * BG_MAP_WIDTH + HOW_TO_TEXT_X
+    call DrawText
+.helpNext:
+    ld a, [wGameTitleStageRow]
+    inc a
+    ld [wGameTitleStageRow], a
+    ret
+.helpDone:
     ld a, TITLE_STAGE_DONE
     ld [wGameTitleStageRow], a
     ret
@@ -578,6 +655,26 @@ DrawTitleLogo:
     ld hl, TitleMap
     ld de, BG_MAP + TITLE_LOGO_BG_Y * BG_MAP_WIDTH + TITLE_LOGO_BG_X
     ld b, TITLE_LOGO_HEIGHT
+.row:
+    ld c, TITLE_LOGO_WIDTH
+.column:
+    ld a, [hli]
+    add TILE_TITLE_BASE
+    ld [de], a
+    inc de
+    dec c
+    jr nz, .column
+    ld a, e
+    add BG_MAP_WIDTH - TITLE_LOGO_WIDTH
+    ld e, a
+    jr nc, .nextRow
+    inc d
+.nextRow:
+    dec b
+    jr nz, .row
+    ret
+
+DrawTitleLogoRows:
 .row:
     ld c, TITLE_LOGO_WIDTH
 .column:
