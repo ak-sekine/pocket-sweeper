@@ -13,7 +13,7 @@
       "initial_volume": 13,
       "envelope_direction": "down",
       "envelope_sweep": 4,
-      "clock_shift": 4,
+      "clock_shift": 8,
       "width_mode": "15bit",
       "divisor_code": 0,
       "length_enable": false
