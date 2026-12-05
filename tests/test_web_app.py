@@ -33,6 +33,7 @@ class WebAppContractTests(unittest.TestCase):
 
     def test_pages_paths_are_relative(self):
         html = (WEB / "index.html").read_text(encoding="utf-8")
+        self.assertIn('binjgb-simple.css?v=20261205-viewport-fit', html)
         for path in re.findall(r'(?:src|href)="([^"]+)"', html):
             self.assertFalse(path.startswith("/"), path)
 
