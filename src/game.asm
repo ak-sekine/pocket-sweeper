@@ -100,6 +100,8 @@ wGamePlayfieldBoardRow::
     ds 1
 wGamePauseStageRow::
     ds 1
+wGameTitleStageRow::
+    ds 1
 wGameDifficultyCursorDrawPending::
     ds 1
 wGamePauseDrawPending::
@@ -176,6 +178,7 @@ Game_InitTitle::
     ld [wGamePlayfieldStageRow], a
     ld [wGamePlayfieldBoardRow], a
     ld [wGamePauseStageRow], a
+    ld [wGameTitleStageRow], a
     xor a
     ld [wGameDifficultyCursorDrawPending], a
     ld [wGamePauseDrawPending], a
@@ -226,6 +229,7 @@ Game_Init::
     ld [wGamePlayfieldStageRow], a
     ld [wGamePlayfieldBoardRow], a
     ld [wGamePauseStageRow], a
+    ld [wGameTitleStageRow], a
     xor a
     ld [wGameDifficultyCursorDrawPending], a
     ld [wGamePauseDrawPending], a
@@ -261,6 +265,13 @@ Game_UpdateDisplay::
     ret
 
 .checkDifficultyStage:
+    ld a, [wGameTitleStageRow]
+    cp TITLE_STAGE_DONE
+    jr z, .checkPauseStageActual
+    call Graphics_StageTitle
+    ret
+
+.checkPauseStageActual:
     ld a, [wGamePauseStageRow]
     cp PAUSE_STAGE_DONE
     jr z, .checkDifficultyStageActual
@@ -472,6 +483,9 @@ Game_UpdateEndMessage:
     ret
 
 Game_HandleInput::
+    ld a, [wGameTitleStageRow]
+    cp TITLE_STAGE_DONE
+    ret nz
     ld a, [wGamePauseStageRow]
     cp PAUSE_STAGE_DONE
     ret nz
@@ -697,8 +711,9 @@ Game_RestartFromPause:
 Game_ReturnToTitleFromPause:
     call Game_InitTitle
     call Sound_PlayTitleBgm
-    ld a, 1
+    xor a
     ld [wGameTitleDrawPending], a
+    ld [wGameTitleStageRow], a
     ret
 
 Game_OpenWorkIndex:
