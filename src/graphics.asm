@@ -100,6 +100,8 @@ Graphics_StageDifficultySelect::
     ld a, [wGameDifficultyStageRow]
     inc a
     ld [wGameDifficultyStageRow], a
+    cp DIFFICULTY_STAGE_DONE
+    jr z, .finish
     dec b
     jr nz, .stageRows
 .finish:
