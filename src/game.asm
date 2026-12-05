@@ -867,6 +867,7 @@ Game_CheckClear:
 
 Game_TriggerClear:
     call Sound_StopBgm
+    call Sound_PlayClearBgm
     ld a, 1
     ld [wGameClear], a
 

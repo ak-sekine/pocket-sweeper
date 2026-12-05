@@ -11,11 +11,17 @@ class BgmSwitchResidualTests(unittest.TestCase):
         for label, descriptor in (
             ("Sound_PlayTestBgm::", "TestBgm"),
             ("Sound_PlayTitleBgm::", "bgm_title"),
+            ("Sound_PlayClearBgm::", "bgm_clear"),
         ):
             body = sound.split(label, 1)[1].split("ret", 1)[0]
             self.assertIn("call Sound_StopBgm", body)
             self.assertLess(body.index("call Sound_StopBgm"), body.index("call hUGE_init_v2"))
             self.assertIn(f"ld hl, {descriptor}", body)
+
+    def test_clear_stops_play_bgm_and_starts_one_shot_clear_song(self):
+        game = (ROOT / "src" / "game.asm").read_text(encoding="utf-8")
+        body = game.split("Game_TriggerClear:", 1)[1].split("Game_RestartAfterEnd:", 1)[0]
+        self.assertIn("call Sound_StopBgm\n    call Sound_PlayClearBgm", body)
 
     def test_difficulty_selection_does_not_restart_title_song(self):
         game = (ROOT / "src" / "game.asm").read_text(encoding="utf-8")
