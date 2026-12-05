@@ -231,6 +231,7 @@ jobs:
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
+          name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
           path: staging
       - name: Check main tip immediately before deploy
         env:
@@ -238,6 +239,8 @@ jobs:
         run: test "$(gh api repos/${{ github.repository }}/git/ref/heads/main --jq .object.sha)" = "${{ github.sha }}"
       - id: deployment
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Verify published source and ROM
         env:
           PAGE_URL: ${{ steps.deployment.outputs.page_url }}
