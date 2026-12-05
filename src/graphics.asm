@@ -56,6 +56,7 @@ Graphics_DrawHowToPlayScreen::
 
 Graphics_ShowTitleMap::
     call ClearOAM
+    call DrawTitleCursorUpdate
     ldh a, [rLCDC]
     and ~LCDCF_BG9C00
     ldh [rLCDC], a
@@ -188,39 +189,6 @@ DrawTitleScreen:
     call DrawTitleLogo
     call DrawTitleMenu
     jp DrawCopyrightText
-
-DrawHowToPlayScreen:
-    call ClearBGMap
-    ld hl, HowToPlayTitleText
-    ld de, BG_MAP + HOW_TO_TITLE_Y * BG_MAP_WIDTH + HOW_TO_TITLE_X
-    call DrawText
-    ld hl, HowToRuleText
-    ld de, BG_MAP + HOW_TO_RULE_Y * BG_MAP_WIDTH + HOW_TO_TEXT_X
-    call DrawText
-    ld hl, HowToNumberText
-    ld de, BG_MAP + HOW_TO_NUMBER_Y * BG_MAP_WIDTH + HOW_TO_TEXT_X
-    call DrawText
-    ld hl, HowToAroundText
-    ld de, BG_MAP + HOW_TO_AROUND_Y * BG_MAP_WIDTH + HOW_TO_TEXT_X
-    call DrawText
-    ld hl, HowToMineText
-    ld de, BG_MAP + HOW_TO_MINE_Y * BG_MAP_WIDTH + HOW_TO_TEXT_X
-    call DrawText
-    ld hl, HowToMoveText
-    ld de, BG_MAP + HOW_TO_MOVE_Y * BG_MAP_WIDTH + HOW_TO_TEXT_X
-    call DrawText
-    ld hl, HowToOpenText
-    ld de, BG_MAP + HOW_TO_OPEN_Y * BG_MAP_WIDTH + HOW_TO_TEXT_X
-    call DrawText
-    ld hl, HowToFlagText
-    ld de, BG_MAP + HOW_TO_FLAG_Y * BG_MAP_WIDTH + HOW_TO_TEXT_X
-    call DrawText
-    ld hl, HowToStartText
-    ld de, BG_MAP + HOW_TO_START_Y * BG_MAP_WIDTH + HOW_TO_TEXT_X
-    call DrawText
-    ld hl, HowToBackText
-    ld de, BG_MAP + HOW_TO_BACK_Y * BG_MAP_WIDTH + HOW_TO_TEXT_X
-    jp DrawText
 
 DrawHowToPlayScreenAlt:
     ld hl, HowToPlayTitleText

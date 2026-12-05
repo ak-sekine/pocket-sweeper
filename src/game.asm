@@ -239,7 +239,6 @@ Game_UpdateDisplay::
 
     xor a
     ld [wGameTitleDrawPending], a
-    ld [wGameTitleMapSwitchPending], a
     ld a, [wGameHowToPlay]
     and a
     jp nz, Graphics_DrawHowToPlayScreen
@@ -646,7 +645,6 @@ Game_ReturnToTitleFromPause:
     call Sound_PlayTitleBgm
     ld a, 1
     ld [wGameTitleDrawPending], a
-    ld [wGameTitleMapSwitchPending], a
     ret
 
 Game_OpenWorkIndex:
@@ -958,7 +956,6 @@ Game_ReturnToTitleAfterEnd:
     call Sound_PlayTitleBgm
     ld a, 1
     ld [wGameTitleDrawPending], a
-    ld [wGameTitleMapSwitchPending], a
     ret
 
 Game_EnterDifficultySelectFromTitle:
@@ -1004,6 +1001,8 @@ Game_EnterHowToPlay:
 
 Game_ReturnToTitleFromHowToPlay:
     call Game_InitTitle
+    ld a, 1
+    ld [wGamePreviousTitleSelection], a
     ld a, 1
     ld [wGameTitleDrawPending], a
     ld [wGameTitleMapSwitchPending], a
