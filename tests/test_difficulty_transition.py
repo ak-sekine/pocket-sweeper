@@ -46,7 +46,9 @@ class DifficultyTransitionTests(unittest.TestCase):
         stage = self.graphics.split("Graphics_StagePlayfield::", 1)[1].split("Graphics_DisableLCD::", 1)[0]
         self.assertIn("ld de, BG_MAP", stage)
         self.assertIn("call DrawStatusBar", stage)
-        self.assertIn("call DrawClosedBoard", stage)
+        self.assertNotIn("call DrawClosedBoard", stage)
+        self.assertIn("wGamePlayfieldBoardRow", stage)
+        self.assertIn("call DrawBoardFrame", stage)
         self.assertIn("and ~LCDCF_BG9C00", stage)
         self.assertIn("wGamePlayfieldStageRow", self.game)
 

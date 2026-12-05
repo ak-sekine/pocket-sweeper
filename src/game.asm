@@ -96,6 +96,8 @@ wGameDifficultyStageRow::
     ds 1
 wGamePlayfieldStageRow::
     ds 1
+wGamePlayfieldBoardRow::
+    ds 1
 wGameDifficultyCursorDrawPending::
     ds 1
 wGamePauseDrawPending::
@@ -170,6 +172,7 @@ Game_InitTitle::
     ld a, DIFFICULTY_STAGE_DONE
     ld [wGameDifficultyStageRow], a
     ld [wGamePlayfieldStageRow], a
+    ld [wGamePlayfieldBoardRow], a
     xor a
     ld [wGameDifficultyCursorDrawPending], a
     ld [wGamePauseDrawPending], a
@@ -218,6 +221,7 @@ Game_Init::
     ld a, DIFFICULTY_STAGE_DONE
     ld [wGameDifficultyStageRow], a
     ld [wGamePlayfieldStageRow], a
+    ld [wGamePlayfieldBoardRow], a
     xor a
     ld [wGameDifficultyCursorDrawPending], a
     ld [wGamePauseDrawPending], a
@@ -1017,6 +1021,7 @@ Game_StartFromDifficultySelect:
     xor a
     ld [wGameRestartDrawPending], a
     ld [wGamePlayfieldStageRow], a
+    ld [wGamePlayfieldBoardRow], a
     ret
 
 Game_ReturnToTitleFromDifficultySelect:

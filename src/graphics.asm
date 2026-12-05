@@ -115,11 +115,22 @@ Graphics_StageDifficultySelect::
 ; Build the initial playfield in the hidden $9800 map while the difficulty
 ; screen remains visible. Four rows are cleared per VBlank.
 Graphics_StagePlayfield::
+    ld a, [wGamePlayfieldStageRow]
+    cp 18
+    jr c, .clearRows
+    jr nz, .drawBoardRow
+    call DrawStatusBar
+    xor a
+    ld [wGamePlayfieldBoardRow], a
+    ld a, 19
+    ld [wGamePlayfieldStageRow], a
+    ret
+.clearRows:
     ld b, 4
 .stageRows:
     ld a, [wGamePlayfieldStageRow]
     cp PLAYFIELD_STAGE_DONE
-    jr z, .finish
+    jr z, .drawBoardRow
     ld l, a
     ld h, 0
     rept 5
@@ -138,13 +149,43 @@ Graphics_StagePlayfield::
     ld [wGamePlayfieldStageRow], a
     dec b
     jr nz, .stageRows
-.finish:
     ld a, [wGamePlayfieldStageRow]
-    cp PLAYFIELD_STAGE_DONE
-    ret nz
+    cp 18
+    jr nz, .drawBoardRow
     call DrawStatusBar
-    call DrawClosedBoard
+    xor a
+    ld [wGamePlayfieldBoardRow], a
+    ld a, 19
+    ld [wGamePlayfieldStageRow], a
+    ret
+.drawBoardRow:
+    call GetBoardBgAddress
+    ld a, [wGamePlayfieldBoardRow]
+    ld b, a
+.boardOffset:
+    ld de, BG_MAP_WIDTH
+    add hl, de
+    dec b
+    jr nz, .boardOffset
+    ld a, [wBoardWidth]
+    ld c, a
+    ld a, TILE_CLOSED
+.boardCells:
+    ld [hli], a
+    dec c
+    jr nz, .boardCells
+    ld a, [wGamePlayfieldBoardRow]
+    inc a
+    ld [wGamePlayfieldBoardRow], a
+    ld a, [wBoardHeight]
+    ld b, a
+    ld a, [wGamePlayfieldBoardRow]
+    cp b
+    ret nz
+    call DrawBoardFrame
     call ClearEndMessageRow
+    ld a, PLAYFIELD_STAGE_DONE
+    ld [wGamePlayfieldStageRow], a
     ldh a, [rLCDC]
     and ~LCDCF_BG9C00
     ldh [rLCDC], a
