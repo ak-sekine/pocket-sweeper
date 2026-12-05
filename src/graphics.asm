@@ -241,28 +241,28 @@ Graphics_StagePause::
     cp 18
     jr nz, .pauseFrame
     call Game_ClearPauseMenuAlt
-    inc a
+    ld a, 19
     ld [wGamePauseStageRow], a
     ret
 .pauseFrame:
     cp 19
     jr nz, .pauseResume
     call Game_DrawPauseFrameAlt
-    inc a
+    ld a, 20
     ld [wGamePauseStageRow], a
     ret
 .pauseResume:
     cp 20
     jr nz, .pauseRestart
     call Game_DrawPauseResumeAlt
-    inc a
+    ld a, 21
     ld [wGamePauseStageRow], a
     ret
 .pauseRestart:
     cp 21
     jr nz, .pauseTitle
     call Game_DrawPauseRestartAlt
-    inc a
+    ld a, 22
     ld [wGamePauseStageRow], a
     ret
 .pauseTitle:
