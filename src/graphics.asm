@@ -42,6 +42,9 @@ Graphics_DrawTitleScreen::
     call DrawTitleScreen
     jp EnableLCD
 
+Graphics_UpdateTitleCursor::
+    jp DrawTitleCursorUpdate
+
 Graphics_DrawHowToPlayScreen::
     call DisableLCD
     call LoadTiles
@@ -267,6 +270,29 @@ DrawTitleMenu:
     and a
     jr z, .draw
     ld hl, BG_MAP + TITLE_MENU_HOW_TO_Y * BG_MAP_WIDTH + TITLE_MENU_CURSOR_X
+.draw:
+    ld a, TILE_BLACK_RIGHT_TRIANGLE
+    ld [hl], a
+    ret
+
+DrawTitleCursorUpdate:
+    ld a, [wGamePreviousTitleSelection]
+    and a
+    jr z, .clearStart
+    ld hl, BG_MAP + TITLE_MENU_HOW_TO_Y * BG_MAP_WIDTH + TITLE_MENU_CURSOR_X
+    jr .clear
+.clearStart:
+    ld hl, BG_MAP + TITLE_MENU_START_Y * BG_MAP_WIDTH + TITLE_MENU_CURSOR_X
+.clear:
+    ld a, TILE_BLANK
+    ld [hl], a
+    ld a, [wGameTitleSelection]
+    and a
+    jr z, .drawStart
+    ld hl, BG_MAP + TITLE_MENU_HOW_TO_Y * BG_MAP_WIDTH + TITLE_MENU_CURSOR_X
+    jr .draw
+.drawStart:
+    ld hl, BG_MAP + TITLE_MENU_START_Y * BG_MAP_WIDTH + TITLE_MENU_CURSOR_X
 .draw:
     ld a, TILE_BLACK_RIGHT_TRIANGLE
     ld [hl], a

@@ -85,6 +85,8 @@ wGameRestartDrawPending::
     ds 1
 wGameTitleDrawPending::
     ds 1
+wGameTitleCursorDrawPending::
+    ds 1
 wGameDifficultySelectDrawPending::
     ds 1
 wGameDifficultyCursorDrawPending::
@@ -137,6 +139,8 @@ wGamePreviousPauseSelection::
     ds 1
 wGameTitleSelection::
     ds 1
+wGamePreviousTitleSelection::
+    ds 1
 wGameHowToPlay::
     ds 1
 
@@ -153,6 +157,7 @@ Game_InitTitle::
     ld [wGameClear], a
     ld [wGameRestartDrawPending], a
     ld [wGameTitleDrawPending], a
+    ld [wGameTitleCursorDrawPending], a
     ld [wGameDifficultySelectDrawPending], a
     ld [wGameDifficultyCursorDrawPending], a
     ld [wGamePauseDrawPending], a
@@ -178,6 +183,7 @@ Game_InitTitle::
     ld [wGamePauseSelection], a
     ld [wGamePreviousPauseSelection], a
     ld [wGameTitleSelection], a
+    ld [wGamePreviousTitleSelection], a
     ld [wGameHowToPlay], a
     inc a
     ld [wGameTitle], a
@@ -194,6 +200,7 @@ Game_Init::
     ld [wGameClear], a
     ld [wGameRestartDrawPending], a
     ld [wGameTitleDrawPending], a
+    ld [wGameTitleCursorDrawPending], a
     ld [wGameDifficultySelectDrawPending], a
     ld [wGameDifficultyCursorDrawPending], a
     ld [wGamePauseDrawPending], a
@@ -217,6 +224,7 @@ Game_Init::
     ld [wGamePauseSelection], a
     ld [wGamePreviousPauseSelection], a
     ld [wGameTitleSelection], a
+    ld [wGamePreviousTitleSelection], a
     ld [wGameHowToPlay], a
     ret
 
@@ -233,6 +241,15 @@ Game_UpdateDisplay::
     jp Graphics_DrawTitleScreen
 
 .checkDifficultySelectDraw:
+    ld a, [wGameTitleCursorDrawPending]
+    and a
+    jr z, .checkDifficultySelectDrawActual
+
+    xor a
+    ld [wGameTitleCursorDrawPending], a
+    jp Graphics_UpdateTitleCursor
+
+.checkDifficultySelectDrawActual:
     ld a, [wGameDifficultySelectDrawPending]
     and a
     jr z, .checkDifficultyCursorDraw
@@ -420,10 +437,11 @@ Game_HandleInput::
     and PAD_UP | PAD_DOWN
     jr z, .checkTitleConfirm
     ld a, [wGameTitleSelection]
+    ld [wGamePreviousTitleSelection], a
     xor 1
     ld [wGameTitleSelection], a
     ld a, 1
-    ld [wGameTitleDrawPending], a
+    ld [wGameTitleCursorDrawPending], a
     ret
 
 .checkTitleConfirm:
