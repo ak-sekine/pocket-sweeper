@@ -10,13 +10,15 @@ import json_to_sfx_asm  # noqa: E402
 
 
 class GameOverSfxContractTests(unittest.TestCase):
-    def test_game_over_asset_is_single_noise_cue_with_short_decay(self):
+    def test_game_over_asset_is_single_noise_cue_with_heavy_decay(self):
         data = json.loads((ROOT / "assets" / "se_game_over.json").read_text(encoding="utf-8"))
         self.assertEqual(data["type"], "sfx")
         self.assertEqual(data["priority"], 5)
         events = data["patterns"]["main"]["channels"]["noise"]
-        self.assertEqual(len(events), 2)
-        self.assertEqual(sum(event["length"] for event in events), 18)
+        self.assertEqual(len(events), 1)
+        self.assertEqual(sum(event["length"] for event in events), 30)
+        self.assertEqual(data["instruments"][0]["width_mode"], "15bit")
+        self.assertEqual(data["instruments"][0]["clock_shift"], 5)
         self.assertEqual(data["patterns"]["main"]["channels"]["pulse1"], [])
         self.assertEqual(data["patterns"]["main"]["channels"]["pulse2"], [])
         self.assertEqual(data["patterns"]["main"]["channels"]["wave"], [])

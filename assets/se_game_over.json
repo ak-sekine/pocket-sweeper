@@ -7,26 +7,13 @@
   "instruments": [
     {
       "id": 5,
-      "name": "explosion_hit",
+      "name": "explosion_doom",
       "channel": "noise",
-      "noise_length": 8,
-      "initial_volume": 13,
+      "noise_length": 36,
+      "initial_volume": 12,
       "envelope_direction": "down",
       "envelope_sweep": 1,
-      "clock_shift": 2,
-      "width_mode": "7bit",
-      "divisor_code": 0,
-      "length_enable": true
-    },
-    {
-      "id": 6,
-      "name": "explosion_tail",
-      "channel": "noise",
-      "noise_length": 20,
-      "initial_volume": 10,
-      "envelope_direction": "down",
-      "envelope_sweep": 2,
-      "clock_shift": 4,
+      "clock_shift": 5,
       "width_mode": "15bit",
       "divisor_code": 0,
       "length_enable": true
@@ -40,8 +27,7 @@
         "pulse2": [],
         "wave": [],
         "noise": [
-          { "note": "C3", "length": 4, "instrument": 5, "effect": null, "effect_param": null },
-          { "note": "C3", "length": 14, "instrument": 6, "effect": null, "effect_param": null }
+          { "note": "C3", "length": 30, "instrument": 5, "effect": null, "effect_param": null }
         ]
       }
     }
