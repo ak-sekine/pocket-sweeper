@@ -21,7 +21,9 @@ class SolaceTitleTransitionTests(unittest.TestCase):
         self.assertNotIn("Sound_StopBgm", back)
         self.assertNotIn("Sound_PlayTitleBgm", back)
 
-        self.assertIn("call Game_InitTitle\n    call Sound_PlayTitleBgm", main)
+        self.assertIn("call Game_InitTitle", main)
+        self.assertIn("call Sound_PlayTitleBgm", main)
+        self.assertLess(main.index("call Game_InitTitle"), main.index("call Sound_PlayTitleBgm"))
         self.assertIn("call Sound_PlayTestBgm", game.split("Game_StartFromDifficultySelect:", 1)[1])
 
     def test_actual_title_returns_restart_title_bgm(self):

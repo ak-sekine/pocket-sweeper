@@ -12,12 +12,12 @@ SECTION "Main", ROM0[$0150]
 Main::
     di
     ld sp, $DFFF
+    call Game_InitTitle
     call GraphicsInit
     call Input_Init
     call Sound_Init
     call Random_Init
     call Board_Init
-    call Game_InitTitle
     call Sound_PlayTitleBgm
     call WaitVBlank
     call Cursor_Init
