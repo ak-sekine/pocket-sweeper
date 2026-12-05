@@ -54,6 +54,10 @@ class BrowserSmokeTests(unittest.TestCase):
             self.assertLessEqual(box["x"] + box["width"], viewport["width"] + 1)
             self.assertLessEqual(box["y"] + box["height"], viewport["height"] + 1)
             self.assertAlmostEqual(box["width"] / box["height"], 160 / 144, delta=0.02)
+            info = page.locator("#web-info").bounding_box()
+            self.assertIsNotNone(info)
+            self.assertLessEqual(box["y"] + box["height"], info["y"] + 1,
+                                 "canvas overlaps build metadata/footer")
             if mobile:
                 controller = page.locator("#controller").bounding_box()
                 self.assertIsNotNone(controller)

@@ -74,6 +74,7 @@ const bEl = $('#controller_b');
 const aEl = $('#controller_a');
 const startupHintEl = $('#startup-hint');
 const canvasEl = $('#mainCanvas');
+const audioRetryEl = $('#audio-retry');
 
 window.__pocketSweeperStartup = { state: 'loading', audio: 'pending', emulatorStarted: false };
 let startupRequested = false;
@@ -679,12 +680,23 @@ class Emulator {
 
 class Audio {
   constructor(module, e, started) {
-    this.started = started;
+    this.started = !!started && !!Audio.ctx && Audio.ctx.state === 'running';
+    this.destroyed = false;
     this.module = module;
     this.buffer = makeWasmBuffer(
         this.module, this.module._get_audio_buffer_ptr(e),
         this.module._get_audio_buffer_capacity(e));
     this.startSec = 0;
+    this.boundStateChange = () => {
+      if (this.destroyed || !Audio.ctx) return;
+      if (Audio.ctx.state === 'running') {
+        this.started = true;
+        this.startSec = 0;
+        audioRetryEl.style.display = 'none';
+      }
+    };
+    if (Audio.ctx) Audio.ctx.addEventListener('statechange', this.boundStateChange);
+    if (Audio.ctx && !this.started) audioRetryEl.style.display = 'inline-block';
     this.resume();
 
   }
@@ -692,7 +704,7 @@ class Audio {
   get sampleRate() { return Audio.ctx ? Audio.ctx.sampleRate : 48000; }
 
   pushBuffer() {
-    if (!this.started) { return; }
+    if (!this.started || !Audio.ctx || Audio.ctx.state !== 'running') { return; }
     const nowSec = Audio.ctx.currentTime;
     const nowPlusLatency = nowSec + AUDIO_LATENCY_SEC;
     const volume = vm.volume;
@@ -725,17 +737,25 @@ class Audio {
   }
 
   resume() {
-    if (!this.started || !Audio.ctx) { return; }
-    Audio.ctx.resume();
+    if (!Audio.ctx) return Promise.resolve(false);
+    return Audio.ctx.resume().then(() => {
+      this.boundStateChange();
+      return this.started;
+    }).catch(() => false);
   }
 
   destroy() {
+    this.destroyed = true;
+    if (Audio.ctx) Audio.ctx.removeEventListener('statechange', this.boundStateChange);
     this.buffer = null;
     this.started = false;
   }
 }
 
 Audio.ctx = typeof AudioContext === 'undefined' ? null : new AudioContext;
+audioRetryEl.addEventListener('click', () => {
+  if (emulator && emulator.audio) emulator.audio.resume();
+});
 
 class Video {
   constructor(module, e, el) {
