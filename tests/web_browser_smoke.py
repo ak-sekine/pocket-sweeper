@@ -54,6 +54,12 @@ class BrowserSmokeTests(unittest.TestCase):
             self.assertLessEqual(box["x"] + box["width"], viewport["width"] + 1)
             self.assertLessEqual(box["y"] + box["height"], viewport["height"] + 1)
             self.assertAlmostEqual(box["width"] / box["height"], 160 / 144, delta=0.02)
+            if mobile:
+                controller = page.locator("#controller").bounding_box()
+                self.assertIsNotNone(controller)
+                self.assertGreater(controller["height"], 0)
+                self.assertLessEqual(box["y"] + box["height"], controller["y"] + 1,
+                                     "canvas overlaps the touch controller")
             self.assertGreater(page.locator("#mainCanvas").screenshot().__len__(), 100)
             image = Image.open(BytesIO(page.locator("#mainCanvas").screenshot())).convert("RGB")
             pixels = list(image.getdata())
