@@ -132,7 +132,7 @@ Graphics_StagePlayfield::
 .stageRows:
     ld a, [wGamePlayfieldStageRow]
     cp 18
-    jr z, .drawBoardRow
+    jr z, .clearDone
     ld l, a
     ld h, 0
     rept 5
@@ -153,7 +153,9 @@ Graphics_StagePlayfield::
     jr nz, .stageRows
     ld a, [wGamePlayfieldStageRow]
     cp 18
-    jr nz, .drawBoardRow
+    jr z, .clearDone
+    jr .drawBoardRow
+.clearDone:
     call DrawStatusBar
     xor a
     ld [wGamePlayfieldBoardRow], a
