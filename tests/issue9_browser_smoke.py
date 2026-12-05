@@ -12,7 +12,7 @@ SYM_PATH = Path(os.environ.get("POCKET_SWEEPER_SYM", "obj/pocket-sweeper.sym"))
 
 def symbols():
     result = {}
-    wanted = {"wBoard", "wMinesPlaced", "wGameDifficultySelect", "wGameCurrentDifficulty", "wGameDifficultyStageRow", "wGamePlayfieldStageRow", "wGamePauseStageRow", "wGamePauseSelection", "wGameTitleStageRow", "wGameTitleSelection",
+    wanted = {"wBoard", "wMinesPlaced", "wGameDifficultySelect", "wGameCurrentDifficulty", "wGameDifficultyStageRow", "wGamePlayfieldStageRow", "wGamePauseStageRow", "wGamePauseSelection", "wGameTitleStageRow", "wGameTitleSelection", "wGameTitle", "wGameHowToPlay",
               "wBoardWidth", "wBoardHeight", "wGameOver", "wGamePaused", "wCursorX", "wCursorY"}
     for line in SYM_PATH.read_text(encoding="utf-8").splitlines():
         match = re.match(r"^[0-9a-fA-F]{2}:([0-9a-fA-F]{4}) (\w+)$", line)
@@ -79,14 +79,25 @@ class Issue9BrowserSmoke(unittest.TestCase):
                 tap("Enter")
                 page.wait_for_function("(a) => window.eval('typeof emulator') === 'object' && window.eval('emulator').module._emulator_read_mem(window.eval('emulator').e, a) === 1", arg=s["wGameDifficultySelect"])
                 if name == "easy-center":
-                    tap("b")
+                    page.wait_for_function("(a) => window.eval('emulator').module._emulator_read_mem(window.eval('emulator').e, a) === 18", arg=s["wGameDifficultyStageRow"])
+                    tap("z")
                     page.wait_for_function("(a) => window.eval('emulator').module._emulator_read_mem(window.eval('emulator').e, a) === 255", arg=s["wGameTitleStageRow"])
+                    page.wait_for_function("(a) => window.eval('emulator').module._emulator_read_mem(window.eval('emulator').e, a) === 1", arg=s["wGameTitle"])
+                    page.wait_for_function("(a) => window.eval('emulator').module._emulator_read_mem(window.eval('emulator').e, a) === 0", arg=s["wGameDifficultySelect"])
+                    page.wait_for_function("() => (window.eval('emulator').module._emulator_read_mem(window.eval('emulator').e, 0xff40) & 8) === 0")
                     returned_title = read_map(0x9800)
                     for row in range(18):
                         for col in range(20):
                             self.assertEqual(returned_title[row * 32 + col], initial_title_map[row * 32 + col],
                                              f"difficulty B title differs at {col},{row}")
-                    tap("Enter")
+                    tap("ArrowDown")
+                    tap("start")
+                    page.wait_for_function("(a) => window.eval('emulator').module._emulator_read_mem(window.eval('emulator').e, a) === 1", arg=s["wGameHowToPlay"])
+                    page.wait_for_function("() => (window.eval('emulator').module._emulator_read_mem(window.eval('emulator').e, 0xff40) & 8) !== 0")
+                    tap("z")
+                    page.wait_for_function("(a) => window.eval('emulator').module._emulator_read_mem(window.eval('emulator').e, a) === 0", arg=s["wGameHowToPlay"])
+                    page.wait_for_function("() => (window.eval('emulator').module._emulator_read_mem(window.eval('emulator').e, 0xff40) & 8) === 0")
+                    tap("start")
                     page.wait_for_function("(a) => window.eval('emulator').module._emulator_read_mem(window.eval('emulator').e, a) === 1", arg=s["wGameDifficultySelect"])
                     page.wait_for_function("(a) => window.eval('emulator').module._emulator_read_mem(window.eval('emulator').e, a) === 18", arg=s["wGameDifficultyStageRow"])
                 for _ in range(difficulty):
