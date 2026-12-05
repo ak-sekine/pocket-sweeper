@@ -52,13 +52,6 @@ class HowToPlayTests(unittest.TestCase):
             values[row] = int(match.group(1))
         self.assertEqual(list(values.values()), [11, 12, 13, 14, 16])
 
-    def test_title_help_and_difficulty_transitions_keep_lcd_enabled(self):
-        graphics = (ROOT / "src" / "graphics.asm").read_text(encoding="utf-8")
-        for name in ("Graphics_DrawTitleScreen::", "Graphics_DrawHowToPlayScreen::", "Graphics_DrawDifficultySelectScreen::"):
-            body = graphics.split(name, 1)[1].split("Graphics_", 1)[0]
-            self.assertNotIn("DisableLCD", body)
-            self.assertNotIn("LoadTiles", body)
-
 
 if __name__ == "__main__":
     unittest.main()
