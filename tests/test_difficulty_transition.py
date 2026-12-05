@@ -1,0 +1,39 @@
+import unittest
+from pathlib import Path
+
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class DifficultyTransitionTests(unittest.TestCase):
+    def setUp(self):
+        self.game = (ROOT / "src" / "game.asm").read_text(encoding="utf-8")
+        self.graphics = (ROOT / "src" / "graphics.asm").read_text(encoding="utf-8")
+
+    def test_difficulty_map_is_staged_before_switch(self):
+        self.assertIn("DEF DIFFICULTY_STAGE_DONE EQU 18", (ROOT / "include" / "graphics.inc").read_text())
+        self.assertIn("call Graphics_StageDifficultySelect", self.game)
+        stage = self.graphics.split("Graphics_StageDifficultySelect::", 1)[1].split("Graphics_DisableLCD::", 1)[0]
+        self.assertIn("ld c, 20", stage)
+        self.assertIn("or LCDCF_BG9C00", stage)
+        self.assertLess(stage.index("DrawDifficultySelectScreenAlt"), stage.index("or LCDCF_BG9C00"))
+
+    def test_input_is_held_until_staging_finishes(self):
+        handle = self.game.split("Game_HandleInput::", 1)[1].split(".checkTitle:", 1)[0]
+        self.assertIn("cp DIFFICULTY_STAGE_DONE", handle)
+        self.assertIn("ret nz", handle)
+
+    def test_difficulty_cursor_follows_selected_map(self):
+        cursor = self.game.split("Game_GetDifficultyCursorAddress:", 1)[1]
+        self.assertIn("bit 3, a", cursor)
+        self.assertIn("BG_MAP_ALT + DIFFICULTY_EASY_Y", cursor)
+        self.assertIn("BG_MAP_ALT + DIFFICULTY_NORMAL_Y", cursor)
+        self.assertIn("BG_MAP_ALT + DIFFICULTY_HARD_Y", cursor)
+
+    def test_play_and_title_restore_primary_map(self):
+        self.assertIn("and ~LCDCF_BG9C00", self.graphics.split("Graphics_ResetPlayfieldLCDOff::", 1)[1].split("Graphics_DrawTitleScreen::", 1)[0])
+        self.assertIn("and ~LCDCF_BG9C00", self.graphics.split("Graphics_DrawTitleScreen::", 1)[1].split("Graphics_UpdateTitleCursor::", 1)[0])
+
+
+if __name__ == "__main__":
+    unittest.main()

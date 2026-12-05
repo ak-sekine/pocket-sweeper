@@ -35,13 +35,20 @@ Graphics_ResetPlayfieldLCDOff::
     call ClearBGMap
     call DrawStatusBar
     call DrawClosedBoard
-    jp ClearEndMessageRow
+    call ClearEndMessageRow
+    ldh a, [rLCDC]
+    and ~LCDCF_BG9C00
+    ldh [rLCDC], a
+    ret
 
 Graphics_DrawTitleScreen::
     call DisableLCD
     call LoadTiles
     call ClearOAM
     call DrawTitleScreen
+    ldh a, [rLCDC]
+    and ~LCDCF_BG9C00
+    ldh [rLCDC], a
     jp EnableLCD
 
 Graphics_UpdateTitleCursor::
@@ -68,6 +75,35 @@ Graphics_DrawDifficultySelectScreen::
     call ClearBGMap
     call DrawDifficultySelectScreen
     jp EnableLCD
+
+; Build the difficulty screen in the hidden $9C00 map, one visible row per
+; VBlank. The title remains visible until the final row is complete.
+Graphics_StageDifficultySelect::
+    ld a, [wGameDifficultyStageRow]
+    cp DIFFICULTY_STAGE_DONE
+    ret z
+    ld e, a
+    rept 5
+        add a
+    endr
+    ld l, a
+    ld h, HIGH(BG_MAP_ALT)
+    ld a, TILE_BLANK
+    ld c, 20
+.clearRow:
+    ld [hli], a
+    dec c
+    jr nz, .clearRow
+    ld a, e
+    inc a
+    ld [wGameDifficultyStageRow], a
+    cp DIFFICULTY_STAGE_DONE
+    ret nz
+    call DrawDifficultySelectScreenAlt
+    ldh a, [rLCDC]
+    or LCDCF_BG9C00
+    ldh [rLCDC], a
+    ret
 
 Graphics_DisableLCD::
     jp DisableLCD
@@ -254,6 +290,24 @@ DrawDifficultySelectScreen:
     call DrawText
 
     ld hl, BG_MAP + DIFFICULTY_EASY_Y * BG_MAP_WIDTH + DIFFICULTY_CURSOR_X
+    ld a, TILE_BLACK_RIGHT_TRIANGLE
+    ld [hl], a
+    ret
+
+DrawDifficultySelectScreenAlt:
+    ld hl, SelectLevelText
+    ld de, BG_MAP_ALT + DIFFICULTY_TITLE_Y * BG_MAP_WIDTH + DIFFICULTY_TITLE_X
+    call DrawText
+    ld hl, EasyText
+    ld de, BG_MAP_ALT + DIFFICULTY_EASY_Y * BG_MAP_WIDTH + DIFFICULTY_ITEM_X
+    call DrawText
+    ld hl, NormalText
+    ld de, BG_MAP_ALT + DIFFICULTY_NORMAL_Y * BG_MAP_WIDTH + DIFFICULTY_ITEM_X
+    call DrawText
+    ld hl, HardText
+    ld de, BG_MAP_ALT + DIFFICULTY_HARD_Y * BG_MAP_WIDTH + DIFFICULTY_ITEM_X
+    call DrawText
+    ld hl, BG_MAP_ALT + DIFFICULTY_EASY_Y * BG_MAP_WIDTH + DIFFICULTY_CURSOR_X
     ld a, TILE_BLACK_RIGHT_TRIANGLE
     ld [hl], a
     ret

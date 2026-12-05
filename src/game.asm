@@ -1,5 +1,6 @@
 INCLUDE "graphics.inc"
 INCLUDE "input.inc"
+INCLUDE "hardware.inc"
 
 DEF BOARD_QUEUE_CAPACITY EQU BOARD_MAX_CELLS
 DEF CELL_MINE_BIT    EQU 4
@@ -91,6 +92,8 @@ wGameTitleCursorDrawPending::
     ds 1
 wGameDifficultySelectDrawPending::
     ds 1
+wGameDifficultyStageRow::
+    ds 1
 wGameDifficultyCursorDrawPending::
     ds 1
 wGamePauseDrawPending::
@@ -162,6 +165,9 @@ Game_InitTitle::
     ld [wGameTitleMapSwitchPending], a
     ld [wGameTitleCursorDrawPending], a
     ld [wGameDifficultySelectDrawPending], a
+    ld a, DIFFICULTY_STAGE_DONE
+    ld [wGameDifficultyStageRow], a
+    xor a
     ld [wGameDifficultyCursorDrawPending], a
     ld [wGamePauseDrawPending], a
     ld [wGamePauseCursorDrawPending], a
@@ -206,6 +212,9 @@ Game_Init::
     ld [wGameTitleMapSwitchPending], a
     ld [wGameTitleCursorDrawPending], a
     ld [wGameDifficultySelectDrawPending], a
+    ld a, DIFFICULTY_STAGE_DONE
+    ld [wGameDifficultyStageRow], a
+    xor a
     ld [wGameDifficultyCursorDrawPending], a
     ld [wGamePauseDrawPending], a
     ld [wGamePauseCursorDrawPending], a
@@ -233,6 +242,13 @@ Game_Init::
     ret
 
 Game_UpdateDisplay::
+    ld a, [wGameDifficultyStageRow]
+    cp DIFFICULTY_STAGE_DONE
+    jr z, .checkTitleDraw
+    call Graphics_StageDifficultySelect
+    ret
+
+.checkTitleDraw:
     ld a, [wGameTitleDrawPending]
     and a
     jr z, .checkDifficultySelectDraw
@@ -267,7 +283,7 @@ Game_UpdateDisplay::
 
     xor a
     ld [wGameDifficultySelectDrawPending], a
-    jp Graphics_DrawDifficultySelectScreen
+    ret
 
 .checkDifficultyCursorDraw:
     ld a, [wGameDifficultyCursorDrawPending]
@@ -430,6 +446,9 @@ Game_UpdateEndMessage:
     ret
 
 Game_HandleInput::
+    ld a, [wGameDifficultyStageRow]
+    cp DIFFICULTY_STAGE_DONE
+    ret nz
     ld a, [wGameHowToPlay]
     and a
     jr z, .checkTitle
@@ -966,7 +985,9 @@ Game_EnterDifficultySelectFromTitle:
     ld [wGamePreviousDifficultySelection], a
     inc a
     ld [wGameDifficultySelect], a
+    xor a
     ld [wGameDifficultySelectDrawPending], a
+    ld [wGameDifficultyStageRow], a
     ret
 
 Game_StartFromDifficultySelect:
@@ -1319,12 +1340,24 @@ Game_GetDifficultyCursorAddress:
     cp DIFFICULTY_HARD
     jr z, .hard
     ld hl, BG_MAP + DIFFICULTY_EASY_Y * BG_MAP_WIDTH + DIFFICULTY_CURSOR_X
+    ldh a, [rLCDC]
+    bit 3, a
+    ret z
+    ld hl, BG_MAP_ALT + DIFFICULTY_EASY_Y * BG_MAP_WIDTH + DIFFICULTY_CURSOR_X
     ret
 .normal:
     ld hl, BG_MAP + DIFFICULTY_NORMAL_Y * BG_MAP_WIDTH + DIFFICULTY_CURSOR_X
+    ldh a, [rLCDC]
+    bit 3, a
+    ret z
+    ld hl, BG_MAP_ALT + DIFFICULTY_NORMAL_Y * BG_MAP_WIDTH + DIFFICULTY_CURSOR_X
     ret
 .hard:
     ld hl, BG_MAP + DIFFICULTY_HARD_Y * BG_MAP_WIDTH + DIFFICULTY_CURSOR_X
+    ldh a, [rLCDC]
+    bit 3, a
+    ret z
+    ld hl, BG_MAP_ALT + DIFFICULTY_HARD_Y * BG_MAP_WIDTH + DIFFICULTY_CURSOR_X
     ret
 
 Game_ClearPauseMenu:
