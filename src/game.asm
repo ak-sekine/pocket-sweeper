@@ -94,6 +94,8 @@ wGameDifficultySelectDrawPending::
     ds 1
 wGameDifficultyStageRow::
     ds 1
+wGamePlayfieldStageRow::
+    ds 1
 wGameDifficultyCursorDrawPending::
     ds 1
 wGamePauseDrawPending::
@@ -167,6 +169,7 @@ Game_InitTitle::
     ld [wGameDifficultySelectDrawPending], a
     ld a, DIFFICULTY_STAGE_DONE
     ld [wGameDifficultyStageRow], a
+    ld [wGamePlayfieldStageRow], a
     xor a
     ld [wGameDifficultyCursorDrawPending], a
     ld [wGamePauseDrawPending], a
@@ -214,6 +217,7 @@ Game_Init::
     ld [wGameDifficultySelectDrawPending], a
     ld a, DIFFICULTY_STAGE_DONE
     ld [wGameDifficultyStageRow], a
+    ld [wGamePlayfieldStageRow], a
     xor a
     ld [wGameDifficultyCursorDrawPending], a
     ld [wGamePauseDrawPending], a
@@ -242,6 +246,13 @@ Game_Init::
     ret
 
 Game_UpdateDisplay::
+    ld a, [wGamePlayfieldStageRow]
+    cp PLAYFIELD_STAGE_DONE
+    jr z, .checkDifficultyStage
+    call Graphics_StagePlayfield
+    ret
+
+.checkDifficultyStage:
     ld a, [wGameDifficultyStageRow]
     cp DIFFICULTY_STAGE_DONE
     jr z, .checkTitleDraw
@@ -446,6 +457,9 @@ Game_UpdateEndMessage:
     ret
 
 Game_HandleInput::
+    ld a, [wGamePlayfieldStageRow]
+    cp PLAYFIELD_STAGE_DONE
+    ret nz
     ld a, [wGameDifficultyStageRow]
     cp DIFFICULTY_STAGE_DONE
     ret nz
@@ -1000,8 +1014,9 @@ Game_StartFromDifficultySelect:
     call Board_Init
     call Cursor_ResetPosition
     call Sound_PlayTestBgm
-    ld a, 1
+    xor a
     ld [wGameRestartDrawPending], a
+    ld [wGamePlayfieldStageRow], a
     ret
 
 Game_ReturnToTitleFromDifficultySelect:

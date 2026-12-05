@@ -112,6 +112,44 @@ Graphics_StageDifficultySelect::
     ldh [rLCDC], a
     ret
 
+; Build the initial playfield in the hidden $9800 map while the difficulty
+; screen remains visible. Four rows are cleared per VBlank.
+Graphics_StagePlayfield::
+    ld b, 4
+.stageRows:
+    ld a, [wGamePlayfieldStageRow]
+    cp PLAYFIELD_STAGE_DONE
+    jr z, .finish
+    ld l, a
+    ld h, 0
+    rept 5
+        add hl, hl
+    endr
+    ld de, BG_MAP
+    add hl, de
+    ld a, TILE_BLANK
+    ld c, 20
+.clearRow:
+    ld [hli], a
+    dec c
+    jr nz, .clearRow
+    ld a, [wGamePlayfieldStageRow]
+    inc a
+    ld [wGamePlayfieldStageRow], a
+    dec b
+    jr nz, .stageRows
+.finish:
+    ld a, [wGamePlayfieldStageRow]
+    cp PLAYFIELD_STAGE_DONE
+    ret nz
+    call DrawStatusBar
+    call DrawClosedBoard
+    call ClearEndMessageRow
+    ldh a, [rLCDC]
+    and ~LCDCF_BG9C00
+    ldh [rLCDC], a
+    ret
+
 Graphics_DisableLCD::
     jp DisableLCD
 

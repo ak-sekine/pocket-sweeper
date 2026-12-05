@@ -41,6 +41,23 @@ class DifficultyTransitionTests(unittest.TestCase):
         self.assertIn("and ~LCDCF_BG9C00", self.graphics.split("Graphics_ResetPlayfieldLCDOff::", 1)[1].split("Graphics_DrawTitleScreen::", 1)[0])
         self.assertIn("and ~LCDCF_BG9C00", self.graphics.split("Graphics_DrawTitleScreen::", 1)[1].split("Graphics_UpdateTitleCursor::", 1)[0])
 
+    def test_playfield_start_is_staged_in_primary_map(self):
+        self.assertIn("DEF PLAYFIELD_STAGE_DONE EQU 18", (ROOT / "include" / "graphics.inc").read_text())
+        stage = self.graphics.split("Graphics_StagePlayfield::", 1)[1].split("Graphics_DisableLCD::", 1)[0]
+        self.assertIn("ld de, BG_MAP", stage)
+        self.assertIn("call DrawStatusBar", stage)
+        self.assertIn("call DrawClosedBoard", stage)
+        self.assertIn("and ~LCDCF_BG9C00", stage)
+        self.assertIn("wGamePlayfieldStageRow", self.game)
+
+    def test_start_input_and_cursor_are_gated_during_playfield_stage(self):
+        handle = self.game.split("Game_HandleInput::", 1)[1].split(".checkTitle:", 1)[0]
+        self.assertIn("wGamePlayfieldStageRow", handle)
+        cursor = (ROOT / "src" / "cursor.asm").read_text(encoding="utf-8")
+        sprite = cursor.split("Cursor_UpdateSprite::", 1)[1]
+        self.assertIn("wGamePlayfieldStageRow", sprite)
+        self.assertIn("Cursor_HideSprite", sprite)
+
 
 if __name__ == "__main__":
     unittest.main()

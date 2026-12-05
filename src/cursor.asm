@@ -110,6 +110,9 @@ Cursor_Update::
 ; OAM X is screen X + 8, and OAM Y is screen Y + 16.
 ; Call only while OAM is accessible, normally during VBlank.
 Cursor_UpdateSprite::
+    ld a, [wGamePlayfieldStageRow]
+    cp PLAYFIELD_STAGE_DONE
+    jp nz, Cursor_HideSprite
     call Game_IsTitle
     jp nz, Cursor_HideSprite
 
