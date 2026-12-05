@@ -965,9 +965,10 @@ Game_ReturnToTitleFromDifficultySelect:
     ret
 
 Game_EnterHowToPlay:
-    ld a, 1
-    ld [wGameTitle], a
+    xor a
     ld [wGameDifficultySelect], a
+    inc a
+    ld [wGameTitle], a
     ld [wGameHowToPlay], a
     ld a, 1
     ld [wGameTitleDrawPending], a

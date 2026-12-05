@@ -41,6 +41,15 @@ class HowToPlayTests(unittest.TestCase):
         for phrase in ("START GAME", "HOW TO PLAY", "Bボタンでタイトルへ戻る", "周囲8マス"):
             self.assertIn(phrase, self.spec)
 
+    def test_help_rows_do_not_overlap(self):
+        rows = ["HOW_TO_MOVE_Y", "HOW_TO_OPEN_Y", "HOW_TO_FLAG_Y", "HOW_TO_START_Y", "HOW_TO_BACK_Y"]
+        values = {}
+        for row in rows:
+            match = re.search(rf"DEF {row}\s+EQU\s+(\d+)", (ROOT / "include" / "graphics.inc").read_text())
+            self.assertIsNotNone(match)
+            values[row] = int(match.group(1))
+        self.assertEqual(list(values.values()), [11, 12, 13, 14, 16])
+
 
 if __name__ == "__main__":
     unittest.main()

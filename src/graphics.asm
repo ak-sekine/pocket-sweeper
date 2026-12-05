@@ -195,10 +195,10 @@ DrawHowToPlayScreen:
     ld de, BG_MAP + HOW_TO_MINE_Y * BG_MAP_WIDTH + HOW_TO_TEXT_X
     call DrawText
     ld hl, HowToMoveText
-    ld de, BG_MAP + HOW_TO_OPEN_Y * BG_MAP_WIDTH + HOW_TO_TEXT_X
+    ld de, BG_MAP + HOW_TO_MOVE_Y * BG_MAP_WIDTH + HOW_TO_TEXT_X
     call DrawText
     ld hl, HowToOpenText
-    ld de, BG_MAP + (HOW_TO_OPEN_Y + 1) * BG_MAP_WIDTH + HOW_TO_TEXT_X
+    ld de, BG_MAP + HOW_TO_OPEN_Y * BG_MAP_WIDTH + HOW_TO_TEXT_X
     call DrawText
     ld hl, HowToFlagText
     ld de, BG_MAP + HOW_TO_FLAG_Y * BG_MAP_WIDTH + HOW_TO_TEXT_X
@@ -451,17 +451,17 @@ StartGameText:
 
 HowToPlayMenuText:
     db TILE_LETTER_A + 'H' - 'A', TILE_LETTER_A + 'O' - 'A'
-    db TILE_LETTER_A + 'W' - 'A', TILE_BLANK
+    db TILE_LETTER_W, TILE_BLANK
     db TILE_LETTER_A + 'T' - 'A', TILE_LETTER_A + 'O' - 'A'
     db TILE_BLANK, TILE_LETTER_A + 'P' - 'A', TILE_LETTER_A + 'L' - 'A'
-    db TILE_LETTER_A + 'A' - 'A', TILE_LETTER_A + 'Y' - 'A', $FF
+    db TILE_LETTER_A + 'A' - 'A', TILE_LETTER_Y, $FF
 
 HowToPlayTitleText:
     db TILE_LETTER_A + 'H' - 'A', TILE_LETTER_A + 'O' - 'A'
-    db TILE_LETTER_A + 'W' - 'A', TILE_BLANK, TILE_LETTER_A + 'T' - 'A'
+    db TILE_LETTER_W, TILE_BLANK, TILE_LETTER_A + 'T' - 'A'
     db TILE_LETTER_A + 'O' - 'A', TILE_BLANK, TILE_LETTER_A + 'P' - 'A'
     db TILE_LETTER_A + 'L' - 'A', TILE_LETTER_A + 'A' - 'A'
-    db TILE_LETTER_A + 'Y' - 'A', $FF
+    db TILE_LETTER_Y, $FF
 HowToRuleText:
     db TILE_LETTER_A + 'O' - 'A', TILE_LETTER_A + 'P' - 'A'
     db TILE_LETTER_A + 'E' - 'A', TILE_LETTER_A + 'N' - 'A', TILE_BLANK
@@ -471,16 +471,16 @@ HowToRuleText:
     db TILE_LETTER_A + 'C' - 'A', TILE_LETTER_A + 'E' - 'A', TILE_LETTER_A + 'L' - 'A'
     db TILE_LETTER_A + 'L' - 'A', TILE_LETTER_A + 'S' - 'A', $FF
 HowToNumberText:
-    db TILE_LETTER_A + 'N' - 'A', TILE_LETTER_A + 'U' - 'A'
+    db TILE_LETTER_A + 'N' - 'A', TILE_LETTER_U
     db TILE_LETTER_A + 'M' - 'A', TILE_LETTER_A + 'B' - 'A', TILE_LETTER_A + 'E' - 'A'
     db TILE_LETTER_A + 'R' - 'A', TILE_LETTER_A + 'S' - 'A', TILE_BLANK
     db TILE_LETTER_A + 'S' - 'A', TILE_LETTER_A + 'H' - 'A', TILE_LETTER_A + 'O' - 'A'
-    db TILE_LETTER_A + 'W' - 'A', TILE_BLANK, TILE_LETTER_A + 'M' - 'A'
+    db TILE_LETTER_W, TILE_BLANK, TILE_LETTER_A + 'M' - 'A'
     db TILE_LETTER_A + 'I' - 'A', TILE_LETTER_A + 'N' - 'A', TILE_LETTER_A + 'E' - 'A'
     db TILE_LETTER_A + 'S' - 'A', $FF
 HowToAroundText:
     db TILE_LETTER_A + 'A' - 'A', TILE_LETTER_A + 'R' - 'A'
-    db TILE_LETTER_A + 'O' - 'A', TILE_LETTER_A + 'U' - 'A', TILE_LETTER_A + 'N' - 'A'
+    db TILE_LETTER_A + 'O' - 'A', TILE_LETTER_U, TILE_LETTER_A + 'N' - 'A'
     db TILE_LETTER_A + 'D' - 'A', TILE_BLANK, TILE_DIGIT_0 + 8, TILE_BLANK
     db TILE_LETTER_A + 'C' - 'A', TILE_LETTER_A + 'E' - 'A', TILE_LETTER_A + 'L' - 'A'
     db TILE_LETTER_A + 'L' - 'A', TILE_LETTER_A + 'S' - 'A', $FF
@@ -498,29 +498,30 @@ HowToOpenText:
 HowToMoveText:
     db TILE_LETTER_A + 'A' - 'A', TILE_LETTER_A + 'R' - 'A'
     db TILE_LETTER_A + 'R' - 'A', TILE_LETTER_A + 'O' - 'A'
-    db TILE_LETTER_A + 'W' - 'A', TILE_LETTER_A + 'S' - 'A', TILE_BLANK
+    db TILE_LETTER_W, TILE_LETTER_A + 'S' - 'A', TILE_BLANK
     db TILE_LETTER_A + 'M' - 'A', TILE_LETTER_A + 'O' - 'A'
-    db TILE_LETTER_A + 'V' - 'A', TILE_LETTER_A + 'E' - 'A', $FF
+    db TILE_LETTER_V, TILE_LETTER_A + 'E' - 'A', $FF
 HowToFlagText:
     db TILE_LETTER_A + 'B' - 'A', TILE_BLANK
     db TILE_LETTER_A + 'F' - 'A', TILE_LETTER_A + 'L' - 'A'
     db TILE_LETTER_A + 'A' - 'A', TILE_LETTER_A + 'G' - 'A', TILE_BLANK
-    db TILE_LETTER_A + 'U' - 'A', TILE_LETTER_A + 'N' - 'A'
+    db TILE_LETTER_U, TILE_LETTER_A + 'N' - 'A'
     db TILE_LETTER_A + 'F' - 'A', TILE_LETTER_A + 'L' - 'A'
     db TILE_LETTER_A + 'A' - 'A', TILE_LETTER_A + 'G' - 'A', $FF
 HowToStartText:
     db TILE_LETTER_A + 'S' - 'A', TILE_LETTER_A + 'T' - 'A'
     db TILE_LETTER_A + 'A' - 'A', TILE_LETTER_A + 'R' - 'A'
     db TILE_LETTER_A + 'T' - 'A', TILE_BLANK, TILE_LETTER_A + 'P' - 'A'
-    db TILE_LETTER_A + 'A' - 'A', TILE_LETTER_A + 'U' - 'A'
+    db TILE_LETTER_A + 'A' - 'A', TILE_LETTER_U
     db TILE_LETTER_A + 'S' - 'A', TILE_LETTER_A + 'E' - 'A', $FF
 HowToBackText:
     db TILE_LETTER_A + 'B' - 'A', TILE_BLANK
     db TILE_LETTER_A + 'R' - 'A', TILE_LETTER_A + 'E' - 'A'
-    db TILE_LETTER_A + 'T' - 'A', TILE_LETTER_A + 'U' - 'A'
+    db TILE_LETTER_A + 'T' - 'A', TILE_LETTER_U
     db TILE_LETTER_A + 'R' - 'A', TILE_LETTER_A + 'N' - 'A', TILE_BLANK
     db TILE_LETTER_A + 'T' - 'A', TILE_LETTER_A + 'I' - 'A'
-    db TILE_LETTER_A + 'T' - 'A', TILE_LETTER_A + 'L' - 'A', $FF
+    db TILE_LETTER_A + 'T' - 'A', TILE_LETTER_A + 'L' - 'A'
+    db TILE_LETTER_A + 'E' - 'A', $FF
 
 SelectLevelText:
     db TILE_LETTER_A + 'S' - 'A', TILE_LETTER_A + 'E' - 'A'
