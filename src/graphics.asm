@@ -76,12 +76,14 @@ Graphics_DrawDifficultySelectScreen::
     call DrawDifficultySelectScreen
     jp EnableLCD
 
-; Build the difficulty screen in the hidden $9C00 map, one visible row per
+; Build the difficulty screen in the hidden $9C00 map, six visible rows per
 ; VBlank. The title remains visible until the final row is complete.
 Graphics_StageDifficultySelect::
+    ld b, 6
+.stageRows:
     ld a, [wGameDifficultyStageRow]
     cp DIFFICULTY_STAGE_DONE
-    ret z
+    jr z, .finish
     ld e, a
     rept 5
         add a
@@ -97,6 +99,10 @@ Graphics_StageDifficultySelect::
     ld a, e
     inc a
     ld [wGameDifficultyStageRow], a
+    dec b
+    jr nz, .stageRows
+.finish:
+    ld a, [wGameDifficultyStageRow]
     cp DIFFICULTY_STAGE_DONE
     ret nz
     call DrawDifficultySelectScreenAlt
