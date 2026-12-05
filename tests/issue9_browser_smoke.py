@@ -82,6 +82,23 @@ class Issue9BrowserSmoke(unittest.TestCase):
                 self.assertEqual((read_memory()["width"], read_memory()["height"]), (width, height), name)
                 self.assertEqual(read_memory()["mines"], 0, name + " placed mines before first open")
 
+                if name == "easy-center":
+                    initial_map = read_map(0x9800)
+                    tap("Enter")
+                    page.wait_for_function("(a) => window.eval('emulator').module._emulator_read_mem(window.eval('emulator').e, a) === 1", arg=s["wGamePaused"])
+                    page.wait_for_function("(a) => window.eval('emulator').module._emulator_read_mem(window.eval('emulator').e, a) === 255", arg=s["wGamePauseStageRow"])
+                    page.wait_for_function("() => (window.eval('emulator').module._emulator_read_mem(window.eval('emulator').e, 0xff40) & 8) !== 0")
+                    initial_pause_map = read_map(0x9c00)
+                    self.assertEqual(initial_pause_map[6 * 32 + 1], 15, "initial pause top-left frame missing")
+                    self.assertEqual(initial_pause_map[6 * 32 + 19], 16, "initial pause top-right frame missing")
+                    self.assertEqual(initial_pause_map[12 * 32 + 1], 17, "initial pause bottom-left frame missing")
+                    self.assertEqual(initial_pause_map[12 * 32 + 19], 18, "initial pause bottom-right frame missing")
+                    self.assertEqual(initial_pause_map[8 * 32 + 10], 14, "initial pause interior background missing")
+                    tap("Enter")
+                    page.wait_for_function("(a) => window.eval('emulator').module._emulator_read_mem(window.eval('emulator').e, a) === 0", arg=s["wGamePaused"])
+                    page.wait_for_function("() => (window.eval('emulator').module._emulator_read_mem(window.eval('emulator').e, 0xff40) & 8) === 0")
+                    self.assertEqual(read_map(0x9800), initial_map, "initial resume changed the playfield map")
+
                 for _ in range(target_x):
                     tap("ArrowRight")
                 for _ in range(target_y):
