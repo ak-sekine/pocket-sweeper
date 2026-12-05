@@ -19,11 +19,21 @@ class HowToPlayTests(unittest.TestCase):
         self.assertIn("and PAD_START", title)
         self.assertIn("jp nz, Game_EnterDifficultySelectFromTitle", title)
 
+    def test_help_keeps_title_guard_for_cursor_and_does_not_move_board_cursor(self):
+        enter = self.game.split("Game_EnterHowToPlay:", 1)[1].split("Game_ReturnToTitleFromHowToPlay:", 1)[0]
+        self.assertIn("ld a, 1", enter)
+        self.assertIn("ld [wGameTitle], a", enter)
+        cursor = (ROOT / "src" / "cursor.asm").read_text(encoding="utf-8")
+        self.assertGreaterEqual(cursor.count("call Game_IsTitle"), 2)
+        self.assertIn("jp nz, Cursor_HideSprite", cursor)
+
     def test_how_to_has_bounded_text_and_no_bgm_restart(self):
         self.assertIn("Game_EnterHowToPlay", self.game)
         self.assertIn("Game_ReturnToTitleFromHowToPlay", self.game)
         self.assertNotIn("Sound_PlayTitleBgm", self.game.split("Game_EnterHowToPlay:", 1)[1].split("Game_ReturnToTitleFromHowToPlay:", 1)[0])
         self.assertIn("ld hl, HowToFlagText", self.graphics)
+        self.assertIn("HowToOpenText", self.graphics)
+        self.assertIn("ARROWS MOVE", self.spec)
         for line in re.findall(r"^HowTo[A-Za-z]+Text:\n((?:\s+db .*\n)+)", self.graphics, re.MULTILINE):
             self.assertLessEqual(line.count("TILE_") + line.count("$FF"), 20)
 

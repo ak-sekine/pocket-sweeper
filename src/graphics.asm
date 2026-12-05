@@ -194,8 +194,11 @@ DrawHowToPlayScreen:
     ld hl, HowToMineText
     ld de, BG_MAP + HOW_TO_MINE_Y * BG_MAP_WIDTH + HOW_TO_TEXT_X
     call DrawText
-    ld hl, HowToOpenText
+    ld hl, HowToMoveText
     ld de, BG_MAP + HOW_TO_OPEN_Y * BG_MAP_WIDTH + HOW_TO_TEXT_X
+    call DrawText
+    ld hl, HowToOpenText
+    ld de, BG_MAP + (HOW_TO_OPEN_Y + 1) * BG_MAP_WIDTH + HOW_TO_TEXT_X
     call DrawText
     ld hl, HowToFlagText
     ld de, BG_MAP + HOW_TO_FLAG_Y * BG_MAP_WIDTH + HOW_TO_TEXT_X
@@ -489,12 +492,15 @@ HowToMineText:
     db TILE_LETTER_A + 'L' - 'A', TILE_LETTER_A + 'O' - 'A'
     db TILE_LETTER_A + 'S' - 'A', TILE_LETTER_A + 'E' - 'A', $FF
 HowToOpenText:
-    db TILE_LETTER_A + 'A' - 'A', TILE_LETTER_A + 'R' - 'A'
-    db TILE_LETTER_A + 'R' - 'A', TILE_LETTER_A + 'O' - 'A'
-    db TILE_LETTER_A + 'W' - 'A', TILE_LETTER_A + 'S' - 'A', TILE_BLANK
     db TILE_LETTER_A + 'A' - 'A', TILE_BLANK
     db TILE_LETTER_A + 'O' - 'A', TILE_LETTER_A + 'P' - 'A'
     db TILE_LETTER_A + 'E' - 'A', TILE_LETTER_A + 'N' - 'A', $FF
+HowToMoveText:
+    db TILE_LETTER_A + 'A' - 'A', TILE_LETTER_A + 'R' - 'A'
+    db TILE_LETTER_A + 'R' - 'A', TILE_LETTER_A + 'O' - 'A'
+    db TILE_LETTER_A + 'W' - 'A', TILE_LETTER_A + 'S' - 'A', TILE_BLANK
+    db TILE_LETTER_A + 'M' - 'A', TILE_LETTER_A + 'O' - 'A'
+    db TILE_LETTER_A + 'V' - 'A', TILE_LETTER_A + 'E' - 'A', $FF
 HowToFlagText:
     db TILE_LETTER_A + 'B' - 'A', TILE_BLANK
     db TILE_LETTER_A + 'F' - 'A', TILE_LETTER_A + 'L' - 'A'
