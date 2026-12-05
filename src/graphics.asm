@@ -36,28 +36,23 @@ Graphics_ResetPlayfieldLCDOff::
     jp ClearEndMessageRow
 
 Graphics_DrawTitleScreen::
-    call DisableLCD
-    call LoadTiles
     call ClearOAM
     call DrawTitleScreen
-    jp EnableLCD
+    ret
 
 Graphics_UpdateTitleCursor::
     jp DrawTitleCursorUpdate
 
 Graphics_DrawHowToPlayScreen::
-    call DisableLCD
-    call LoadTiles
     call ClearOAM
     call DrawHowToPlayScreen
-    jp EnableLCD
+    ret
 
 Graphics_DrawDifficultySelectScreen::
-    call DisableLCD
     call ClearOAM
     call ClearBGMap
     call DrawDifficultySelectScreen
-    jp EnableLCD
+    ret
 
 Graphics_DisableLCD::
     jp DisableLCD
