@@ -1068,7 +1068,8 @@ Game_StartFromDifficultySelect:
 
 Game_ReturnToTitleFromDifficultySelect:
     call Game_InitTitle
-    ld a, 1
+    xor a
+    ld [wGameTitleStageRow], a
     ld [wGameTitleDrawPending], a
     ret
 
