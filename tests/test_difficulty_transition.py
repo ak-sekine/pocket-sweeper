@@ -18,6 +18,13 @@ class DifficultyTransitionTests(unittest.TestCase):
         self.assertIn("or LCDCF_BG9C00", stage)
         self.assertLess(stage.index("DrawDifficultySelectScreenAlt"), stage.index("or LCDCF_BG9C00"))
 
+    def test_staging_uses_16_bit_row_offsets(self):
+        stage = self.graphics.split("Graphics_StageDifficultySelect::", 1)[1].split("Graphics_DisableLCD::", 1)[0]
+        self.assertIn("rept 5", stage)
+        self.assertIn("add hl, hl", stage)
+        self.assertIn("ld de, BG_MAP_ALT", stage)
+        self.assertNotIn("ld h, HIGH(BG_MAP_ALT)", stage)
+
     def test_input_is_held_until_staging_finishes(self):
         handle = self.game.split("Game_HandleInput::", 1)[1].split(".checkTitle:", 1)[0]
         self.assertIn("cp DIFFICULTY_STAGE_DONE", handle)
