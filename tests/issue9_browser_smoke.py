@@ -12,7 +12,7 @@ SYM_PATH = Path(os.environ.get("POCKET_SWEEPER_SYM", "obj/pocket-sweeper.sym"))
 
 def symbols():
     result = {}
-    wanted = {"wBoard", "wMinesPlaced", "wGameDifficultySelect", "wGameCurrentDifficulty",
+    wanted = {"wBoard", "wMinesPlaced", "wGameDifficultySelect", "wGameCurrentDifficulty", "wGamePlayfieldStageRow",
               "wBoardWidth", "wBoardHeight", "wGameOver", "wGamePaused", "wCursorX", "wCursorY"}
     for line in SYM_PATH.read_text(encoding="utf-8").splitlines():
         match = re.match(r"^[0-9a-fA-F]{2}:([0-9a-fA-F]{4}) (\w+)$", line)
@@ -53,10 +53,11 @@ class Issue9BrowserSmoke(unittest.TestCase):
 
                 def read_memory():
                     addresses = [s["wMinesPlaced"], s["wGameDifficultySelect"], s["wGameCurrentDifficulty"],
+                                 s["wGamePlayfieldStageRow"],
                                  s["wBoardWidth"], s["wBoardHeight"], s["wGameOver"], s["wGamePaused"], s["wCursorX"], s["wCursorY"]]
                     values = page.evaluate("""(addresses) => { const em = window.eval('emulator');
                         return addresses.map((address) => em.module._emulator_read_mem(em.e, address) & 255); }""", addresses)
-                    return dict(zip(("mines", "difficulty_select", "difficulty", "width", "height", "game_over", "paused", "x", "y"), values))
+                    return dict(zip(("mines", "difficulty_select", "difficulty", "playfield_stage", "width", "height", "game_over", "paused", "x", "y"), values))
 
                 def tap(key):
                     page.keyboard.down(key)
@@ -70,6 +71,7 @@ class Issue9BrowserSmoke(unittest.TestCase):
                     tap("ArrowDown")
                 tap("x")
                 page.wait_for_function("(a) => window.eval('emulator').module._emulator_read_mem(window.eval('emulator').e, a) === 0", arg=s["wGameDifficultySelect"])
+                page.wait_for_function("(a) => window.eval('emulator').module._emulator_read_mem(window.eval('emulator').e, a) === 255", arg=s["wGamePlayfieldStageRow"])
                 self.assertEqual(read_memory()["difficulty"], difficulty, name)
                 self.assertEqual((read_memory()["width"], read_memory()["height"]), (width, height), name)
                 self.assertEqual(read_memory()["mines"], 0, name + " placed mines before first open")
