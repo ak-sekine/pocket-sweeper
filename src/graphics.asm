@@ -327,8 +327,8 @@ GetBoardBgAddress:
     ret
 
 BoardFrameTiles:
-    ; top-left: right edge plus bottom edge
-    db $01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$FE,$FF
+    ; top-left: one right/down corner pixel only
+    db $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$01
     ; top: bottom edge only
     db $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$FE,$FF
     ; left: right edge only

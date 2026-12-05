@@ -45,14 +45,23 @@ class BoardFrameTests(unittest.TestCase):
 
     def test_frame_data_contains_three_16_byte_tiles(self):
         data = self.graphics.split("BoardFrameTiles:", 1)[1].split("ClearEndMessageRow:", 1)[0]
-        values = re.findall(r"\$[0-9A-Fa-f]{2}", data)
+        values = [int(value, 16) for value in re.findall(r"\$([0-9A-Fa-f]{2})", data)]
         self.assertEqual(len(values), 48)
-        self.assertEqual(
-            values,
-            (["$01"] * 14 + ["$FE", "$FF"])
-            + (["$00"] * 14 + ["$FE", "$FF"])
-            + (["$01"] * 14 + ["$00", "$01"]),
-        )
+
+        def decode(tile):
+            pixels = []
+            for row in range(8):
+                low, high = tile[row * 2 : row * 2 + 2]
+                pixels.append([
+                    ((low >> (7 - x)) & 1) | (((high >> (7 - x)) & 1) << 1)
+                    for x in range(8)
+                ])
+            return pixels
+
+        corner, top, left = (decode(values[offset : offset + 16]) for offset in (0, 16, 32))
+        self.assertEqual([(x, y, corner[y][x]) for y in range(8) for x in range(8) if corner[y][x]], [(7, 7, 2)])
+        self.assertEqual([(x, y) for y in range(8) for x in range(8) if top[y][x]], [(x, 7) for x in range(8)])
+        self.assertEqual([(x, y) for y in range(8) for x in range(8) if left[y][x]], [(7, y) for y in range(8)])
 
 
 if __name__ == "__main__":
