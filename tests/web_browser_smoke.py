@@ -42,6 +42,10 @@ class BrowserSmokeTests(unittest.TestCase):
             page.locator("#mainCanvas").click(position={"x": 80, "y": 72})
             page.wait_for_function("window.__pocketSweeperStartup.state === 'started'")
             self.assertTrue(page.evaluate("window.__pocketSweeperStartup.emulatorStarted"))
+            if page.evaluate("!!window.__pocketSweeperAudio"):
+                page.wait_for_timeout(750)
+                if page.evaluate("window.__pocketSweeperAudio.contextState === 'running'"):
+                    self.assertIsInstance(page.evaluate("window.__pocketSweeperAudio.readLevel()"), int)
             page.wait_for_function("document.querySelector('#mainCanvas').toDataURL().length > 1000")
             page.wait_for_timeout(500)
 

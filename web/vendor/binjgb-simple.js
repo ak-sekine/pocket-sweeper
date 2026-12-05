@@ -687,11 +687,26 @@ class Audio {
         this.module, this.module._get_audio_buffer_ptr(e),
         this.module._get_audio_buffer_capacity(e));
     this.startSec = 0;
+    this.analyser = null;
+    if (Audio.ctx) {
+      this.analyser = Audio.ctx.createAnalyser();
+      this.analyser.fftSize = 256;
+      this.analyser.connect(Audio.ctx.destination);
+      window.__pocketSweeperAudio = {
+        contextState: Audio.ctx.state,
+        readLevel: () => {
+          const data = new Uint8Array(this.analyser.frequencyBinCount);
+          this.analyser.getByteTimeDomainData(data);
+          return Math.max(...data.map((value) => Math.abs(value - 128)));
+        },
+      };
+    }
     this.boundStateChange = () => {
       if (this.destroyed || !Audio.ctx) return;
       if (Audio.ctx.state === 'running') {
         this.started = true;
         this.startSec = 0;
+        if (window.__pocketSweeperAudio) window.__pocketSweeperAudio.contextState = 'running';
         audioRetryEl.style.display = 'none';
       }
     };
@@ -719,7 +734,7 @@ class Audio {
       }
       const bufferSource = Audio.ctx.createBufferSource();
       bufferSource.buffer = buffer;
-      bufferSource.connect(Audio.ctx.destination);
+      bufferSource.connect(this.analyser || Audio.ctx.destination);
       bufferSource.start(this.startSec);
       const bufferSec = AUDIO_FRAMES / this.sampleRate;
       this.startSec += bufferSec;
