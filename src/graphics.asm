@@ -760,11 +760,19 @@ DrawTitleMenu:
     ld hl, HowToPlayMenuText
     ld de, BG_MAP + TITLE_MENU_HOW_TO_Y * BG_MAP_WIDTH + TITLE_MENU_TEXT_X
     call DrawText
+    ld hl, PuzzleModeMenuText
+    ld de, BG_MAP + TITLE_MENU_PUZZLE_Y * BG_MAP_WIDTH + TITLE_MENU_TEXT_X
+    call DrawText
     ld hl, BG_MAP + TITLE_MENU_START_Y * BG_MAP_WIDTH + TITLE_MENU_CURSOR_X
     ld a, [wGameTitleSelection]
     and a
     jr z, .draw
+    cp 1
+    jr z, .drawPuzzle
     ld hl, BG_MAP + TITLE_MENU_HOW_TO_Y * BG_MAP_WIDTH + TITLE_MENU_CURSOR_X
+    jr .draw
+.drawPuzzle:
+    ld hl, BG_MAP + TITLE_MENU_PUZZLE_Y * BG_MAP_WIDTH + TITLE_MENU_CURSOR_X
 .draw:
     ld a, TILE_BLACK_RIGHT_TRIANGLE
     ld [hl], a
@@ -774,6 +782,11 @@ DrawTitleCursorUpdate:
     ld a, [wGamePreviousTitleSelection]
     and a
     jr z, .clearStart
+    cp 1
+    jr z, .clearHow
+    ld hl, BG_MAP + TITLE_MENU_PUZZLE_Y * BG_MAP_WIDTH + TITLE_MENU_CURSOR_X
+    jr .clear
+.clearHow:
     ld hl, BG_MAP + TITLE_MENU_HOW_TO_Y * BG_MAP_WIDTH + TITLE_MENU_CURSOR_X
     jr .clear
 .clearStart:
@@ -784,6 +797,11 @@ DrawTitleCursorUpdate:
     ld a, [wGameTitleSelection]
     and a
     jr z, .drawStart
+    cp 1
+    jr z, .drawHow
+    ld hl, BG_MAP + TITLE_MENU_PUZZLE_Y * BG_MAP_WIDTH + TITLE_MENU_CURSOR_X
+    jr .draw
+.drawHow:
     ld hl, BG_MAP + TITLE_MENU_HOW_TO_Y * BG_MAP_WIDTH + TITLE_MENU_CURSOR_X
     jr .draw
 .drawStart:
@@ -791,6 +809,64 @@ DrawTitleCursorUpdate:
 .draw:
     ld a, TILE_BLACK_RIGHT_TRIANGLE
     ld [hl], a
+    ret
+
+Graphics_DrawPuzzleSelectScreen::
+    call DisableLCD
+    call ClearBGMap
+    ld hl, PuzzleSelectTitleText
+    ld de, BG_MAP + 2 * BG_MAP_WIDTH + 4
+    call DrawText
+    ld hl, PuzzleNumberText
+    ld de, BG_MAP + 7 * BG_MAP_WIDTH + 7
+    call DrawText
+    ld a, [wPuzzleNumber]
+    ld b, a
+    xor a
+    ld [wGameWorkIndex], a
+    ; Draw the selected number as three decimal tiles.
+    ld a, b
+    cp 100
+    jr nz, .not100
+    ld a, TILE_DIGIT_0 + 1
+    ld [BG_MAP + 7 * BG_MAP_WIDTH + 7], a
+    xor a
+    ld [BG_MAP + 7 * BG_MAP_WIDTH + 8], a
+    ld a, TILE_DIGIT_0
+    ld [BG_MAP + 7 * BG_MAP_WIDTH + 9], a
+    jr .numberDone
+.not100:
+    ld hl, BG_MAP + 7 * BG_MAP_WIDTH + 7
+    xor a
+    ld [hli], a
+    ld c, 0
+    ld a, b
+.tens:
+    cp 10
+    jr c, .ones
+    sub 10
+    inc c
+    jr .tens
+.ones:
+    push af
+    ld a, c
+    add TILE_DIGIT_0
+    ld [hli], a
+    pop af
+    add TILE_DIGIT_0
+    ld [hl], a
+.numberDone:
+    ld hl, PuzzleSelectHelpText
+    ld de, BG_MAP + 12 * BG_MAP_WIDTH + 1
+    call DrawText
+    ld hl, BG_MAP + 14 * BG_MAP_WIDTH + 1
+    ld a, TILE_BLANK
+    ld b, 18
+.clearRow:
+    ld [hli], a
+    dec b
+    jr nz, .clearRow
+    call EnableLCD
     ret
 
 DrawCopyrightText:
@@ -976,6 +1052,32 @@ HowToPlayMenuText:
     db TILE_LETTER_A + 'T' - 'A', TILE_LETTER_A + 'O' - 'A'
     db TILE_BLANK, TILE_LETTER_A + 'P' - 'A', TILE_LETTER_A + 'L' - 'A'
     db TILE_LETTER_A + 'A' - 'A', TILE_LETTER_Y, $FF
+
+PuzzleModeMenuText:
+    db TILE_LETTER_A + 'P' - 'A', TILE_LETTER_A + 'U' - 'A'
+    db TILE_LETTER_A + 'Z' - 'A', TILE_LETTER_A + 'Z' - 'A'
+    db TILE_LETTER_A + 'L' - 'A', TILE_LETTER_A + 'E' - 'A'
+    db TILE_BLANK, TILE_LETTER_A + 'M' - 'A', TILE_LETTER_A + 'O' - 'A'
+    db TILE_LETTER_A + 'D' - 'A', TILE_LETTER_A + 'E' - 'A', $FF
+
+PuzzleSelectTitleText:
+    db TILE_LETTER_A + 'P' - 'A', TILE_LETTER_A + 'U' - 'A'
+    db TILE_LETTER_A + 'Z' - 'A', TILE_LETTER_A + 'Z' - 'A'
+    db TILE_LETTER_A + 'L' - 'A', TILE_LETTER_A + 'E' - 'A'
+    db TILE_BLANK, TILE_LETTER_A + 'S' - 'A', TILE_LETTER_A + 'E' - 'A'
+    db TILE_LETTER_A + 'L' - 'A', TILE_LETTER_A + 'E' - 'A', TILE_LETTER_A + 'C' - 'A'
+    db TILE_LETTER_A + 'T' - 'A', $FF
+PuzzleNumberText:
+    db TILE_LETTER_A + 'N' - 'A', TILE_LETTER_A + 'O' - 'A'
+    db TILE_BLANK, $FF
+PuzzleSelectHelpText:
+    db TILE_LETTER_A + 'U' - 'A', TILE_LETTER_A + 'P' - 'A', TILE_BLANK
+    db TILE_LETTER_A + 'D' - 'A', TILE_LETTER_A + 'N' - 'A', TILE_BLANK
+    db TILE_LETTER_A + 'L' - 'A', TILE_LETTER_A + 'R' - 'A', TILE_BLANK
+    db TILE_DIGIT_0 + 1, TILE_DIGIT_0, TILE_BLANK
+    db TILE_LETTER_A + 'A' - 'A', TILE_LETTER_A + 'S' - 'A', TILE_LETTER_A + 'T' - 'A'
+    db TILE_LETTER_A + 'A' - 'A', TILE_BLANK, TILE_LETTER_A + 'B' - 'A'
+    db TILE_LETTER_A + 'A' - 'A', TILE_LETTER_A + 'C' - 'A', TILE_LETTER_A + 'K' - 'A', $FF
 
 HowToPlayTitleText:
     db TILE_LETTER_A + 'H' - 'A', TILE_LETTER_A + 'O' - 'A'

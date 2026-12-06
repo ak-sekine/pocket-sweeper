@@ -45,6 +45,9 @@ DEF DIFFICULTY_HARD_WIDTH    EQU 10
 DEF DIFFICULTY_HARD_HEIGHT   EQU 10
 DEF DIFFICULTY_HARD_MINES    EQU 20
 DEF SCREEN_TILE_WIDTH        EQU 20
+DEF PUZZLE_MODE              EQU 1
+DEF PUZZLE_COUNT             EQU 100
+DEF PUZZLE_RECORD_SIZE       EQU 27
 
 SECTION "Game WRAM", WRAM0
 
@@ -158,6 +161,18 @@ wGamePreviousTitleSelection::
     ds 1
 wGameHowToPlay::
     ds 1
+wPuzzleMode::
+    ds 1
+wPuzzleSelect::
+    ds 1
+wPuzzleNumber::
+    ds 1
+wPuzzleLastStarted::
+    ds 1
+wPuzzleMineMask::
+    ds 13
+wPuzzleOpenMask::
+    ds 13
 
 SECTION "Game", ROM0
 
@@ -211,6 +226,8 @@ Game_InitTitle::
     ld [wGameTitleSelection], a
     ld [wGamePreviousTitleSelection], a
     ld [wGameHowToPlay], a
+    ld [wPuzzleMode], a
+    ld [wPuzzleSelect], a
     inc a
     ld [wGameTitle], a
     ret
@@ -263,6 +280,8 @@ Game_Init::
     ld [wGameTitleSelection], a
     ld [wGamePreviousTitleSelection], a
     ld [wGameHowToPlay], a
+    ld [wPuzzleMode], a
+    ld [wPuzzleSelect], a
     ret
 
 Game_UpdateDisplay::
@@ -294,6 +313,16 @@ Game_UpdateDisplay::
     ret
 
 .checkTitleDraw:
+    ld a, [wPuzzleSelect]
+    and a
+    jr z, .checkTitleDrawPending
+    ld a, [wGameTitleDrawPending]
+    and a
+    ret z
+    xor a
+    ld [wGameTitleDrawPending], a
+    jp Graphics_DrawPuzzleSelectScreen
+.checkTitleDrawPending:
     ld a, [wGameTitleDrawPending]
     and a
     jr z, .checkDifficultySelectDraw
@@ -505,7 +534,7 @@ Game_HandleInput::
     ret nz
     ld a, [wGameHowToPlay]
     and a
-    jr z, .checkTitle
+    jr z, .checkPuzzleSelect
 
     ld a, [wJoyPressed]
     and PAD_B
@@ -513,6 +542,12 @@ Game_HandleInput::
     ld a, SFX_CANCEL
     call Sound_PlaySfx
     jp Game_ReturnToTitleFromHowToPlay
+
+.checkPuzzleSelect:
+    ld a, [wPuzzleSelect]
+    and a
+    jr z, .checkTitle
+    jp Game_HandlePuzzleSelectInput
 
 .checkTitle:
     ld a, [wGameTitle]
@@ -524,7 +559,11 @@ Game_HandleInput::
     jr z, .checkTitleConfirm
     ld a, [wGameTitleSelection]
     ld [wGamePreviousTitleSelection], a
-    xor 1
+    inc a
+    cp 3
+    jr c, .storeTitleSelection
+    xor a
+.storeTitleSelection:
     ld [wGameTitleSelection], a
     ld a, 1
     ld [wGameTitleCursorDrawPending], a
@@ -539,9 +578,34 @@ Game_HandleInput::
     ld a, [wGameTitleSelection]
     and a
     jp z, Game_EnterDifficultySelectFromTitle
+    cp 1
+    jp z, Game_EnterPuzzleSelectFromTitle
     jp Game_EnterHowToPlay
 
 .checkEnded:
+    ld a, [wPuzzleMode]
+    and a
+    jr z, .checkDifficultyEnded
+    call Game_IsEnded
+    jr z, .handlePlaying
+    ld a, [wJoyPressed]
+    and PAD_B
+    jr z, .checkPuzzleResultConfirm
+    jp Game_EnterPuzzleSelect
+.checkPuzzleResultConfirm:
+    ld a, [wJoyPressed]
+    and PAD_A | PAD_START
+    ret z
+    ld a, [wGameClear]
+    and a
+    jp z, Game_StartPuzzle
+    ld a, [wPuzzleNumber]
+    cp PUZZLE_COUNT
+    jp z, Game_EnterPuzzleSelect
+    inc a
+    ld [wPuzzleNumber], a
+    jp Game_StartPuzzle
+.checkDifficultyEnded:
     ld a, [wGameDifficultySelect]
     and a
     jp nz, Game_HandleDifficultySelectInput
@@ -1079,6 +1143,228 @@ Game_EnterDifficultySelectFromTitle:
     xor a
     ld [wGameDifficultySelectDrawPending], a
     ld [wGameDifficultyStageRow], a
+    ret
+
+Game_EnterPuzzleSelectFromTitle:
+    ld a, [wPuzzleLastStarted]
+    and a
+    jr nz, .havePuzzle
+    inc a
+.havePuzzle:
+    ld [wPuzzleNumber], a
+Game_EnterPuzzleSelect:
+    xor a
+    ld [wGameTitle], a
+    ld [wGameDifficultySelect], a
+    ld [wGamePaused], a
+    inc a
+    ld [wPuzzleSelect], a
+    ld [wGameTitleDrawPending], a
+    ret
+
+Game_HandlePuzzleSelectInput:
+    ld a, [wJoyPressed]
+    and PAD_B
+    jr z, .puzzleDirections
+    jp Game_ReturnToTitleFromDifficultySelect
+.puzzleDirections:
+    ld a, [wJoyPressed]
+    and PAD_UP
+    jr z, .puzzleDown
+    ld a, [wPuzzleNumber]
+    cp 1
+    jr z, .puzzleStore
+    dec a
+    jr .puzzleStore
+.puzzleDown:
+    ld a, [wJoyPressed]
+    and PAD_DOWN
+    jr z, .puzzleLeft
+    ld a, [wPuzzleNumber]
+    cp PUZZLE_COUNT
+    jr z, .puzzleStore
+    inc a
+    jr .puzzleStore
+.puzzleLeft:
+    ld a, [wJoyPressed]
+    and PAD_LEFT
+    jr z, .puzzleRight
+    ld a, [wPuzzleNumber]
+    sub 10
+    jr nc, .puzzleStore
+    ld a, 1
+    jr .puzzleStore
+.puzzleRight:
+    ld a, [wJoyPressed]
+    and PAD_RIGHT
+    jr z, .puzzleConfirm
+    ld a, [wPuzzleNumber]
+    add 10
+    cp PUZZLE_COUNT + 1
+    jr c, .puzzleStore
+    ld a, PUZZLE_COUNT
+.puzzleStore:
+    ld [wPuzzleNumber], a
+    ld a, 1
+    ld [wGameTitleDrawPending], a
+    ret
+.puzzleConfirm:
+    ld a, [wJoyPressed]
+    and PAD_A | PAD_START
+    ret z
+    jp Game_StartPuzzle
+
+Game_StartPuzzle:
+    call Game_Init
+    ld a, PUZZLE_MODE
+    ld [wPuzzleMode], a
+    call Board_Init
+    call Game_LoadPuzzle
+    ; The packed open mask is part of the initial visible state.  Queue only
+    ; those cells; do not run the normal first-open/zero-chain path.
+    xor a
+    ld b, a
+.queueInitial:
+    ld a, [wBoardCellCount]
+    cp b
+    jr z, .initialQueued
+    ld a, b
+    ld [wGameWorkIndex], a
+    call Game_GetCellAddressForWorkIndex
+    bit CELL_OPENED_BIT, [hl]
+    jr z, .nextInitial
+    call Game_EnqueueDrawWorkIndexAuto
+.nextInitial:
+    inc b
+    jr .queueInitial
+.initialQueued:
+    ; Board_GenerateNumbers uses the normal runtime bookkeeping helper.  A
+    ; fixed puzzle always starts before the first player action.
+    xor a
+    ld [wGameElapsedSecondsLow], a
+    ld [wGameElapsedSecondsHigh], a
+    ld [wGameElapsedFrameCount], a
+    ld [wGameElapsedRunning], a
+    call Cursor_ResetPosition
+    ld a, [wPuzzleNumber]
+    ld [wPuzzleLastStarted], a
+    call Sound_PlayTestBgm
+    xor a
+    ld [wGameRestartDrawPending], a
+    ld [wGamePlayfieldStageRow], a
+    ld [wGamePlayfieldBoardRow], a
+    ret
+
+Game_LoadPuzzle:
+    ld a, [wPuzzleNumber]
+    dec a
+    ld b, a
+    ld hl, PuzzleDataStart + 4
+.recordOffset:
+    ld a, b
+    and a
+    jr z, .recordReady
+    ld de, PUZZLE_RECORD_SIZE
+    add hl, de
+    dec b
+    jr .recordOffset
+.recordReady:
+    ld a, [hli]
+    ld [wBoardWidth], a
+    ld [wBoardHeight], a
+    call Board_UpdateCellCount
+    ld de, wPuzzleMineMask
+    ld c, 26
+.copyMasks:
+    ld a, [hli]
+    ld [de], a
+    inc de
+    dec c
+    jr nz, .copyMasks
+    xor a
+    ld [wMineCount], a
+    ld hl, wBoard
+    ld b, 0
+.cells:
+    ld a, [wBoardCellCount]
+    cp b
+    jr z, .numbers
+    push bc
+    ld a, b
+    call Game_SetPuzzleCellFromMask
+    pop bc
+    inc b
+    jr .cells
+.numbers:
+    call Board_GenerateNumbers
+    ret
+
+Game_SetPuzzleCellFromMask:
+    ld [wGameWorkIndex], a
+    push af
+    push bc
+    ld c, a
+    srl a
+    srl a
+    srl a
+    ld e, a
+    ld d, 0
+    ld hl, wPuzzleMineMask
+    add hl, de
+    ld a, [hl]
+    ld b, a
+    ld a, c
+    and 7
+    ld c, a
+.mineShift:
+    ld a, c
+    and a
+    jr z, .mineBit
+    srl b
+    dec c
+    jr .mineShift
+.mineBit:
+    bit 0, b
+    jr z, .openMask
+    ld hl, wBoard
+    ld a, [wGameWorkIndex]
+    ld e, a
+    ld d, 0
+    add hl, de
+    set CELL_MINE_BIT, [hl]
+    ld a, [wMineCount]
+    inc a
+    ld [wMineCount], a
+.openMask:
+    ld a, [wGameWorkIndex]
+    srl a
+    srl a
+    srl a
+    ld e, a
+    ld d, 0
+    ld hl, wPuzzleOpenMask
+    add hl, de
+    ld a, [hl]
+    ld b, a
+    ld a, [wGameWorkIndex]
+    and 7
+    ld c, a
+.openShift:
+    ld a, c
+    and a
+    jr z, .openBit
+    srl b
+    dec c
+    jr .openShift
+.openBit:
+    bit 0, b
+    jr z, .done
+    ld a, [wGameWorkIndex]
+    call Game_GetCellAddressForWorkIndex
+    set CELL_OPENED_BIT, [hl]
+.done:
+    pop bc
+    pop af
     ret
 
 Game_StartFromDifficultySelect:

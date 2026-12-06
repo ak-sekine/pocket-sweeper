@@ -1,0 +1,51 @@
+import hashlib
+import pathlib
+import subprocess
+import unittest
+
+
+ROOT = pathlib.Path(__file__).parents[1]
+
+
+class PuzzleRuntimeTests(unittest.TestCase):
+    def test_packed_deck_is_the_approved_100_record_block(self):
+        out = ROOT / "obj" / "puzzles-runtime-test.bin"
+        if out.exists():
+            out.unlink()
+        subprocess.run(
+            ["python3", "tools/puzzle_tools.py", "pack", "assets/puzzles.json", str(out)],
+            cwd=ROOT,
+            check=True,
+            capture_output=True,
+            text=True,
+        )
+        try:
+            self.assertEqual(out.stat().st_size, 2704)
+            self.assertEqual(
+                hashlib.sha256(out.read_bytes()).hexdigest(),
+                "725b9c9abddb6ab797ad921f8947d18991c8eb461001bd56efa60c3d81e96cfb",
+            )
+        finally:
+            out.unlink(missing_ok=True)
+
+    def test_runtime_links_data_and_has_separate_puzzle_state(self):
+        game = (ROOT / "src" / "game.asm").read_text()
+        makefile = (ROOT / "Makefile").read_text()
+        puzzles = (ROOT / "src" / "puzzles.asm").read_text()
+        self.assertIn("wPuzzleLastStarted", game)
+        self.assertIn("Game_LoadPuzzle", game)
+        self.assertIn("Game_StartPuzzle", game)
+        self.assertIn("INCBIN \"obj/puzzles.bin\"", puzzles)
+        self.assertIn("$(PUZZLE_BIN): assets/puzzles.json", makefile)
+
+    def test_title_and_selector_contract_is_present(self):
+        graphics = (ROOT / "src" / "graphics.asm").read_text()
+        inc = (ROOT / "include" / "graphics.inc").read_text()
+        self.assertIn("Graphics_DrawPuzzleSelectScreen::", graphics)
+        self.assertIn("PuzzleModeMenuText:", graphics)
+        self.assertIn("TITLE_MENU_PUZZLE_Y", inc)
+        self.assertIn("and PAD_A | PAD_START", (ROOT / "src" / "game.asm").read_text())
+
+
+if __name__ == "__main__":
+    unittest.main()

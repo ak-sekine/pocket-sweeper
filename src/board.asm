@@ -52,7 +52,7 @@ ENDC
     jr nz, .clear
     ret
 
-Board_UpdateCellCount:
+Board_UpdateCellCount::
     ld a, [wBoardHeight]
     and a
     jr z, .zero
@@ -253,7 +253,7 @@ Board_IsSafeForFirstOpen:
     xor a
     ret
 
-Board_GenerateNumbers:
+Board_GenerateNumbers::
     ld hl, wBoard
     ld a, [wBoardCellCount]
     ld b, a

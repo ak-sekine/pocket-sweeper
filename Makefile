@@ -9,6 +9,7 @@ SOURCES := $(wildcard $(SRC_DIR)/*.asm)
 SFX_ASM := $(OBJ_DIR)/se_cursor_sfx.asm
 SFX_OBJECTS := $(patsubst $(OBJ_DIR)/%.asm,$(OBJ_DIR)/%.o,$(SFX_ASM))
 BGM_ASM := $(OBJ_DIR)/bgm_title.asm $(OBJ_DIR)/bgm_game.asm $(OBJ_DIR)/bgm_clear.asm
+PUZZLE_BIN := $(OBJ_DIR)/puzzles.bin
 BGM_OBJECTS := $(patsubst $(OBJ_DIR)/%.asm,$(OBJ_DIR)/%.o,$(BGM_ASM))
 OBJECTS := $(patsubst $(SRC_DIR)/%.asm,$(OBJ_DIR)/%.o,$(SOURCES)) $(SFX_OBJECTS) $(BGM_OBJECTS)
 
@@ -54,6 +55,11 @@ $(OBJ_DIR)/%.o: $(OBJ_DIR)/%.asm | $(OBJ_DIR)
 
 $(SFX_ASM): assets/se_cursor.json assets/se_game_over.json assets/se_decision.json assets/se_cancel.json assets/se_open.json assets/se_flag_on.json assets/se_flag_off.json tools/json_to_sfx_asm.py tools/json_to_uge.py | $(OBJ_DIR)
 	$(PYTHON) tools/json_to_sfx_asm.py assets/se_cursor.json assets/se_game_over.json assets/se_decision.json assets/se_cancel.json assets/se_open.json assets/se_flag_on.json assets/se_flag_off.json $@
+
+$(PUZZLE_BIN): assets/puzzles.json tools/puzzle_tools.py | $(OBJ_DIR)
+	$(PYTHON) tools/puzzle_tools.py pack assets/puzzles.json $@
+
+$(OBJ_DIR)/puzzles.o: $(PUZZLE_BIN)
 
 
 $(BGM_OBJECTS): $(INCLUDE_DIR)/hUGE.inc
