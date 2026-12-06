@@ -91,6 +91,7 @@ class Issue9BrowserSmoke(unittest.TestCase):
                             self.assertEqual(returned_title[row * 32 + col], initial_title_map[row * 32 + col],
                                              f"difficulty B title differs at {col},{row}")
                     tap("ArrowDown")
+                    tap("ArrowDown")
                     tap("Enter")
                     page.wait_for_function("(a) => window.eval('emulator').module._emulator_read_mem(window.eval('emulator').e, a) === 1", arg=s["wGameHowToPlay"])
                     page.wait_for_function("() => (window.eval('emulator').module._emulator_read_mem(window.eval('emulator').e, 0xff40) & 8) !== 0")

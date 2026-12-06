@@ -499,7 +499,12 @@ Game_UpdateEndMessage:
 
     ld a, [wGameMessageDrawIndex]
     cp GAME_OVER_TEXT_LEN
-    ret nc
+    jr c, .drawGameOverCharacter
+    ld a, [wPuzzleMode]
+    and a
+    ret z
+    jp Graphics_DrawPuzzleResultGuide
+.drawGameOverCharacter:
 
     ld c, a
     ld b, 0
@@ -522,7 +527,12 @@ Game_UpdateEndMessage:
 
     ld a, [wGameMessageDrawIndex]
     cp CLEAR_TEXT_LEN
-    ret nc
+    jr c, .drawClearCharacter
+    ld a, [wPuzzleMode]
+    and a
+    ret z
+    jp Graphics_DrawPuzzleResultGuide
+.drawClearCharacter:
 
     ld c, a
     ld b, 0

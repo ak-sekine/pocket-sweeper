@@ -76,6 +76,7 @@ class Issue24BrowserSmoke(unittest.TestCase):
 
             wait_value("wGameTitleStageRow", 255)
             tap("ArrowDown")
+            tap("x")
             wait_value("wPuzzleSelect", 1)
             self.assertEqual(read(s["wPuzzleNumber"]), 1)
 
@@ -121,6 +122,7 @@ class Issue24BrowserSmoke(unittest.TestCase):
                     tap("x")
                     wait_value("wGameTitleStageRow", 255)
                     tap("ArrowDown")
+                    tap("x")
                     wait_value("wPuzzleSelect", 1)
             browser.close()
 
