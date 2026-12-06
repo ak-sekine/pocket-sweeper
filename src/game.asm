@@ -1234,7 +1234,7 @@ Game_HandlePuzzleSelectInput:
     jr nz, .directionEdge
     ld a, [wJoyCurrent]
     and PAD_UP | PAD_DOWN | PAD_LEFT | PAD_RIGHT
-    jr z, .puzzleButton
+    jr z, .clearRepeatInput
     ld a, [wPuzzleRepeatCounter]
     inc a
     cp 8
@@ -1246,7 +1246,14 @@ Game_HandlePuzzleSelectInput:
     jr .directionReady
 .storeRepeatCounter:
     ld [wPuzzleRepeatCounter], a
-    ret
+    xor a
+    ld [wPuzzleRepeatInput], a
+    jr .puzzleButton
+.clearRepeatInput:
+    xor a
+    ld [wPuzzleRepeatCounter], a
+    ld [wPuzzleRepeatInput], a
+    jr .puzzleButton
 .directionEdge:
     xor a
     ld [wPuzzleRepeatCounter], a

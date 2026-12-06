@@ -122,6 +122,7 @@ class Issue24BrowserSmoke(unittest.TestCase):
                     # route before selecting the next fixed puzzle.
                     tap("Enter")
                     wait_value("wGamePaused", 1)
+                    wait_value("wGamePauseStageRow", 255)
                     tap("ArrowDown")
                     tap("ArrowDown")
                     tap("x")
