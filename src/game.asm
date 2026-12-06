@@ -171,6 +171,8 @@ wPuzzleRepeatCounter::
     ds 1
 wPuzzleRepeatInput::
     ds 1
+wPuzzleSelectStageRow::
+    ds 1
 wPuzzleNumber::
     ds 1
 wPuzzleLastStarted::
@@ -237,6 +239,8 @@ Game_InitTitle::
     ld [wPuzzleSelectDrawPending], a
     ld [wPuzzleRepeatCounter], a
     ld [wPuzzleRepeatInput], a
+    ld a, TITLE_STAGE_DONE
+    ld [wPuzzleSelectStageRow], a
     inc a
     ld [wGameTitle], a
     ret
@@ -294,6 +298,8 @@ Game_Init::
     ld [wPuzzleSelectDrawPending], a
     ld [wPuzzleRepeatCounter], a
     ld [wPuzzleRepeatInput], a
+    ld a, TITLE_STAGE_DONE
+    ld [wPuzzleSelectStageRow], a
     ret
 
 Game_UpdateDisplay::
@@ -328,19 +334,10 @@ Game_UpdateDisplay::
     ld a, [wPuzzleSelect]
     and a
     jr z, .checkTitleDrawPending
-    ld a, [wPuzzleSelectDrawPending]
-    and a
+    ld a, [wPuzzleSelectStageRow]
+    cp TITLE_STAGE_DONE
     ret z
-    cp 2
-    jr z, .drawPuzzleSelect
-    xor a
-    ld [wPuzzleSelectDrawPending], a
-    jp Graphics_UpdatePuzzleNumber
-.drawPuzzleSelect:
-    xor a
-    ld [wPuzzleSelectDrawPending], a
-    ld [wGameTitleDrawPending], a
-    jp Graphics_DrawPuzzleSelectScreen
+    jp Graphics_StagePuzzleSelect
 .checkTitleDrawPending:
     ld a, [wGameTitleDrawPending]
     and a
@@ -576,6 +573,9 @@ Game_HandleInput::
     ld a, [wPuzzleSelect]
     and a
     jr z, .checkTitle
+    ld a, [wPuzzleSelectStageRow]
+    cp TITLE_STAGE_DONE
+    ret nz
     jp Game_HandlePuzzleSelectInput
 
 .checkTitle:
@@ -1220,6 +1220,8 @@ Game_EnterPuzzleSelect:
     dec a
     ld [wPuzzleRepeatCounter], a
     ld [wPuzzleRepeatInput], a
+    xor a
+    ld [wPuzzleSelectStageRow], a
     ld [wGameTitleDrawPending], a
     ret
 

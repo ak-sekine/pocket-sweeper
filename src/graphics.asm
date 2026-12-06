@@ -1,6 +1,8 @@
 INCLUDE "hardware.inc"
 INCLUDE "graphics.inc"
 
+DEF PUZZLE_COUNT EQU 100
+
 SECTION "Graphics", ROM0
 
 GraphicsInit::
@@ -837,6 +839,53 @@ Graphics_DrawPuzzleSelectScreen::
     ldh [rLCDC], a
     ret
 
+Graphics_StagePuzzleSelect::
+    ld a, [wPuzzleSelectStageRow]
+    cp 18
+    jr nc, .drawText
+    ; Clear exactly one hidden-map row per frame, keeping the old screen
+    ; visible until the complete selector is ready.
+    ld l, a
+    ld h, 0
+    rept 5
+        add hl, hl
+    endr
+    ld de, BG_MAP_ALT
+    add hl, de
+    ld a, TILE_BLANK
+    ld c, 20
+.clearRow:
+    ld [hli], a
+    dec c
+    jr nz, .clearRow
+    ld a, [wPuzzleSelectStageRow]
+    inc a
+    ld [wPuzzleSelectStageRow], a
+    ret
+.drawText:
+    cp 18
+    jr nz, .finish
+    ld hl, PuzzleSelectTitleText
+    ld de, BG_MAP_ALT + 2 * BG_MAP_WIDTH + 4
+    call DrawText
+    ld a, 19
+    ld [wPuzzleSelectStageRow], a
+    ret
+.finish:
+    ld hl, PuzzleNumberText
+    ld de, BG_MAP_ALT + 7 * BG_MAP_WIDTH + 7
+    call DrawText
+    call Graphics_UpdatePuzzleNumber
+    ld hl, PuzzleSelectHelpText
+    ld de, BG_MAP_ALT + 12 * BG_MAP_WIDTH + 1
+    call DrawText
+    ldh a, [rLCDC]
+    or LCDCF_BG9C00
+    ldh [rLCDC], a
+    ld a, TITLE_STAGE_DONE
+    ld [wPuzzleSelectStageRow], a
+    ret
+
 Graphics_UpdatePuzzleNumber::
     ld a, [wPuzzleNumber]
     ld b, a
@@ -874,7 +923,20 @@ Graphics_UpdatePuzzleNumber::
     ret
 
 Graphics_DrawPuzzleResultGuide::
+    ld a, [wGameOver]
+    and a
+    jr nz, .retry
+    ld a, [wPuzzleNumber]
+    cp PUZZLE_COUNT
+    jr nz, .next
+    ld hl, PuzzleResultSelectGuideText
+    jr .draw
+.retry:
+    ld hl, PuzzleResultRetryGuideText
+    jr .draw
+.next:
     ld hl, PuzzleResultGuideText
+.draw:
     ld de, BG_MAP + 16 * BG_MAP_WIDTH + 2
     jp DrawText
 
@@ -1093,6 +1155,20 @@ PuzzleResultGuideText:
     db TILE_BLANK, TILE_LETTER_A + 'B' - 'A', TILE_BLANK
     db TILE_LETTER_A + 'S' - 'A', TILE_LETTER_A + 'E' - 'A', TILE_LETTER_A + 'L' - 'A'
     db TILE_LETTER_A + 'E' - 'A', TILE_LETTER_A + 'C' - 'A', TILE_LETTER_A + 'T' - 'A', $FF
+PuzzleResultRetryGuideText:
+    db TILE_LETTER_A + 'A' - 'A', TILE_BLANK, TILE_LETTER_A + 'R' - 'A'
+    db TILE_LETTER_A + 'E' - 'A', TILE_LETTER_A + 'T' - 'A', TILE_LETTER_A + 'R' - 'A'
+    db TILE_LETTER_A + 'Y' - 'A', TILE_BLANK, TILE_LETTER_A + 'B' - 'A'
+    db TILE_BLANK, TILE_LETTER_A + 'S' - 'A', TILE_LETTER_A + 'E' - 'A'
+    db TILE_LETTER_A + 'L' - 'A', TILE_LETTER_A + 'E' - 'A', TILE_LETTER_A + 'C' - 'A'
+    db TILE_LETTER_A + 'T' - 'A', $FF
+PuzzleResultSelectGuideText:
+    db TILE_LETTER_A + 'A' - 'A', TILE_BLANK, TILE_LETTER_A + 'S' - 'A'
+    db TILE_LETTER_A + 'E' - 'A', TILE_LETTER_A + 'L' - 'A', TILE_LETTER_A + 'E' - 'A'
+    db TILE_LETTER_A + 'C' - 'A', TILE_LETTER_A + 'T' - 'A', TILE_BLANK
+    db TILE_LETTER_A + 'B' - 'A', TILE_BLANK, TILE_LETTER_A + 'S' - 'A'
+    db TILE_LETTER_A + 'E' - 'A', TILE_LETTER_A + 'L' - 'A', TILE_LETTER_A + 'E' - 'A'
+    db TILE_LETTER_A + 'C' - 'A', TILE_LETTER_A + 'T' - 'A', $FF
 
 HowToPlayTitleText:
     db TILE_LETTER_A + 'H' - 'A', TILE_LETTER_A + 'O' - 'A'
