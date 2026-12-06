@@ -72,7 +72,7 @@ class Issue24BrowserSmoke(unittest.TestCase):
                 page.wait_for_timeout(80)
 
             def wait_value(name, value):
-                page.wait_for_function("(x) => { const e=window.eval('emulator'); return (e.module._emulator_read_mem(e.e,x[0])&255)===x[1]; }", [s[name], value])
+                page.wait_for_function("(x) => { const e=window.eval('emulator'); return (e.module._emulator_read_mem(e.e,x[0])&255)===x[1]; }", arg=[s[name], value])
 
             wait_value("wGameTitleStageRow", 255)
             tap("ArrowDown")
