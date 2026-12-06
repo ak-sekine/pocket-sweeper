@@ -20,6 +20,23 @@ Issue #7に正本切替成立記録と実際の進捗更新再開日時の両方
 * 各種アセット生成
 * その他の開発補助ツール
 
+## 固定パズルデータツール
+
+`puzzle_tools.py` はIssue #21で確定したJSON v1とROM形式を検証する。実100問の正本やゲーム実装を生成するものではない。
+
+```bash
+python3 tools/puzzle_tools.py validate assets/puzzles.json
+python3 tools/puzzle_tools.py pack assets/puzzles.json /tmp/puzzles.pz
+python3 tools/puzzle_tools.py unpack /tmp/puzzles.pz /tmp/puzzles-roundtrip.json
+python3 tools/puzzle_tools.py evaluate assets/puzzles.json --max-models 100000
+```
+
+`pack` は検証成功後だけ一時ファイルから出力を置換し、不正入力では非0終了して利用可能な出力を残さない。`unpack` は `PZ 01 64`、2704バイト、27バイトレコード、LSB先行の行順マスク、端数ビットを検査する。JSONでは未知キー・重複キー、型・範囲・座標・ID・初期開封の異常を拒否する。
+
+`evaluate` は開始時の初期開封セルから数字制約と総地雷数を使い、全許容配置に共通する安全セル・地雷セルだけを確定する。真の地雷配置は、確定安全セルを開いたときの数字をシミュレーションするためだけに使う。推論不足、曖昧さ、モデル探索上限は合格にせず、それぞれ `ambiguous` または `unknown` として報告する。出力の `relative_score` は手数・確定地雷数・最大モデル数から計算する候補整理用の暫定指標で、実際の難易度順や採用判断ではない。
+
+正常・異常・境界fixtureは `tests/test_puzzle_tools.py` が一時的に生成するテスト用データであり、実100問ではない。100問の推測不要性、難易度順、実ROM容量・単一バンク収容、#24の実リンクは後続作業で検証する。
+
 ---
 
 # 開発環境
