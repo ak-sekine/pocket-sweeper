@@ -13,7 +13,11 @@ from tools.puzzle_tools import evaluate
 
 SIZE = (8, 9, 10)
 SEED = 230023
-MIN_SIMILARITY_DISTANCE = 0.08
+MIN_SIMILARITY_DISTANCE = 0.075
+LAYERS = ((1, 5, (8,), (1, 16), 2, 10),
+          (6, 30, (8,), (15, 40), 11, 40),
+          (31, 65, (8, 9), (25, 55), 41, 60),
+          (66, 100, (9, 10), (35, 60), 61, 90))
 
 
 def transforms(cells, n):
@@ -51,60 +55,82 @@ def canonical(puzzle):
     return min(pairs)
 
 
+def symmetry_distance(left, right):
+    if left["width"] != right["width"]:
+        return 1.0
+    left_variants = []
+    right_mines = {tuple(c) for c in right["mines"]}
+    right_open = {tuple(c) for c in right["initially_open"]}
+    for flip in (False, True):
+        for turns in range(4):
+            def apply(cells):
+                out = []
+                for x, y in cells:
+                    if flip:
+                        x = left["width"] - 1 - x
+                    for _ in range(turns):
+                        x, y = left["width"] - 1 - y, x
+                    out.append((x, y))
+                return set(out)
+            left_variants.append((apply(left["mines"]), apply(left["initially_open"])))
+    return min((len(mines ^ right_mines) + len(opened ^ right_open)) /
+               (2 * left["width"] ** 2) for mines, opened in left_variants)
+
+
 def canonical_mines(puzzle):
     n = puzzle["width"]
     return min(transforms([tuple(c) for c in puzzle["mines"]], n))
 
 
-def candidate(rng, index):
-    n = rng.choice(SIZE)
+def candidate(rng, index, sizes, hidden_range, allow_high_open=False):
+    n = rng.choice(sizes)
     cells = [(x, y) for y in range(n) for x in range(n)]
     mine_count = 1 + rng.randrange(min(15, n * n // 4))
     mines = set(rng.sample(cells, mine_count))
     safe = [cell for cell in cells if cell not in mines]
-    minimum_hidden = max(1, len(safe) - int(n * n * 0.55))
-    hidden_count = rng.randint(minimum_hidden, min(60, len(safe) - 1))
+    minimum_hidden = 1 if allow_high_open else max(1, len(safe) - int(n * n * 0.55))
+    lower = max(minimum_hidden, hidden_range[0]); upper = min(hidden_range[1], len(safe) - 1)
+    if lower > upper:
+        return None
+    hidden_count = rng.randint(lower, upper)
     hidden = set(rng.sample(safe, hidden_count))
+    if len(safe) - hidden_count < n:
+        return None
+    row_order = lambda cell: (cell[1], cell[0])
     return {"id": index, "width": n, "height": n,
-            "mines": [list(cell) for cell in sorted(mines)],
-            "initially_open": [list(cell) for cell in safe if cell not in hidden]}
+            "mines": [list(cell) for cell in sorted(mines, key=row_order)],
+            "initially_open": [list(cell) for cell in sorted((cell for cell in safe if cell not in hidden), key=row_order)]}
 
 
 def generate() -> dict:
     rng = random.Random(SEED)
-    candidates = []
     seen = set()
-    for index in range(1, 10001):
-        puzzle = candidate(rng, index)
-        result = evaluate(puzzle)
-        if result["status"] != "pass":
-            continue
-        score = result["relative_score"]
-        key = canonical(puzzle)
-        if key in seen:
-            continue
-        candidates.append((score, index, puzzle, result, key, canonical_mines(puzzle)))
-        seen.add(key)
-        if len(candidates) >= 500:
-            break
     selected = []
     mine_keys = set()
-    for cand in sorted(candidates, key=lambda item: (item[0], item[1])):
-        score, _, puzzle, _, key, mine_key = cand
-        if mine_key in mine_keys:
-            continue
-        same_size = [item[2] for item in selected if item[2]["width"] == puzzle["width"]]
-        too_close = any((len(set(map(tuple, puzzle["mines"])) ^ set(map(tuple, other["mines"]))) +
-                        len(set(map(tuple, puzzle["initially_open"])) ^ set(map(tuple, other["initially_open"])))) /
-                       (2 * puzzle["width"] ** 2) < MIN_SIMILARITY_DISTANCE for other in same_size)
-        if too_close and len(selected) >= 5:
-            continue
-        selected.append(cand)
-        mine_keys.add(mine_key)
-        if len(selected) == 100:
-            break
-    if len(selected) != 100:
-        raise RuntimeError(f"fixed seed produced only {len(selected)} sufficiently distinct candidates")
+    for start_id, end_id, sizes, hidden_range, score_low, score_high in LAYERS:
+        layer = []
+        for index in range(1, 5001):
+            puzzle = candidate(rng, index, sizes, hidden_range, start_id == 1)
+            if puzzle is None:
+                continue
+            result = evaluate(puzzle)
+            score = result.get("relative_score")
+            if result["status"] != "pass" or score is None or not score_low <= score <= score_high:
+                continue
+            key = canonical(puzzle); mine_key = canonical_mines(puzzle)
+            if key in seen or mine_key in mine_keys:
+                continue
+            same_size = [item[2] for item in selected + layer if item[2]["width"] == puzzle["width"]]
+            too_close = any(symmetry_distance(puzzle, other) < MIN_SIMILARITY_DISTANCE for other in same_size)
+            if too_close and start_id > 5:
+                continue
+            layer.append((score, index, puzzle, result, key, mine_key)); seen.add(key); mine_keys.add(mine_key)
+            if len(layer) == end_id - start_id + 1:
+                break
+        if len(layer) != end_id - start_id + 1:
+            raise RuntimeError(f"fixed seed could not fill layer {start_id}-{end_id}: {len(layer)}")
+        layer.sort(key=lambda item: (item[0], item[1]))
+        selected.extend(layer)
     for puzzle_id, (_, _, puzzle, _, _, _) in enumerate(selected, 1):
         puzzle["id"] = puzzle_id
     return {"version": 1, "puzzles": [item[2] for item in selected]}

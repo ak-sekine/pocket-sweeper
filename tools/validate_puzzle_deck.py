@@ -9,8 +9,8 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from tools.generate_puzzles import canonical, canonical_mines
-from tools.puzzle_tools import check_all, pack, validate_data
+from tools.generate_puzzles import canonical, canonical_mines, symmetry_distance
+from tools.puzzle_tools import check_all, load_json, pack, validate_data
 
 
 def main() -> int:
@@ -18,7 +18,7 @@ def main() -> int:
     parser.add_argument("json_path", type=Path)
     parser.add_argument("report", type=Path)
     args = parser.parse_args()
-    data = json.loads(args.json_path.read_text(encoding="utf-8"))
+    data = load_json(args.json_path)
     puzzles = validate_data(data)
     ok, results = check_all(puzzles, 100000, 1000000)
     canonical_keys = [canonical(puzzle) for puzzle in puzzles]
@@ -32,9 +32,7 @@ def main() -> int:
         for right in puzzles[left_index + 1:]:
             if left["width"] != right["width"]:
                 continue
-            right_mines = {tuple(cell) for cell in right["mines"]}
-            right_open = {tuple(cell) for cell in right["initially_open"]}
-            distance = (len(left_mines ^ right_mines) + len(left_open ^ right_open)) / (2 * left["width"] ** 2)
+            distance = symmetry_distance(left, right)
             if distance < nearest[0]:
                 nearest = (distance, (left["id"], right["id"]))
     blob = pack(puzzles)
@@ -50,11 +48,12 @@ def main() -> int:
              "|---:|---|---:|---:|---:|---|---:|---|"]
     for puzzle, result in zip(puzzles, results):
         score = result.get("relative_score", "-")
-        tier = "intro" if score != "-" and score <= 4 else "EASY" if score != "-" and score <= 12 else "NORMAL" if score != "-" and score <= 25 else "HARD"
+        tier = "intro" if puzzle["id"] <= 5 else "EASY" if puzzle["id"] <= 30 else "NORMAL" if puzzle["id"] <= 65 else "HARD"
         lines.append(f"| {puzzle['id']:03d} | {tier} | {puzzle['width']} | {len(puzzle['mines'])} | {len(puzzle['initially_open'])} | {result['status']} | {score} | {result['reason']} |")
     args.report.parent.mkdir(parents=True, exist_ok=True)
     args.report.write_text("\n".join(lines) + "\n", encoding="utf-8")
-    return 0 if ok and unique_pairs and unique_mines and max(open_rates) <= 0.55 else 3
+    non_intro_rates = [rate for puzzle, rate in zip(puzzles, open_rates) if puzzle["id"] > 5]
+    return 0 if ok and unique_pairs and unique_mines and max(non_intro_rates) <= 0.55 else 3
 
 
 if __name__ == "__main__":
