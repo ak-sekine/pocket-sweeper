@@ -16,7 +16,8 @@ def symbols():
     wanted = {
         "wBoard", "wBoardWidth", "wBoardHeight", "wMineCount", "wMinesPlaced",
         "wPuzzleSelect", "wPuzzleNumber", "wPuzzleLastStarted", "wPuzzleSelectStageRow", "wGamePaused",
-        "wGameOver", "wGameClear", "wGameElapsedSecondsLow", "wGameTitleStageRow",
+        "wGameOver", "wGameClear", "wGameElapsedSecondsLow", "wGameTitle",
+        "wGameTitleSelection", "wGameTitleStageRow",
         "wGamePlayfieldStageRow", "wGamePauseStageRow", "wCursorX", "wCursorY",
     }
     found = {}
@@ -75,7 +76,10 @@ class Issue24BrowserSmoke(unittest.TestCase):
                 page.wait_for_function("(x) => { const e=window.eval('emulator'); return (e.module._emulator_read_mem(e.e,x[0])&255)===x[1]; }", arg=[s[name], value])
 
             wait_value("wGameTitleStageRow", 255)
+            wait_value("wGameTitle", 1)
+            wait_value("wGameTitleSelection", 0)
             tap("ArrowDown")
+            wait_value("wGameTitleSelection", 1)
             tap("x")
             wait_value("wPuzzleSelect", 1)
             wait_value("wPuzzleSelectStageRow", 255)
