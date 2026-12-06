@@ -51,6 +51,10 @@ class Issue40RuntimeSfxTests(unittest.TestCase):
             section = self.game.split(label, 1)[1].split("\nGame_", 1)[0]
             self.assertLess(section.index(f"call {bgm}"), section.index("ld a, SFX_DECISION"))
 
+    def test_ended_start_does_not_preplay_decision_sfx(self):
+        ended = self.game.split(".checkEnded:", 1)[1].split(".handlePlaying:", 1)[0]
+        self.assertNotIn("SFX_DECISION", ended)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -552,8 +552,6 @@ Game_HandleInput::
     ld a, [wJoyPressed]
     and PAD_START
     ret z
-    ld a, SFX_DECISION
-    call Sound_PlaySfx
     jp Game_ReturnToTitleAfterEnd
 
 .handlePlaying:
