@@ -756,14 +756,14 @@ DrawTitleLogoRows:
     ret
 
 DrawTitleMenu:
-    ld hl, StartGameText
+    ld hl, RandomModeText
     ld de, BG_MAP + TITLE_MENU_START_Y * BG_MAP_WIDTH + TITLE_MENU_TEXT_X
-    call DrawText
-    ld hl, HowToPlayMenuText
-    ld de, BG_MAP + TITLE_MENU_HOW_TO_Y * BG_MAP_WIDTH + TITLE_MENU_TEXT_X
     call DrawText
     ld hl, PuzzleModeMenuText
     ld de, BG_MAP + TITLE_MENU_PUZZLE_Y * BG_MAP_WIDTH + TITLE_MENU_TEXT_X
+    call DrawText
+    ld hl, HowToPlayMenuText
+    ld de, BG_MAP + TITLE_MENU_HOW_TO_Y * BG_MAP_WIDTH + TITLE_MENU_TEXT_X
     call DrawText
     ld hl, BG_MAP + TITLE_MENU_START_Y * BG_MAP_WIDTH + TITLE_MENU_CURSOR_X
     ld a, [wGameTitleSelection]
@@ -785,11 +785,11 @@ DrawTitleCursorUpdate:
     and a
     jr z, .clearStart
     cp 1
-    jr z, .clearHow
-    ld hl, BG_MAP + TITLE_MENU_PUZZLE_Y * BG_MAP_WIDTH + TITLE_MENU_CURSOR_X
-    jr .clear
-.clearHow:
+    jr z, .clearPuzzle
     ld hl, BG_MAP + TITLE_MENU_HOW_TO_Y * BG_MAP_WIDTH + TITLE_MENU_CURSOR_X
+    jr .clear
+.clearPuzzle:
+    ld hl, BG_MAP + TITLE_MENU_PUZZLE_Y * BG_MAP_WIDTH + TITLE_MENU_CURSOR_X
     jr .clear
 .clearStart:
     ld hl, BG_MAP + TITLE_MENU_START_Y * BG_MAP_WIDTH + TITLE_MENU_CURSOR_X
@@ -800,11 +800,11 @@ DrawTitleCursorUpdate:
     and a
     jr z, .drawStart
     cp 1
-    jr z, .drawHow
-    ld hl, BG_MAP + TITLE_MENU_PUZZLE_Y * BG_MAP_WIDTH + TITLE_MENU_CURSOR_X
-    jr .draw
-.drawHow:
+    jr z, .drawPuzzle
     ld hl, BG_MAP + TITLE_MENU_HOW_TO_Y * BG_MAP_WIDTH + TITLE_MENU_CURSOR_X
+    jr .draw
+.drawPuzzle:
+    ld hl, BG_MAP + TITLE_MENU_PUZZLE_Y * BG_MAP_WIDTH + TITLE_MENU_CURSOR_X
     jr .draw
 .drawStart:
     ld hl, BG_MAP + TITLE_MENU_START_Y * BG_MAP_WIDTH + TITLE_MENU_CURSOR_X
@@ -1110,12 +1110,12 @@ StatusText:
     db TILE_LETTER_A + 'M' - 'A', TILE_LETTER_A + 'E' - 'A'
     db TILE_COLON, TILE_DIGIT_0 + 0, TILE_DIGIT_0 + 0, TILE_DIGIT_0 + 0, $FF
 
-StartGameText:
-    db TILE_LETTER_A + 'S' - 'A', TILE_LETTER_A + 'T' - 'A'
-    db TILE_LETTER_A + 'A' - 'A', TILE_LETTER_A + 'R' - 'A'
-    db TILE_LETTER_A + 'T' - 'A', TILE_BLANK
-    db TILE_LETTER_A + 'G' - 'A', TILE_LETTER_A + 'A' - 'A'
-    db TILE_LETTER_A + 'M' - 'A', TILE_LETTER_A + 'E' - 'A', $FF
+RandomModeText:
+    db TILE_LETTER_A + 'R' - 'A', TILE_LETTER_A + 'A' - 'A'
+    db TILE_LETTER_A + 'N' - 'A', TILE_LETTER_A + 'D' - 'A'
+    db TILE_LETTER_A + 'O' - 'A', TILE_LETTER_A + 'M' - 'A'
+    db TILE_BLANK, TILE_LETTER_A + 'M' - 'A', TILE_LETTER_A + 'O' - 'A'
+    db TILE_LETTER_A + 'D' - 'A', TILE_LETTER_A + 'E' - 'A', $FF
 
 HowToPlayMenuText:
     db TILE_LETTER_A + 'H' - 'A', TILE_LETTER_A + 'O' - 'A'

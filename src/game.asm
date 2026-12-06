@@ -337,8 +337,15 @@ Game_UpdateDisplay::
     jr z, .checkTitleDrawPending
     ld a, [wPuzzleSelectStageRow]
     cp TITLE_STAGE_DONE
-    ret z
+    jr z, .checkPuzzleNumberDraw
     jp Graphics_StagePuzzleSelect
+.checkPuzzleNumberDraw:
+    ld a, [wPuzzleSelectDrawPending]
+    and a
+    ret z
+    xor a
+    ld [wPuzzleSelectDrawPending], a
+    jp Graphics_UpdatePuzzleNumber
 .checkTitleDrawPending:
     ld a, [wGameTitleDrawPending]
     and a
