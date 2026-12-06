@@ -47,7 +47,7 @@ class PuzzleRuntimeTests(unittest.TestCase):
         self.assertIn("TITLE_MENU_PUZZLE_Y", inc)
         self.assertIn("and PAD_A | PAD_START", (ROOT / "src" / "game.asm").read_text())
 
-    def test_puzzle_text_uses_explicit_noncontiguous_letter_tiles(self):
+    def test_puzzle_text_uses_explicit_letter_tiles(self):
         graphics = (ROOT / "src" / "graphics.asm").read_text()
         expected = {
             "PuzzleModeMenuText:": "db TILE_LETTER_A + 'P' - 'A', TILE_LETTER_U\n    db TILE_LETTER_Z, TILE_LETTER_Z",

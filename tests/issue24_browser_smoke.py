@@ -73,7 +73,7 @@ class Issue24BrowserSmoke(unittest.TestCase):
                 return page.wait_for_function("""(args) => {
                     const e = window.eval('emulator');
                     const read = (a) => e.module._emulator_read_mem(e.e, a) & 255;
-                    if ((read(0xff41) & 3) === 3) return false;
+                    if ((read(0xff41) & 3) !== 1) return false;
                     return Array.from({length: args[1]}, (_, i) => read(args[0] + i));
                 }""", arg=[address, length]).json_value()
 
@@ -81,7 +81,7 @@ class Issue24BrowserSmoke(unittest.TestCase):
                 return page.wait_for_function("""(args) => {
                     const e = window.eval('emulator');
                     const read = (a) => e.module._emulator_read_mem(e.e, a) & 255;
-                    if ((read(0xff41) & 3) === 3) return false;
+                    if ((read(0xff41) & 3) !== 1) return false;
                     return args[1].every((value, i) => read(args[0] + i) === value);
                 }""", arg=[address, expected])
 
@@ -97,6 +97,9 @@ class Issue24BrowserSmoke(unittest.TestCase):
             wait_value("wGameTitleStageRow", 255)
             wait_value("wGameTitle", 1)
             wait_value("wGameTitleSelection", 0)
+            title_map = 0x9C00 if (read(0xFF40) & 0x08) else 0x9800
+            title_puzzle = [47, 52, 57, 57, 43, 36, 14, 44, 46, 35, 36]
+            wait_vram_values(title_map + 12 * 32 + 5, title_puzzle)
             tap("ArrowDown")
             wait_value("wGameTitleSelection", 1)
             tap("x")
@@ -115,6 +118,13 @@ class Issue24BrowserSmoke(unittest.TestCase):
                 tap("x")
                 wait_value("wPuzzleSelect", 0)
                 wait_value("wGamePlayfieldStageRow", 255)
+                oam_tiles = page.wait_for_function("""() => {
+                    const e=window.eval('emulator');
+                    const read = addr => e.module._emulator_read_mem(e.e, addr) & 255;
+                    if ((read(0xff41) & 3) === 3) return false;
+                    return [2, 6, 10, 14].map(offset => read(0xfe00 + offset));
+                }""").json_value()
+                self.assertEqual(oam_tiles, [60, 61, 62, 63])
                 puzzle = deck[puzzle_id]
                 self.assertEqual((read(s["wBoardWidth"]), read(s["wBoardHeight"])), (puzzle["width"], puzzle["height"]))
                 self.assertEqual(read(s["wMinesPlaced"]), 1)
