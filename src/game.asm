@@ -241,6 +241,7 @@ Game_InitTitle::
     ld [wPuzzleRepeatInput], a
     ld a, TITLE_STAGE_DONE
     ld [wPuzzleSelectStageRow], a
+    xor a
     inc a
     ld [wGameTitle], a
     ret
