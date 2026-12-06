@@ -30,6 +30,8 @@ python3 tools/puzzle_tools.py pack assets/puzzles.json /tmp/puzzles.pz
 python3 tools/puzzle_tools.py unpack /tmp/puzzles.pz /tmp/puzzles-roundtrip.json
 python3 tools/puzzle_tools.py evaluate assets/puzzles.json --max-models 100000
 python3 tools/puzzle_tools.py check assets/puzzles.json --max-models 100000 --max-branches 1000000
+python3 tools/generate_puzzles.py assets/puzzles.json
+python3 tools/validate_puzzle_deck.py assets/puzzles.json reports/issue23-puzzle-validation.md
 ```
 
 `pack` は検証成功後だけ一時ファイルから出力を置換し、不正入力では非0終了して利用可能な出力を残さない。`unpack` は `PZ 01 64`、2704バイト、27バイトレコード、LSB先行の行順マスク、各サイズの全盤面外ビットを検査する。JSONでは未知キー・重複キー、型・範囲・座標・ID・初期開封の異常を拒否する。
