@@ -124,6 +124,13 @@ function expected(puzzle) {
   const waitDisplay = (puzzle) => {
     for (let i = 0; i < 1200; i++) {
       if (read('wGamePlayfieldStageRow') === 255 && read('wGameDrawHead') === read('wGameDrawTail')) {
+        // The queue head is advanced before the final VRAM store in the
+        // display routine. Let two complete absolute-target frames pass so
+        // this observation cannot race that last store.
+        frame();
+        frame();
+        if (read('wGamePlayfieldStageRow') !== 255 || read('wGameDrawHead') !== read('wGameDrawTail'))
+          continue;
         const sampled = display(puzzle);
         if (sampled && sampled.base === 0x9800) return sampled;
       }
