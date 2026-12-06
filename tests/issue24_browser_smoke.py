@@ -39,11 +39,11 @@ def expected_cells(puzzle):
     cells = []
     for y in range(height):
         for x in range(width):
-            count = sum((x + dx, y + dy) in mines for dx in (-1, 0, 1)
-                        for dy in (-1, 0, 1) if (dx or dy))
-            value = count
             if (x, y) in mines:
-                value |= 1 << 4
+                value = 1 << 4
+            else:
+                value = sum((x + dx, y + dy) in mines for dx in (-1, 0, 1)
+                            for dy in (-1, 0, 1) if (dx or dy))
             if (x, y) in opened:
                 value |= 1 << 5
             cells.append(value)

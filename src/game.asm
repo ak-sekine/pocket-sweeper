@@ -1331,6 +1331,9 @@ Game_StartPuzzle:
     call Game_LoadPuzzle
     ld a, 1
     ld [wMinesPlaced], a
+    ; The fixed record supplies the mine count before the playfield becomes
+    ; visible; render it in the staged HUD instead of leaving 000 behind.
+    call Game_UpdateMineDisplay
     ; The packed open mask is part of the initial visible state.  Queue only
     ; those cells; do not run the normal first-open/zero-chain path.
     xor a
