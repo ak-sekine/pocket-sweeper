@@ -1127,15 +1127,15 @@ HowToPlayMenuText:
     db TILE_LETTER_A + 'A' - 'A', TILE_LETTER_Y, $FF
 
 PuzzleModeMenuText:
-    db TILE_LETTER_A + 'P' - 'A', TILE_LETTER_A + 'U' - 'A'
-    db TILE_LETTER_A + 'Z' - 'A', TILE_LETTER_A + 'Z' - 'A'
+    db TILE_LETTER_A + 'P' - 'A', TILE_LETTER_U
+    db TILE_LETTER_Z, TILE_LETTER_Z
     db TILE_LETTER_A + 'L' - 'A', TILE_LETTER_A + 'E' - 'A'
     db TILE_BLANK, TILE_LETTER_A + 'M' - 'A', TILE_LETTER_A + 'O' - 'A'
     db TILE_LETTER_A + 'D' - 'A', TILE_LETTER_A + 'E' - 'A', $FF
 
 PuzzleSelectTitleText:
-    db TILE_LETTER_A + 'P' - 'A', TILE_LETTER_A + 'U' - 'A'
-    db TILE_LETTER_A + 'Z' - 'A', TILE_LETTER_A + 'Z' - 'A'
+    db TILE_LETTER_A + 'P' - 'A', TILE_LETTER_U
+    db TILE_LETTER_Z, TILE_LETTER_Z
     db TILE_LETTER_A + 'L' - 'A', TILE_LETTER_A + 'E' - 'A'
     db TILE_BLANK, TILE_LETTER_A + 'S' - 'A', TILE_LETTER_A + 'E' - 'A'
     db TILE_LETTER_A + 'L' - 'A', TILE_LETTER_A + 'E' - 'A', TILE_LETTER_A + 'C' - 'A'
@@ -1144,7 +1144,7 @@ PuzzleNumberText:
     db TILE_LETTER_A + 'N' - 'A', TILE_LETTER_A + 'O' - 'A'
     db TILE_BLANK, $FF
 PuzzleSelectHelpText:
-    db TILE_LETTER_A + 'U' - 'A', TILE_LETTER_A + 'P' - 'A', TILE_BLANK
+    db TILE_LETTER_U, TILE_LETTER_A + 'P' - 'A', TILE_BLANK
     db TILE_LETTER_A + 'D' - 'A', TILE_LETTER_A + 'N' - 'A', TILE_BLANK
     db TILE_LETTER_A + 'L' - 'A', TILE_LETTER_A + 'R' - 'A', TILE_BLANK
     db TILE_DIGIT_0 + 1, TILE_DIGIT_0, TILE_BLANK
@@ -1153,14 +1153,14 @@ PuzzleSelectHelpText:
     db TILE_LETTER_A + 'A' - 'A', TILE_LETTER_A + 'C' - 'A', TILE_LETTER_A + 'K' - 'A', $FF
 PuzzleResultGuideText:
     db TILE_LETTER_A + 'A' - 'A', TILE_BLANK, TILE_LETTER_A + 'N' - 'A'
-    db TILE_LETTER_A + 'E' - 'A', TILE_LETTER_A + 'X' - 'A', TILE_LETTER_A + 'T' - 'A'
+    db TILE_LETTER_A + 'E' - 'A', TILE_LETTER_X, TILE_LETTER_A + 'T' - 'A'
     db TILE_BLANK, TILE_LETTER_A + 'B' - 'A', TILE_BLANK
     db TILE_LETTER_A + 'S' - 'A', TILE_LETTER_A + 'E' - 'A', TILE_LETTER_A + 'L' - 'A'
     db TILE_LETTER_A + 'E' - 'A', TILE_LETTER_A + 'C' - 'A', TILE_LETTER_A + 'T' - 'A', $FF
 PuzzleResultRetryGuideText:
     db TILE_LETTER_A + 'A' - 'A', TILE_BLANK, TILE_LETTER_A + 'R' - 'A'
     db TILE_LETTER_A + 'E' - 'A', TILE_LETTER_A + 'T' - 'A', TILE_LETTER_A + 'R' - 'A'
-    db TILE_LETTER_A + 'Y' - 'A', TILE_BLANK, TILE_LETTER_A + 'B' - 'A'
+    db TILE_LETTER_Y, TILE_BLANK, TILE_LETTER_A + 'B' - 'A'
     db TILE_BLANK, TILE_LETTER_A + 'S' - 'A', TILE_LETTER_A + 'E' - 'A'
     db TILE_LETTER_A + 'L' - 'A', TILE_LETTER_A + 'E' - 'A', TILE_LETTER_A + 'C' - 'A'
     db TILE_LETTER_A + 'T' - 'A', $FF

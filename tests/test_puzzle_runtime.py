@@ -1,5 +1,6 @@
 import hashlib
 import pathlib
+import re
 import subprocess
 import unittest
 
@@ -45,6 +46,27 @@ class PuzzleRuntimeTests(unittest.TestCase):
         self.assertIn("PuzzleModeMenuText:", graphics)
         self.assertIn("TITLE_MENU_PUZZLE_Y", inc)
         self.assertIn("and PAD_A | PAD_START", (ROOT / "src" / "game.asm").read_text())
+
+    def test_puzzle_text_uses_explicit_noncontiguous_letter_tiles(self):
+        graphics = (ROOT / "src" / "graphics.asm").read_text()
+        expected = {
+            "PuzzleModeMenuText:": "db TILE_LETTER_A + 'P' - 'A', TILE_LETTER_U\n    db TILE_LETTER_Z, TILE_LETTER_Z",
+            "PuzzleSelectTitleText:": "db TILE_LETTER_A + 'P' - 'A', TILE_LETTER_U\n    db TILE_LETTER_Z, TILE_LETTER_Z",
+            "PuzzleSelectHelpText:": "db TILE_LETTER_U, TILE_LETTER_A + 'P' - 'A', TILE_BLANK",
+            "PuzzleResultGuideText:": "db TILE_LETTER_A + 'E' - 'A', TILE_LETTER_X, TILE_LETTER_A + 'T' - 'A'",
+            "PuzzleResultRetryGuideText:": "db TILE_LETTER_Y, TILE_BLANK, TILE_LETTER_A + 'B' - 'A'",
+        }
+        for label, line in expected.items():
+            start = graphics.index(label)
+            match = re.search(r"\n[A-Za-z0-9_]+:\n", graphics[start + len(label) :])
+            end = start + len(label) + (match.start() if match else len(graphics))
+            self.assertIn(line, graphics[start:end])
+
+        inc = (ROOT / "include" / "graphics.inc").read_text()
+        self.assertIn("DEF TILE_LETTER_U     EQU 56", inc)
+        self.assertIn("DEF TILE_LETTER_X     EQU TILE_LETTER_U + 3", inc)
+        self.assertIn("DEF TILE_LETTER_Y     EQU TILE_LETTER_U + 4", inc)
+        self.assertIn("DEF TILE_LETTER_Z     EQU TILE_LETTER_U + 5", inc)
 
 
 if __name__ == "__main__":
