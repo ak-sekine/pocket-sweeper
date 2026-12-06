@@ -124,6 +124,7 @@ Graphics_StagePlayfield::
     jr c, .clearRows
     jr nz, .drawBoardRow
     call DrawStatusBar
+    call Game_UpdateMineDisplay
     xor a
     ld [wGamePlayfieldBoardRow], a
     ld a, 19
@@ -159,6 +160,7 @@ Graphics_StagePlayfield::
     jr .drawBoardRow
 .clearDone:
     call DrawStatusBar
+    call Game_UpdateMineDisplay
     xor a
     ld [wGamePlayfieldBoardRow], a
     ld a, 19
