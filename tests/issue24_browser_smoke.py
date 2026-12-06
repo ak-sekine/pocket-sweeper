@@ -1,0 +1,129 @@
+import json
+import os
+import re
+import unittest
+from pathlib import Path
+
+from playwright.sync_api import sync_playwright
+
+
+BASE_URL = os.environ.get("POCKET_SWEEPER_WEB_URL", "http://127.0.0.1:4173/pocket-sweeper/")
+ROOT = Path(__file__).parents[1]
+SYM_PATH = Path(os.environ.get("POCKET_SWEEPER_SYM", "obj/pocket-sweeper.sym"))
+
+
+def symbols():
+    wanted = {
+        "wBoard", "wBoardWidth", "wBoardHeight", "wMineCount", "wMinesPlaced",
+        "wPuzzleSelect", "wPuzzleNumber", "wPuzzleLastStarted", "wGamePaused",
+        "wGameOver", "wGameClear", "wGameElapsedSecondsLow", "wGameTitleStageRow",
+        "wGamePlayfieldStageRow", "wGamePauseStageRow", "wCursorX", "wCursorY",
+    }
+    found = {}
+    for line in SYM_PATH.read_text(encoding="utf-8").splitlines():
+        m = re.match(r"^[0-9a-fA-F]{2}:([0-9a-fA-F]{4}) (\w+)$", line)
+        if m and m.group(2) in wanted:
+            found[m.group(2)] = int(m.group(1), 16)
+    missing = wanted - found.keys()
+    if missing:
+        raise AssertionError(f"missing symbols: {sorted(missing)}")
+    return found
+
+
+def expected_cells(puzzle):
+    width = puzzle["width"]
+    height = puzzle["height"]
+    mines = {tuple(x) for x in puzzle["mines"]}
+    opened = {tuple(x) for x in puzzle["initially_open"]}
+    cells = []
+    for y in range(height):
+        for x in range(width):
+            count = sum((x + dx, y + dy) in mines for dx in (-1, 0, 1)
+                        for dy in (-1, 0, 1) if (dx or dy))
+            value = count
+            if (x, y) in mines:
+                value |= 1 << 4
+            if (x, y) in opened:
+                value |= 1 << 5
+            cells.append(value)
+    return cells
+
+
+class Issue24BrowserSmoke(unittest.TestCase):
+    def test_fixed_puzzle_selection_loading_restart_and_real_game_over(self):
+        s = symbols()
+        deck = {p["id"]: p for p in json.loads((ROOT / "assets/puzzles.json").read_text())["puzzles"]}
+        with sync_playwright() as playwright:
+            browser = playwright.chromium.launch(headless=True)
+            page = browser.new_page(viewport={"width": 960, "height": 720})
+            page.goto(BASE_URL, wait_until="networkidle", timeout=30_000)
+            page.wait_for_function("window.__pocketSweeperStartup && ['started', 'waiting-for-user'].includes(window.__pocketSweeperStartup.state)")
+            if page.evaluate("window.__pocketSweeperStartup.state") == "waiting-for-user":
+                page.locator("#mainCanvas").click(position={"x": 80, "y": 72})
+                page.wait_for_function("window.__pocketSweeperStartup.state === 'started'")
+
+            def read(address):
+                return page.evaluate("(a) => { const e=window.eval('emulator'); return e.module._emulator_read_mem(e.e,a)&255; }", address)
+
+            def tap(key):
+                page.keyboard.down(key)
+                page.wait_for_timeout(80)
+                page.keyboard.up(key)
+                page.wait_for_timeout(80)
+
+            def wait_value(name, value):
+                page.wait_for_function("(x) => { const e=window.eval('emulator'); return (e.module._emulator_read_mem(e.e,x[0])&255)===x[1]; }", [s[name], value])
+
+            wait_value("wGameTitleStageRow", 255)
+            tap("ArrowDown")
+            wait_value("wPuzzleSelect", 1)
+            self.assertEqual(read(s["wPuzzleNumber"]), 1)
+
+            for puzzle_id, right_presses in ((1, 0), (11, 1), (100, 10)):
+                if puzzle_id != 1:
+                    wait_value("wPuzzleSelect", 1)
+                    for _ in range(right_presses):
+                        tap("ArrowRight")
+                self.assertEqual(read(s["wPuzzleNumber"]), puzzle_id)
+                tap("x")
+                wait_value("wPuzzleSelect", 0)
+                wait_value("wGamePlayfieldStageRow", 255)
+                puzzle = deck[puzzle_id]
+                self.assertEqual((read(s["wBoardWidth"]), read(s["wBoardHeight"])), (puzzle["width"], puzzle["height"]))
+                self.assertEqual(read(s["wMinesPlaced"]), 1)
+                self.assertEqual(read(s["wMineCount"]), len(puzzle["mines"]))
+                board = page.evaluate("(args) => { const e=window.eval('emulator'); return Array.from({length:args[1]},(_,i)=>e.module._emulator_read_mem(e.e,args[0]+i)&255); }", [s["wBoard"], puzzle["width"] * puzzle["height"]])
+                self.assertEqual(board, expected_cells(puzzle), f"initial fixed board mismatch for {puzzle_id}")
+                self.assertEqual(read(s["wGameElapsedSecondsLow"]), 0)
+                if puzzle_id == 1:
+                    # Pause/resume and restart are real key paths, not memory fixtures.
+                    tap("Enter")
+                    wait_value("wGamePaused", 1)
+                    tap("ArrowDown")
+                    tap("x")
+                    wait_value("wGamePaused", 0)
+                    wait_value("wGamePlayfieldStageRow", 255)
+                    self.assertEqual(read(s["wPuzzleLastStarted"]), 1)
+                    # Walk to the known mine and open it through normal input.
+                    for _ in range(5): tap("ArrowRight")
+                    for _ in range(3): tap("ArrowDown")
+                    tap("x")
+                    wait_value("wGameOver", 1)
+                    tap("z")
+                    wait_value("wPuzzleSelect", 1)
+                elif puzzle_id == 11:
+                    # Leave the running game through the normal pause/title
+                    # route before selecting the next fixed puzzle.
+                    tap("Enter")
+                    wait_value("wGamePaused", 1)
+                    tap("ArrowDown")
+                    tap("ArrowDown")
+                    tap("x")
+                    wait_value("wGameTitleStageRow", 255)
+                    tap("ArrowDown")
+                    wait_value("wPuzzleSelect", 1)
+            browser.close()
+
+
+if __name__ == "__main__":
+    unittest.main()

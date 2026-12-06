@@ -814,12 +814,7 @@ Game_ResumeFromPause:
 Game_RestartFromPause:
     ld a, [wPuzzleMode]
     and a
-    jr z, .restartRandom
-    call Sound_StopBgm
-    call Game_StartPuzzle
-    ld a, SFX_DECISION
-    call Sound_PlaySfx
-    ret
+    jp nz, Game_RestartPuzzleFromPause
 .restartRandom:
     call Sound_StopBgm
     ld a, [wGameCurrentDifficulty]
@@ -835,6 +830,16 @@ Game_RestartFromPause:
     call Sound_PlaySfx
     ld a, 1
     ld [wGameRestartDrawPending], a
+    ret
+
+Game_RestartPuzzleFromPause:
+    call Sound_StopBgm
+    call Game_StartPuzzle
+    ; Keep the explicit BGM-before-SFX ordering contract for this distinct
+    ; fixed-puzzle restart path as well.
+    call Sound_PlayTestBgm
+    ld a, SFX_DECISION
+    call Sound_PlaySfx
     ret
 
 Game_ReturnToTitleFromPause:
