@@ -77,6 +77,14 @@ class Issue24BrowserSmoke(unittest.TestCase):
                     return Array.from({length: args[1]}, (_, i) => read(args[0] + i));
                 }""", arg=[address, length]).json_value()
 
+            def wait_vram_values(address, expected):
+                return page.wait_for_function("""(args) => {
+                    const e = window.eval('emulator');
+                    const read = (a) => e.module._emulator_read_mem(e.e, a) & 255;
+                    if ((read(0xff41) & 3) === 3) return false;
+                    return args[1].every((value, i) => read(args[0] + i) === value);
+                }""", arg=[address, expected])
+
             def tap(key):
                 page.keyboard.down(key)
                 page.wait_for_timeout(80)
@@ -94,7 +102,7 @@ class Issue24BrowserSmoke(unittest.TestCase):
             tap("x")
             wait_value("wPuzzleSelect", 1)
             wait_value("wPuzzleSelectStageRow", 255)
-            self.assertEqual(read_vram_block(0x9C00 + 7 * 32, 3), [21, 21, 22])
+            self.assertEqual(read_vram_block(0x9C00 + 7 * 32 + 7, 3), [21, 21, 22])
             self.assertEqual(read(s["wPuzzleNumber"]), 1)
 
             for puzzle_id, right_presses in ((1, 0), (11, 1), (100, 10)):
@@ -112,10 +120,10 @@ class Issue24BrowserSmoke(unittest.TestCase):
                 self.assertEqual(read(s["wMinesPlaced"]), 1)
                 self.assertEqual(read(s["wMineCount"]), len(puzzle["mines"]))
                 mine_count = len(puzzle["mines"])
-                self.assertEqual(read_vram_block(0x9800, 7)[4:7],
-                                 [21 + (mine_count // 100),
-                                  21 + ((mine_count // 10) % 10),
-                                  21 + (mine_count % 10)])
+                expected_mine_digits = [21 + (mine_count // 100),
+                                        21 + ((mine_count // 10) % 10),
+                                        21 + (mine_count % 10)]
+                wait_vram_values(0x9800 + 6, expected_mine_digits)
                 board = page.evaluate("(args) => { const e=window.eval('emulator'); return Array.from({length:args[1]},(_,i)=>e.module._emulator_read_mem(e.e,args[0]+i)&255); }", [s["wBoard"], puzzle["width"] * puzzle["height"]])
                 self.assertEqual(board, expected_cells(puzzle), f"initial fixed board mismatch for {puzzle_id}")
                 self.assertEqual(read(s["wGameElapsedSecondsLow"]), 0)
