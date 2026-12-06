@@ -15,7 +15,7 @@ SYM_PATH = Path(os.environ.get("POCKET_SWEEPER_SYM", "obj/pocket-sweeper.sym"))
 def symbols():
     wanted = {
         "wBoard", "wBoardWidth", "wBoardHeight", "wMineCount", "wMinesPlaced",
-        "wPuzzleSelect", "wPuzzleNumber", "wPuzzleLastStarted", "wGamePaused",
+        "wPuzzleSelect", "wPuzzleNumber", "wPuzzleLastStarted", "wPuzzleSelectStageRow", "wGamePaused",
         "wGameOver", "wGameClear", "wGameElapsedSecondsLow", "wGameTitleStageRow",
         "wGamePlayfieldStageRow", "wGamePauseStageRow", "wCursorX", "wCursorY",
     }
@@ -78,11 +78,14 @@ class Issue24BrowserSmoke(unittest.TestCase):
             tap("ArrowDown")
             tap("x")
             wait_value("wPuzzleSelect", 1)
+            wait_value("wPuzzleSelectStageRow", 255)
+            self.assertEqual([read(0x9C00 + 7 * 32 + col) for col in range(3)], [21, 21, 22])
             self.assertEqual(read(s["wPuzzleNumber"]), 1)
 
             for puzzle_id, right_presses in ((1, 0), (11, 1), (100, 10)):
                 if puzzle_id != 1:
                     wait_value("wPuzzleSelect", 1)
+                    wait_value("wPuzzleSelectStageRow", 255)
                     for _ in range(right_presses):
                         tap("ArrowRight")
                 self.assertEqual(read(s["wPuzzleNumber"]), puzzle_id)
@@ -100,14 +103,16 @@ class Issue24BrowserSmoke(unittest.TestCase):
                     # Pause/resume and restart are real key paths, not memory fixtures.
                     tap("Enter")
                     wait_value("wGamePaused", 1)
+                    wait_value("wGamePauseStageRow", 255)
                     tap("ArrowDown")
                     tap("x")
                     wait_value("wGamePaused", 0)
                     wait_value("wGamePlayfieldStageRow", 255)
                     self.assertEqual(read(s["wPuzzleLastStarted"]), 1)
                     # Walk to the known mine and open it through normal input.
-                    for _ in range(5): tap("ArrowRight")
-                    for _ in range(3): tap("ArrowDown")
+                    mine_x, mine_y = deck[1]["mines"][0]
+                    for _ in range(mine_x): tap("ArrowRight")
+                    for _ in range(mine_y): tap("ArrowDown")
                     tap("x")
                     wait_value("wGameOver", 1)
                     tap("z")
@@ -124,6 +129,7 @@ class Issue24BrowserSmoke(unittest.TestCase):
                     tap("ArrowDown")
                     tap("x")
                     wait_value("wPuzzleSelect", 1)
+                    wait_value("wPuzzleSelectStageRow", 255)
             browser.close()
 
 
