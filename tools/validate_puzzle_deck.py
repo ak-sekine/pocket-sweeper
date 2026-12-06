@@ -9,7 +9,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from tools.generate_puzzles import canonical
+from tools.generate_puzzles import canonical, canonical_mines
 from tools.puzzle_tools import check_all, pack, validate_data
 
 
@@ -23,6 +23,8 @@ def main() -> int:
     ok, results = check_all(puzzles, 100000, 1000000)
     canonical_keys = [canonical(puzzle) for puzzle in puzzles]
     unique_pairs = len(set(canonical_keys)) == len(canonical_keys)
+    unique_mines = len({canonical_mines(puzzle) for puzzle in puzzles}) == len(puzzles)
+    open_rates = [len(puzzle["initially_open"]) / (puzzle["width"] ** 2) for puzzle in puzzles]
     nearest = (1.0, None)
     for left_index, left in enumerate(puzzles):
         left_mines = {tuple(cell) for cell in left["mines"]}
@@ -41,6 +43,8 @@ def main() -> int:
              "", f"- JSON SHA-256: `{hashlib.sha256(args.json_path.read_bytes()).hexdigest()}`",
              f"- Binary SHA-256: `{hashlib.sha256(blob).hexdigest()}`",
              f"- Binary size: `{len(blob)}` bytes", f"- Canonical rotation/reflection pairs unique: `{unique_pairs}`",
+             f"- Canonical mine-only layouts unique: `{unique_mines}`",
+             f"- Initial-open ratio: min `{min(open_rates):.3f}`, median `{sorted(open_rates)[len(open_rates)//2]:.3f}`, max `{max(open_rates):.3f}`",
              f"- Nearest same-size pair (symmetric-difference ratio): `{nearest[1]}` / `{nearest[0]:.4f}`", "",
              "| ID | Tier | Size | Mines | Initially open | Status | Score | Reason |",
              "|---:|---|---:|---:|---:|---|---:|---|"]
@@ -50,7 +54,7 @@ def main() -> int:
         lines.append(f"| {puzzle['id']:03d} | {tier} | {puzzle['width']} | {len(puzzle['mines'])} | {len(puzzle['initially_open'])} | {result['status']} | {score} | {result['reason']} |")
     args.report.parent.mkdir(parents=True, exist_ok=True)
     args.report.write_text("\n".join(lines) + "\n", encoding="utf-8")
-    return 0 if ok and unique_pairs else 3
+    return 0 if ok and unique_pairs and unique_mines and max(open_rates) <= 0.55 else 3
 
 
 if __name__ == "__main__":

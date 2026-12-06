@@ -13,7 +13,7 @@ from tools.puzzle_tools import evaluate
 
 SIZE = (8, 9, 10)
 SEED = 230023
-TIERS = ((2, 4, 10), (5, 12, 25), (13, 25, 30), (26, 45, 35))
+MIN_SIMILARITY_DISTANCE = 0.08
 
 
 def transforms(cells, n):
@@ -51,13 +51,19 @@ def canonical(puzzle):
     return min(pairs)
 
 
+def canonical_mines(puzzle):
+    n = puzzle["width"]
+    return min(transforms([tuple(c) for c in puzzle["mines"]], n))
+
+
 def candidate(rng, index):
     n = rng.choice(SIZE)
     cells = [(x, y) for y in range(n) for x in range(n)]
     mine_count = 1 + rng.randrange(min(15, n * n // 4))
     mines = set(rng.sample(cells, mine_count))
     safe = [cell for cell in cells if cell not in mines]
-    hidden_count = 1 + rng.randrange(min(30, len(safe) - 1))
+    minimum_hidden = max(1, len(safe) - int(n * n * 0.55))
+    hidden_count = rng.randint(minimum_hidden, min(60, len(safe) - 1))
     hidden = set(rng.sample(safe, hidden_count))
     return {"id": index, "width": n, "height": n,
             "mines": [list(cell) for cell in sorted(mines)],
@@ -66,9 +72,9 @@ def candidate(rng, index):
 
 def generate() -> dict:
     rng = random.Random(SEED)
-    buckets = {tier: [] for tier in TIERS}
+    candidates = []
     seen = set()
-    for index in range(1, 20001):
+    for index in range(1, 10001):
         puzzle = candidate(rng, index)
         result = evaluate(puzzle)
         if result["status"] != "pass":
@@ -77,20 +83,29 @@ def generate() -> dict:
         key = canonical(puzzle)
         if key in seen:
             continue
-        for low, high, count in TIERS:
-            if low <= score <= high and len(buckets[(low, high, count)]) < count:
-                buckets[(low, high, count)].append((score, index, puzzle, result))
-                seen.add(key)
-                break
-        if sum(len(items) for items in buckets.values()) == 100:
+        candidates.append((score, index, puzzle, result, key, canonical_mines(puzzle)))
+        seen.add(key)
+        if len(candidates) >= 500:
             break
-    if sum(len(items) for items in buckets.values()) != 100:
-        raise RuntimeError("fixed seed did not produce the required 100 candidates")
     selected = []
-    for items in buckets.values():
-        selected.extend(sorted(items, key=lambda item: (item[0], item[1])))
-    selected.sort(key=lambda item: (item[0], item[1]))
-    for puzzle_id, (_, _, puzzle, _) in enumerate(selected, 1):
+    mine_keys = set()
+    for cand in sorted(candidates, key=lambda item: (item[0], item[1])):
+        score, _, puzzle, _, key, mine_key = cand
+        if mine_key in mine_keys:
+            continue
+        same_size = [item[2] for item in selected if item[2]["width"] == puzzle["width"]]
+        too_close = any((len(set(map(tuple, puzzle["mines"])) ^ set(map(tuple, other["mines"]))) +
+                        len(set(map(tuple, puzzle["initially_open"])) ^ set(map(tuple, other["initially_open"])))) /
+                       (2 * puzzle["width"] ** 2) < MIN_SIMILARITY_DISTANCE for other in same_size)
+        if too_close and len(selected) >= 5:
+            continue
+        selected.append(cand)
+        mine_keys.add(mine_key)
+        if len(selected) == 100:
+            break
+    if len(selected) != 100:
+        raise RuntimeError(f"fixed seed produced only {len(selected)} sufficiently distinct candidates")
+    for puzzle_id, (_, _, puzzle, _, _, _) in enumerate(selected, 1):
         puzzle["id"] = puzzle_id
     return {"version": 1, "puzzles": [item[2] for item in selected]}
 
