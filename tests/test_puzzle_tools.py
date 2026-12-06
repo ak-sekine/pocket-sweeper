@@ -25,6 +25,16 @@ class PuzzleToolTests(unittest.TestCase):
         self.assertEqual(4 + 99 * 27, 2677)
         self.assertEqual(puzzle_tools.unpack(blob), data)
 
+    def test_unpack_rejects_padding_in_both_masks_for_each_size(self):
+        for size in (8, 9, 10):
+            for mask_offset in (4 + 1, 4 + 1 + 13):
+                blob = bytearray(puzzle_tools.pack([{"id": i, "width": size, "height": size,
+                    "mines": [[size - 1, size - 1]], "initially_open": [[0, 0]]}
+                    for i in range(1, 101)]))
+                blob[mask_offset + (size * size) // 8] |= 1 << ((size * size) % 8)
+                with self.assertRaises(puzzle_tools.PuzzleError):
+                    puzzle_tools.unpack(bytes(blob))
+
     def test_duplicate_unknown_and_bad_coordinates_are_rejected(self):
         raw = json.dumps(fixture_puzzles()).replace('"version": 1', '"version": 1, "version": 1')
         with self.assertRaises(puzzle_tools.PuzzleError):
@@ -46,6 +56,19 @@ class PuzzleToolTests(unittest.TestCase):
                                     "mines": [[1, 1], [6, 6]], "initially_open": [[0, 0]]}
         result = puzzle_tools.evaluate(ambiguous["puzzles"][0])
         self.assertIn(result["status"], {"ambiguous", "unknown"})
+        self.assertEqual(puzzle_tools.evaluate(ambiguous["puzzles"][0], branch_limit=1)["status"], "unknown")
+
+    def test_check_all_requires_pass_and_non_decreasing_score(self):
+        puzzles = fixture_puzzles()["puzzles"]
+        ok, reports = puzzle_tools.check_all(puzzles, 100000, 1000000)
+        self.assertTrue(ok)
+        self.assertEqual(len(reports), 100)
+        failing = list(puzzles)
+        failing[0] = {"id": 1, "width": 8, "height": 8,
+                      "mines": [[1, 1], [6, 6]], "initially_open": [[0, 0]]}
+        ok, reports = puzzle_tools.check_all(failing, 100000, 1000000)
+        self.assertFalse(ok)
+        self.assertEqual(reports[0]["id"], 1)
 
     def test_invalid_cli_does_not_leave_output(self):
         data = fixture_puzzles()

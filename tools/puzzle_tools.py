@@ -157,6 +157,11 @@ def pack(puzzles: list[dict[str, Any]]) -> bytes:
     return bytes(output)
 
 
+def _mask_padding(mask: bytes, cells: int) -> bool:
+    return any(mask[index // 8] & (1 << (index % 8))
+               for index in range(cells, len(mask) * 8))
+
+
 def unpack(blob: bytes) -> dict[str, Any]:
     if len(blob) != TOTAL_SIZE:
         raise PuzzleError(f"binary must be exactly {TOTAL_SIZE} bytes")
@@ -170,11 +175,8 @@ def unpack(blob: bytes) -> dict[str, Any]:
             raise PuzzleError(f"record {puzzle_id}: invalid size")
         masks = blob[offset + 1:offset + 27]
         cells = size * size
-        unused = 13 * 8 - cells
-        if unused:
-            last_mask = ((1 << (cells % 8)) - 1) if cells % 8 else 0xFF
-            if masks[12] & ~last_mask or masks[25] & ~last_mask:
-                raise PuzzleError(f"record {puzzle_id}: nonzero padding bits")
+        if _mask_padding(masks[:13], cells) or _mask_padding(masks[13:], cells):
+            raise PuzzleError(f"record {puzzle_id}: nonzero padding bits")
         def coords(mask: bytes) -> list[list[int]]:
             return [[cell % size, cell // size] for cell in range(cells)
                     if mask[cell // 8] & (1 << (cell % 8))]
@@ -198,7 +200,7 @@ def _numbers(puzzle: dict[str, Any]) -> dict[tuple[int, int], int]:
     return result
 
 
-def _models(size: int, mines_total: int, revealed: set[tuple[int, int]], numbers: dict[tuple[int, int], int], limit: int):
+def _models(size: int, mines_total: int, revealed: set[tuple[int, int]], numbers: dict[tuple[int, int], int], limit: int, branch_limit: int):
     unknown = [(x, y) for y in range(size) for x in range(size) if (x, y) not in revealed]
     frontier = sorted({(x, y) for cell in revealed for x in range(max(0, cell[0]-1), min(size, cell[0]+2))
                        for y in range(max(0, cell[1]-1), min(size, cell[1]+2))
@@ -215,7 +217,9 @@ def _models(size: int, mines_total: int, revealed: set[tuple[int, int]], numbers
         return None, frontier, outside
     models = []
     assignment = [0] * len(frontier)
-    for mask in range(1 << len(frontier)):
+    for branch, mask in enumerate(range(1 << len(frontier)), 1):
+        if branch > branch_limit:
+            return None, frontier, outside
         total = mask.bit_count()
         if total > mines_total:
             continue
@@ -233,7 +237,7 @@ def _models(size: int, mines_total: int, revealed: set[tuple[int, int]], numbers
     return models, frontier, outside
 
 
-def evaluate(puzzle: dict[str, Any], limit: int = 100000) -> dict[str, Any]:
+def evaluate(puzzle: dict[str, Any], limit: int = 100000, branch_limit: int = 1000000) -> dict[str, Any]:
     puzzle = {**puzzle,
               "mines": tuple(tuple(cell) for cell in puzzle["mines"]),
               "initially_open": tuple(tuple(cell) for cell in puzzle["initially_open"])}
@@ -246,7 +250,7 @@ def evaluate(puzzle: dict[str, Any], limit: int = 100000) -> dict[str, Any]:
     forced_mines = 0
     max_models = 0
     while revealed != safe_target:
-        models, frontier, outside = _models(size, len(mines), revealed, numbers, limit)
+        models, frontier, outside = _models(size, len(mines), revealed, numbers, limit, branch_limit)
         if models is None:
             return {"status": "unknown", "reason": "model enumeration limit", "steps": steps}
         if not models:
@@ -276,6 +280,16 @@ def evaluate(puzzle: dict[str, Any], limit: int = 100000) -> dict[str, Any]:
             "relative_score": steps + forced_mines + max_models}
 
 
+def check_all(puzzles: list[dict[str, Any]], limit: int, branch_limit: int) -> tuple[bool, list[dict[str, Any]]]:
+    reports = [{"id": puzzle["id"], **evaluate(puzzle, limit, branch_limit)} for puzzle in puzzles]
+    scores = [report.get("relative_score") for report in reports]
+    ordered = all(scores[index] is not None and scores[index + 1] is not None
+                  and scores[index] <= scores[index + 1]
+                  for index in range(len(scores) - 1))
+    ok = all(report["status"] == "pass" for report in reports) and ordered
+    return ok, reports
+
+
 def atomic_write(path: Path, content: bytes) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as temp:
@@ -287,11 +301,12 @@ def atomic_write(path: Path, content: bytes) -> None:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
-    for name in ("validate", "evaluate"):
+    for name in ("validate", "evaluate", "check"):
         p = sub.add_parser(name)
         p.add_argument("json_path", type=Path)
-        if name == "evaluate":
+        if name in ("evaluate", "check"):
             p.add_argument("--max-models", type=int, default=100000)
+            p.add_argument("--max-branches", type=int, default=1000000)
     p = sub.add_parser("pack")
     p.add_argument("json_path", type=Path)
     p.add_argument("binary_path", type=Path)
@@ -305,8 +320,13 @@ def main(argv: list[str] | None = None) -> int:
             if args.command == "validate":
                 print(f"valid: {len(puzzles)} puzzles")
             elif args.command == "evaluate":
-                reports = [evaluate(puzzle, args.max_models) for puzzle in puzzles]
+                reports = [{"id": puzzle["id"], **evaluate(puzzle, args.max_models, args.max_branches)} for puzzle in puzzles]
                 print(json.dumps({"count": len(reports), "results": reports}, ensure_ascii=False, indent=2))
+            elif args.command == "check":
+                ok, reports = check_all(puzzles, args.max_models, args.max_branches)
+                print(json.dumps({"count": len(reports), "ok": ok, "results": reports}, ensure_ascii=False, indent=2))
+                if not ok:
+                    return 3
             else:
                 atomic_write(args.binary_path, pack(puzzles))
                 print(f"wrote {args.binary_path} ({TOTAL_SIZE} bytes)")
