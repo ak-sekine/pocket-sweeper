@@ -654,8 +654,6 @@ Game_HandleDifficultySelectInput:
     ld a, [wJoyPressed]
     and PAD_A | PAD_START
     ret z
-    ld a, SFX_DECISION
-    call Sound_PlaySfx
     jp Game_StartFromDifficultySelect
 
 Game_HandlePauseInput:
@@ -704,14 +702,12 @@ Game_HandlePauseInput:
     ret z
 
     ld a, [wGamePauseSelection]
-    push af
-    ld a, SFX_DECISION
-    call Sound_PlaySfx
-    pop af
     cp PAUSE_MENU_RESTART
     jp z, Game_RestartFromPause
     cp PAUSE_MENU_TITLE
     jp z, Game_ReturnToTitleFromPause
+    ld a, SFX_DECISION
+    call Sound_PlaySfx
     jp Game_ResumeFromPause
 
 Game_ResumeFromPause:
@@ -732,6 +728,8 @@ Game_RestartFromPause:
     call Board_Init
     call Cursor_ResetPosition
     call Sound_PlayTestBgm
+    ld a, SFX_DECISION
+    call Sound_PlaySfx
     ld a, 1
     ld [wGameRestartDrawPending], a
     ret
@@ -739,6 +737,8 @@ Game_RestartFromPause:
 Game_ReturnToTitleFromPause:
     call Game_InitTitle
     call Sound_PlayTitleBgm
+    ld a, SFX_DECISION
+    call Sound_PlaySfx
     xor a
     ld [wGameTitleDrawPending], a
     ld [wGameTitleStageRow], a
@@ -1062,6 +1062,8 @@ Game_RestartAfterEnd:
 Game_ReturnToTitleAfterEnd:
     call Game_InitTitle
     call Sound_PlayTitleBgm
+    ld a, SFX_DECISION
+    call Sound_PlaySfx
     xor a
     ld [wGameTitleStageRow], a
     ld [wGameTitleReturnStageRow], a
@@ -1091,6 +1093,8 @@ Game_StartFromDifficultySelect:
     call Board_Init
     call Cursor_ResetPosition
     call Sound_PlayTestBgm
+    ld a, SFX_DECISION
+    call Sound_PlaySfx
     xor a
     ld [wGameRestartDrawPending], a
     ld [wGamePlayfieldStageRow], a

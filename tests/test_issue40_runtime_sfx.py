@@ -1,4 +1,6 @@
 import unittest
+import subprocess
+import tempfile
 from pathlib import Path
 
 
@@ -9,19 +11,30 @@ class Issue40RuntimeSfxTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.game = (ROOT / "src" / "game.asm").read_text(encoding="utf-8")
-        cls.sfx = (ROOT / "obj" / "se_cursor_sfx.asm").read_text(encoding="utf-8")
 
     def test_candidate_ids_and_priorities_are_exported(self):
+        assets = [
+            "se_cursor.json", "se_game_over.json", "se_decision.json",
+            "se_cancel.json", "se_open.json", "se_flag_on.json", "se_flag_off.json",
+        ]
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / "trial_sfx.asm"
+            subprocess.run(
+                ["python3", "tools/json_to_sfx_asm.py", *(f"assets/{name}" for name in assets), str(output)],
+                cwd=ROOT, check=True, capture_output=True, text=True,
+            )
+            sfx = output.read_text(encoding="utf-8")
         for name, priority in (("DECISION", 2), ("CANCEL", 2), ("OPEN", 3), ("FLAG_ON", 3), ("FLAG_OFF", 3)):
-            self.assertIn(f"DEF SFX_{name} EQU", self.sfx)
-            self.assertIn(f"db 3, {priority}", self.sfx)
+            self.assertIn(f"DEF SFX_{name} EQU", sfx)
+            self.assertIn(f"db 3, {priority}", sfx)
 
     def test_game_events_call_only_after_valid_operations(self):
         title = self.game.split(".checkTitleConfirm:", 1)[1].split(".checkEnded:", 1)[0]
         self.assertIn("ld a, SFX_DECISION", title)
         difficulty = self.game.split("Game_HandleDifficultySelectInput:", 1)[1].split("Game_HandlePauseInput:", 1)[0]
         self.assertIn("ld a, SFX_CANCEL", difficulty)
-        self.assertIn("ld a, SFX_DECISION", difficulty)
+        start = self.game.split("Game_StartFromDifficultySelect:", 1)[1].split("Game_ReturnToTitleFromDifficultySelect:", 1)[0]
+        self.assertIn("ld a, SFX_DECISION", start)
         opening = self.game.split("Game_OpenWorkIndex:", 1)[1].split("Game_ProcessOpenQueue:", 1)[0]
         self.assertIn("bit CELL_MINE_BIT, a\n    jp nz, Game_TriggerGameOver\n\n    ld a, SFX_OPEN", opening)
         neighbor = self.game.split("Game_TryOpenNeighbor:", 1)[1].split("Game_ToggleCursorFlag:", 1)[0]
@@ -29,6 +42,14 @@ class Issue40RuntimeSfxTests(unittest.TestCase):
         flags = self.game.split("Game_ToggleCursorFlag:", 1)[1].split("Game_TriggerGameOver:", 1)[0]
         self.assertIn("SFX_FLAG_ON", flags)
         self.assertIn("SFX_FLAG_OFF", flags)
+
+    def test_bgm_reinitialization_precedes_decision_sfx(self):
+        for label, bgm in (("Game_StartFromDifficultySelect:", "Sound_PlayTestBgm"),
+                           ("Game_RestartFromPause:", "Sound_PlayTestBgm"),
+                           ("Game_ReturnToTitleFromPause:", "Sound_PlayTitleBgm"),
+                           ("Game_ReturnToTitleAfterEnd:", "Sound_PlayTitleBgm")):
+            section = self.game.split(label, 1)[1].split("\nGame_", 1)[0]
+            self.assertLess(section.index(f"call {bgm}"), section.index("ld a, SFX_DECISION"))
 
 
 if __name__ == "__main__":
