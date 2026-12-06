@@ -200,8 +200,38 @@ def _numbers(puzzle: dict[str, Any]) -> dict[tuple[int, int], int]:
     return result
 
 
-def _models(size: int, mines_total: int, revealed: set[tuple[int, int]], numbers: dict[tuple[int, int], int], limit: int, branch_limit: int):
-    unknown = [(x, y) for y in range(size) for x in range(size) if (x, y) not in revealed]
+def _local_deduction(size: int, revealed: set[tuple[int, int]], known_mines: set[tuple[int, int]], numbers: dict[tuple[int, int], int]):
+    unknown = {(x, y) for y in range(size) for x in range(size)
+               if (x, y) not in revealed and (x, y) not in known_mines}
+    constraints = []
+    for cell in sorted(revealed):
+        around = {(x, y) for x in range(max(0, cell[0] - 1), min(size, cell[0] + 2))
+                  for y in range(max(0, cell[1] - 1), min(size, cell[1] + 2))}
+        variables = around & unknown
+        remaining = numbers[cell] - len(around & known_mines)
+        if variables:
+            constraints.append((variables, remaining))
+    safe, mines = set(), set()
+    for variables, remaining in constraints:
+        if remaining == 0:
+            safe.update(variables)
+        elif remaining == len(variables):
+            mines.update(variables)
+    for left, left_remaining in constraints:
+        for right, right_remaining in constraints:
+            if left < right:
+                difference = right - left
+                remaining = right_remaining - left_remaining
+                if remaining == 0:
+                    safe.update(difference)
+                elif remaining == len(difference):
+                    mines.update(difference)
+    return safe - mines, mines - safe
+
+
+def _models(size: int, mines_total: int, revealed: set[tuple[int, int]], known_mines: set[tuple[int, int]], numbers: dict[tuple[int, int], int], limit: int, branch_limit: int):
+    unknown = [(x, y) for y in range(size) for x in range(size)
+               if (x, y) not in revealed and (x, y) not in known_mines]
     frontier = sorted({(x, y) for cell in revealed for x in range(max(0, cell[0]-1), min(size, cell[0]+2))
                        for y in range(max(0, cell[1]-1), min(size, cell[1]+2))
                        if (x, y) in unknown})
@@ -210,7 +240,8 @@ def _models(size: int, mines_total: int, revealed: set[tuple[int, int]], numbers
     for cell in revealed:
         around = [(x, y) for x in range(max(0, cell[0]-1), min(size, cell[0]+2))
                   for y in range(max(0, cell[1]-1), min(size, cell[1]+2)) if (x, y) in frontier]
-        fixed = 0
+        fixed = len({(x, y) for x in range(max(0, cell[0]-1), min(size, cell[0]+2))
+                     for y in range(max(0, cell[1]-1), min(size, cell[1]+2))} & known_mines)
         if around:
             constraints.append((tuple(frontier.index(c) for c in around), numbers[cell] - fixed))
     if len(frontier) > 24:
@@ -221,7 +252,7 @@ def _models(size: int, mines_total: int, revealed: set[tuple[int, int]], numbers
         if branch > branch_limit:
             return None, frontier, outside
         total = mask.bit_count()
-        if total > mines_total:
+        if total > mines_total - len(known_mines):
             continue
         ok = True
         for indexes, target in constraints:
@@ -229,7 +260,7 @@ def _models(size: int, mines_total: int, revealed: set[tuple[int, int]], numbers
                 ok = False
                 break
         if ok:
-            remaining = mines_total - total
+            remaining = mines_total - len(known_mines) - total
             if 0 <= remaining <= len(outside):
                 models.append((mask, remaining))
                 if len(models) > limit:
@@ -248,34 +279,47 @@ def evaluate(puzzle: dict[str, Any], limit: int = 100000, branch_limit: int = 10
     safe_target = {(x, y) for y in range(size) for x in range(size) if (x, y) not in mines}
     steps = 0
     forced_mines = 0
+    known_mines: set[tuple[int, int]] = set()
     max_models = 0
     while revealed != safe_target:
-        models, frontier, outside = _models(size, len(mines), revealed, numbers, limit, branch_limit)
+        local_safe, local_mines = _local_deduction(size, revealed, known_mines, numbers)
+        known_mines.update(local_mines)
+        if local_safe:
+            for cell in sorted(local_safe):
+                revealed.add(cell)
+                steps += 1
+            continue
+        models, frontier, outside = _models(size, len(mines), revealed, known_mines, numbers, limit, branch_limit)
         if models is None:
             return {"status": "unknown", "reason": "model enumeration limit", "steps": steps}
         if not models:
             return {"status": "fail", "reason": "no satisfying mine placement", "steps": steps}
         max_models = max(max_models, len(models))
         forced_safe = []
+        model_mines = set()
         for cell in set(frontier):
             values = {(mask >> frontier.index(cell)) & 1 for mask, _ in models}
             if values == {0}:
                 forced_safe.append(cell)
             elif values == {1}:
-                forced_mines += 1
+                model_mines.add(cell)
         if outside:
             remaining_values = {remaining for _, remaining in models}
             if remaining_values == {0}:
                 forced_safe.extend(outside)
             elif remaining_values == {len(outside)}:
-                forced_mines += len(outside)
+                model_mines.update(outside)
+        known_mines.update(model_mines)
+        forced_mines = len(known_mines)
         if not forced_safe:
             return {"status": "ambiguous", "reason": "no common safe move", "steps": steps,
                     "models": len(models), "frontier": len(frontier)}
         for cell in sorted(set(forced_safe)):
             revealed.add(cell)
             steps += 1
-    return {"status": "pass", "reason": "all safe cells forced by constraints", "steps": steps,
+    known_mines.update(set((x, y) for y in range(size) for x in range(size)) - revealed)
+    forced_mines = len(known_mines)
+    return {"status": "pass", "reason": "all safe cells forced; remaining cells are the unique mine remainder", "steps": steps,
             "forced_mines": forced_mines, "max_models": max_models,
             "relative_score": steps + forced_mines + max_models}
 
@@ -315,7 +359,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("json_path", type=Path)
     args = parser.parse_args(argv)
     try:
-        if args.command in ("validate", "evaluate", "pack"):
+        if args.command in ("validate", "evaluate", "check", "pack"):
             puzzles = validate_data(load_json(args.json_path))
             if args.command == "validate":
                 print(f"valid: {len(puzzles)} puzzles")

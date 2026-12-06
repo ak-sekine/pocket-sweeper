@@ -55,7 +55,7 @@ class PuzzleToolTests(unittest.TestCase):
         ambiguous["puzzles"][0] = {"id": 1, "width": 8, "height": 8,
                                     "mines": [[1, 1], [6, 6]], "initially_open": [[0, 0]]}
         result = puzzle_tools.evaluate(ambiguous["puzzles"][0])
-        self.assertIn(result["status"], {"ambiguous", "unknown"})
+        self.assertEqual(result["status"], "ambiguous")
         self.assertEqual(puzzle_tools.evaluate(ambiguous["puzzles"][0], branch_limit=1)["status"], "unknown")
 
     def test_check_all_requires_pass_and_non_decreasing_score(self):
@@ -65,10 +65,23 @@ class PuzzleToolTests(unittest.TestCase):
         self.assertEqual(len(reports), 100)
         failing = list(puzzles)
         failing[0] = {"id": 1, "width": 8, "height": 8,
-                      "mines": [[1, 1], [6, 6]], "initially_open": [[0, 0]]}
+                      "mines": [[1, 1]], "initially_open": [[0, 0]]}
+        failing[1] = {"id": 2, "width": 8, "height": 8,
+                      "mines": [[7, 7]], "initially_open": [[0, 0]]}
         ok, reports = puzzle_tools.check_all(failing, 100000, 1000000)
         self.assertFalse(ok)
         self.assertEqual(reports[0]["id"], 1)
+
+    def test_cli_check_exit_codes_and_explicit_reverse_id(self):
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / "puzzles.json"
+            source.write_text(json.dumps(fixture_puzzles()), encoding="utf-8")
+            self.assertEqual(puzzle_tools.main(["check", str(source)]), 0)
+            data = fixture_puzzles()
+            data["puzzles"][0]["mines"] = [[1, 1]]
+            data["puzzles"][1]["mines"] = [[7, 7]]
+            source.write_text(json.dumps(data), encoding="utf-8")
+            self.assertEqual(puzzle_tools.main(["check", str(source)]), 3)
 
     def test_invalid_cli_does_not_leave_output(self):
         data = fixture_puzzles()
