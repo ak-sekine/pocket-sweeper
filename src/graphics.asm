@@ -569,19 +569,15 @@ LoadGameTiles:
     ; Font tiles are ordered as 0-9, colon, A-Z, then project symbols.
     ld hl, FontTiles
     ld de, $8000 + TILE_DIGIT_0 * TILE_BYTES
-    ld bc, FONT_UI_BEFORE_CURSOR_TILE_COUNT * TILE_BYTES
+    ld bc, FONT_UI_TILE_COUNT * TILE_BYTES
     call CopyBytes
 
-    ; Cursor Sprite tiles are stored separately from BG tiles at VRAM tiles 52-55.
+    ; Cursor Sprite tiles are stored after the contiguous UI font tiles.
     ld hl, CursorTiles
     ld de, $8000 + TILE_CURSOR_TL * TILE_BYTES
     ld bc, CURSOR_TILE_COUNT * TILE_BYTES
     call CopyBytes
-
-    ld hl, FontTiles + FONT_UI_BEFORE_CURSOR_TILE_COUNT * TILE_BYTES
-    ld de, $8000 + TILE_LETTER_U * TILE_BYTES
-    ld bc, FONT_UI_AFTER_CURSOR_TILE_COUNT * TILE_BYTES
-    jp CopyBytes
+    ret
 
 EnableLCD:
     ld a, LCDCF_ON | LCDCF_BG8000 | LCDCF_OBJON | LCDCF_BG9800 | LCDCF_BGON

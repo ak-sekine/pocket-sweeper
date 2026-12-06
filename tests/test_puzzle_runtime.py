@@ -63,10 +63,21 @@ class PuzzleRuntimeTests(unittest.TestCase):
             self.assertIn(line, graphics[start:end])
 
         inc = (ROOT / "include" / "graphics.inc").read_text()
-        self.assertIn("DEF TILE_LETTER_U     EQU 56", inc)
+        self.assertIn("DEF TILE_LETTER_U     EQU TILE_LETTER_A + 20", inc)
         self.assertIn("DEF TILE_LETTER_X     EQU TILE_LETTER_U + 3", inc)
         self.assertIn("DEF TILE_LETTER_Y     EQU TILE_LETTER_U + 4", inc)
         self.assertIn("DEF TILE_LETTER_Z     EQU TILE_LETTER_U + 5", inc)
+
+    def test_font_and_cursor_tiles_are_contiguous_and_disjoint(self):
+        inc = (ROOT / "include" / "graphics.inc").read_text()
+        graphics = (ROOT / "src" / "graphics.asm").read_text()
+        self.assertIn("DEF FONT_UI_TILE_COUNT EQU 39", inc)
+        self.assertIn("DEF TILE_LETTER_U     EQU TILE_LETTER_A + 20", inc)
+        self.assertIn("DEF TILE_CURSOR_TL    EQU TILE_BLACK_RIGHT_TRIANGLE + 1", inc)
+        self.assertIn("ld bc, FONT_UI_TILE_COUNT * TILE_BYTES", graphics)
+        self.assertIn("ld de, $8000 + TILE_CURSOR_TL * TILE_BYTES", graphics)
+        self.assertNotIn("FONT_UI_BEFORE_CURSOR_TILE_COUNT", inc + graphics)
+        self.assertNotIn("FONT_UI_AFTER_CURSOR_TILE_COUNT", inc + graphics)
 
 
 if __name__ == "__main__":
