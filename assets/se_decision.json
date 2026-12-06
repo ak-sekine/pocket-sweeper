@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "title": "SE Candidate Decision",
+  "type": "sfx",
+  "priority": 1,
+  "tempo": 1,
+  "instruments": [
+    {
+      "id": 6,
+      "name": "decision_tick",
+      "channel": "noise",
+      "noise_length": 8,
+      "initial_volume": 7,
+      "envelope_direction": "down",
+      "envelope_sweep": 2,
+      "clock_shift": 2,
+      "width_mode": "7bit",
+      "divisor_code": 0,
+      "length_enable": true
+    }
+  ],
+  "order": ["main"],
+  "patterns": {"main": {"channels": {"pulse1": [], "pulse2": [], "wave": [], "noise": [{"note": "C4", "length": 1, "instrument": 6, "effect": null, "effect_param": null}]}}}
+}

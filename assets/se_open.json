@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "title": "SE Candidate Open",
+  "type": "sfx",
+  "priority": 1,
+  "tempo": 1,
+  "instruments": [
+    {
+      "id": 8,
+      "name": "open_tick",
+      "channel": "noise",
+      "noise_length": 6,
+      "initial_volume": 5,
+      "envelope_direction": "down",
+      "envelope_sweep": 1,
+      "clock_shift": 1,
+      "width_mode": "7bit",
+      "divisor_code": 1,
+      "length_enable": true
+    }
+  ],
+  "order": ["main"],
+  "patterns": {"main": {"channels": {"pulse1": [], "pulse2": [], "wave": [], "noise": [{"note": "C5", "length": 1, "instrument": 8, "effect": null, "effect_param": null}]}}}
+}

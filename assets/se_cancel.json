@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "title": "SE Candidate Cancel",
+  "type": "sfx",
+  "priority": 1,
+  "tempo": 1,
+  "instruments": [
+    {
+      "id": 7,
+      "name": "cancel_tick",
+      "channel": "noise",
+      "noise_length": 10,
+      "initial_volume": 6,
+      "envelope_direction": "down",
+      "envelope_sweep": 2,
+      "clock_shift": 3,
+      "width_mode": "7bit",
+      "divisor_code": 0,
+      "length_enable": true
+    }
+  ],
+  "order": ["main"],
+  "patterns": {"main": {"channels": {"pulse1": [], "pulse2": [], "wave": [], "noise": [{"note": "C3", "length": 1, "instrument": 7, "effect": null, "effect_param": null}]}}}
+}

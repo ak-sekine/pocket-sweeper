@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "title": "SE Candidate Flag On",
+  "type": "sfx",
+  "priority": 1,
+  "tempo": 1,
+  "instruments": [
+    {
+      "id": 9,
+      "name": "flag_on_tick",
+      "channel": "noise",
+      "noise_length": 9,
+      "initial_volume": 6,
+      "envelope_direction": "down",
+      "envelope_sweep": 2,
+      "clock_shift": 1,
+      "width_mode": "15bit",
+      "divisor_code": 0,
+      "length_enable": true
+    }
+  ],
+  "order": ["main"],
+  "patterns": {"main": {"channels": {"pulse1": [], "pulse2": [], "wave": [], "noise": [{"note": "C4", "length": 1, "instrument": 9, "effect": null, "effect_param": null}]}}}
+}
