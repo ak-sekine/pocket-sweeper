@@ -52,8 +52,8 @@ $(OBJ_DIR)/%.o: $(SRC_DIR)/%.asm | $(OBJ_DIR)
 $(OBJ_DIR)/%.o: $(OBJ_DIR)/%.asm | $(OBJ_DIR)
 	$(RGBASM) $(RGBASMFLAGS) -o $@ $<
 
-$(SFX_ASM): assets/se_cursor.json assets/se_game_over.json tools/json_to_sfx_asm.py tools/json_to_uge.py | $(OBJ_DIR)
-	$(PYTHON) tools/json_to_sfx_asm.py assets/se_cursor.json assets/se_game_over.json $@
+$(SFX_ASM): assets/se_cursor.json assets/se_game_over.json assets/se_decision.json assets/se_cancel.json assets/se_open.json assets/se_flag_on.json assets/se_flag_off.json tools/json_to_sfx_asm.py tools/json_to_uge.py | $(OBJ_DIR)
+	$(PYTHON) tools/json_to_sfx_asm.py assets/se_cursor.json assets/se_game_over.json assets/se_decision.json assets/se_cancel.json assets/se_open.json assets/se_flag_on.json assets/se_flag_off.json $@
 
 
 $(BGM_OBJECTS): $(INCLUDE_DIR)/hUGE.inc

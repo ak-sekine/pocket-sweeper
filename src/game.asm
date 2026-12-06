@@ -510,6 +510,8 @@ Game_HandleInput::
     ld a, [wJoyPressed]
     and PAD_B
     ret z
+    ld a, SFX_CANCEL
+    call Sound_PlaySfx
     jp Game_ReturnToTitleFromHowToPlay
 
 .checkTitle:
@@ -532,6 +534,8 @@ Game_HandleInput::
     ld a, [wJoyPressed]
     and PAD_A | PAD_START
     ret z
+    ld a, SFX_DECISION
+    call Sound_PlaySfx
     ld a, [wGameTitleSelection]
     and a
     jp z, Game_EnterDifficultySelectFromTitle
@@ -548,6 +552,8 @@ Game_HandleInput::
     ld a, [wJoyPressed]
     and PAD_START
     ret z
+    ld a, SFX_DECISION
+    call Sound_PlaySfx
     jp Game_ReturnToTitleAfterEnd
 
 .handlePlaying:
@@ -602,8 +608,12 @@ Game_OpenPauseMenu:
 Game_HandleDifficultySelectInput:
     ld a, [wJoyPressed]
     and PAD_B
-    jp nz, Game_ReturnToTitleFromDifficultySelect
+    jr z, .checkDifficultyUp
+    ld a, SFX_CANCEL
+    call Sound_PlaySfx
+    jp Game_ReturnToTitleFromDifficultySelect
 
+.checkDifficultyUp:
     ld a, [wJoyPressed]
     and PAD_UP
     jr z, .checkDown
@@ -644,13 +654,19 @@ Game_HandleDifficultySelectInput:
     ld a, [wJoyPressed]
     and PAD_A | PAD_START
     ret z
+    ld a, SFX_DECISION
+    call Sound_PlaySfx
     jp Game_StartFromDifficultySelect
 
 Game_HandlePauseInput:
     ld a, [wJoyPressed]
     and PAD_B
-    jp nz, Game_ResumeFromPause
+    jr z, .checkPauseUp
+    ld a, SFX_CANCEL
+    call Sound_PlaySfx
+    jp Game_ResumeFromPause
 
+.checkPauseUp:
     ld a, [wJoyPressed]
     and PAD_UP
     jr z, .checkDown
@@ -688,6 +704,10 @@ Game_HandlePauseInput:
     ret z
 
     ld a, [wGamePauseSelection]
+    push af
+    ld a, SFX_DECISION
+    call Sound_PlaySfx
+    pop af
     cp PAUSE_MENU_RESTART
     jp z, Game_RestartFromPause
     cp PAUSE_MENU_TITLE
@@ -738,6 +758,9 @@ Game_OpenWorkIndex:
     ld [wGameWorkCell], a
     bit CELL_MINE_BIT, a
     jp nz, Game_TriggerGameOver
+
+    ld a, SFX_OPEN
+    call Sound_PlaySfx
 
     call Game_EnqueueDrawWorkIndexAuto
 
@@ -879,6 +902,10 @@ Game_ToggleCursorFlag:
     ld a, 1
     ld [wGameMineDrawPending], a
     ld a, TILE_FLAG
+    push af
+    ld a, SFX_FLAG_ON
+    call Sound_PlaySfx
+    pop af
     jr .draw
 
 .clearFlag:
@@ -892,6 +919,10 @@ Game_ToggleCursorFlag:
     ld a, 1
     ld [wGameMineDrawPending], a
     ld a, TILE_CLOSED
+    push af
+    ld a, SFX_FLAG_OFF
+    call Sound_PlaySfx
+    pop af
 
 .draw:
     ld [wGameWorkCell], a
