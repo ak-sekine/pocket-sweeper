@@ -17,7 +17,7 @@ def symbols():
         "wBoard", "wBoardWidth", "wBoardHeight", "wMineCount", "wMinesPlaced",
         "wPuzzleSelect", "wPuzzleNumber", "wPuzzleLastStarted", "wPuzzleSelectStageRow", "wGamePaused",
         "wGameOver", "wGameClear", "wGameElapsedSecondsLow", "wGameTitle",
-        "wGameTitleSelection", "wGameTitleStageRow",
+        "wGameTitleSelection", "wGameTitleStageRow", "wGameHowToPlay",
         "wGamePlayfieldStageRow", "wGamePauseStageRow", "wCursorX", "wCursorY",
     }
     found = {}
@@ -100,6 +100,20 @@ class Issue24BrowserSmoke(unittest.TestCase):
             title_map = 0x9C00 if (read(0xFF40) & 0x08) else 0x9800
             title_puzzle = [47, 52, 57, 57, 43, 36, 14, 44, 46, 35, 36]
             wait_vram_values(title_map + 12 * 32 + 5, title_puzzle)
+            # Exercise the real HOW TO PLAY -> B return path.  The returned
+            # title must have exactly the current RANDOM marker, with no stale
+            # PUZZLE/HOW TO PLAY marker left behind.
+            tap("ArrowDown")
+            tap("ArrowDown")
+            tap("x")
+            wait_value("wGameHowToPlay", 1)
+            tap("z")
+            wait_value("wGameTitle", 1)
+            wait_value("wGameTitleSelection", 0)
+            returned_title_map = 0x9C00 if (read(0xFF40) & 0x08) else 0x9800
+            wait_vram_values(returned_title_map + 10 * 32 + 2, [59])
+            wait_vram_values(returned_title_map + 12 * 32 + 2, [14])
+            wait_vram_values(returned_title_map + 14 * 32 + 2, [14])
             tap("ArrowDown")
             wait_value("wGameTitleSelection", 1)
             tap("x")

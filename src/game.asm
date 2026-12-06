@@ -45,6 +45,9 @@ DEF DIFFICULTY_HARD_WIDTH    EQU 10
 DEF DIFFICULTY_HARD_HEIGHT   EQU 10
 DEF DIFFICULTY_HARD_MINES    EQU 20
 DEF SCREEN_TILE_WIDTH        EQU 20
+DEF TITLE_SELECTION_RANDOM   EQU 0
+DEF TITLE_SELECTION_PUZZLE   EQU 1
+DEF TITLE_SELECTION_HOW_TO   EQU 2
 DEF PUZZLE_MODE              EQU 1
 DEF PUZZLE_COUNT             EQU 100
 DEF PUZZLE_RECORD_SIZE       EQU 27
@@ -1520,7 +1523,9 @@ Game_EnterHowToPlay:
 
 Game_ReturnToTitleFromHowToPlay:
     call Game_InitTitle
-    ld a, 1
+    ; The help screen leaves its marker on HOW TO PLAY.  Clear that old
+    ; marker before drawing Game_InitTitle's default RANDOM MODE marker.
+    ld a, TITLE_SELECTION_HOW_TO
     ld [wGamePreviousTitleSelection], a
     ld a, 1
     ld [wGameTitleDrawPending], a

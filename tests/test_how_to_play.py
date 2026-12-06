@@ -39,6 +39,11 @@ class HowToPlayTests(unittest.TestCase):
         for line in re.findall(r"^HowTo[A-Za-z]+Text:\n((?:\s+db .*\n)+)", self.graphics, re.MULTILINE):
             self.assertLessEqual(line.count("TILE_") + line.count("$FF"), 20)
 
+    def test_help_return_clears_previous_help_cursor_before_random_selection(self):
+        returned = self.game.split("Game_ReturnToTitleFromHowToPlay:", 1)[1].split("Game_ApplyCurrentDifficultySettings:", 1)[0]
+        self.assertIn("ld a, TITLE_SELECTION_HOW_TO", returned)
+        self.assertNotIn("ld a, 1\n    ld [wGamePreviousTitleSelection]", returned)
+
     def test_spec_records_menu_and_controls(self):
         for phrase in ("START GAME", "HOW TO PLAY", "Bボタンでタイトルへ戻る", "周囲8マス"):
             self.assertIn(phrase, self.spec)
