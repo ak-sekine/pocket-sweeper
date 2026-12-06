@@ -165,6 +165,12 @@ wPuzzleMode::
     ds 1
 wPuzzleSelect::
     ds 1
+wPuzzleSelectDrawPending::
+    ds 1
+wPuzzleRepeatCounter::
+    ds 1
+wPuzzleRepeatInput::
+    ds 1
 wPuzzleNumber::
     ds 1
 wPuzzleLastStarted::
@@ -228,6 +234,9 @@ Game_InitTitle::
     ld [wGameHowToPlay], a
     ld [wPuzzleMode], a
     ld [wPuzzleSelect], a
+    ld [wPuzzleSelectDrawPending], a
+    ld [wPuzzleRepeatCounter], a
+    ld [wPuzzleRepeatInput], a
     inc a
     ld [wGameTitle], a
     ret
@@ -282,6 +291,9 @@ Game_Init::
     ld [wGameHowToPlay], a
     ld [wPuzzleMode], a
     ld [wPuzzleSelect], a
+    ld [wPuzzleSelectDrawPending], a
+    ld [wPuzzleRepeatCounter], a
+    ld [wPuzzleRepeatInput], a
     ret
 
 Game_UpdateDisplay::
@@ -316,10 +328,17 @@ Game_UpdateDisplay::
     ld a, [wPuzzleSelect]
     and a
     jr z, .checkTitleDrawPending
-    ld a, [wGameTitleDrawPending]
+    ld a, [wPuzzleSelectDrawPending]
     and a
     ret z
+    cp 2
+    jr z, .drawPuzzleSelect
     xor a
+    ld [wPuzzleSelectDrawPending], a
+    jp Graphics_UpdatePuzzleNumber
+.drawPuzzleSelect:
+    xor a
+    ld [wPuzzleSelectDrawPending], a
     ld [wGameTitleDrawPending], a
     jp Graphics_DrawPuzzleSelectScreen
 .checkTitleDrawPending:
@@ -559,6 +578,19 @@ Game_HandleInput::
     jr z, .checkTitleConfirm
     ld a, [wGameTitleSelection]
     ld [wGamePreviousTitleSelection], a
+    ld a, [wJoyPressed]
+    and PAD_UP
+    jr z, .titleDown
+    ld a, [wGameTitleSelection]
+    and a
+    jr z, .titleWrapDown
+    dec a
+    jr .storeTitleSelection
+.titleWrapDown:
+    ld a, 2
+    jr .storeTitleSelection
+.titleDown:
+    ld a, [wGameTitleSelection]
     inc a
     cp 3
     jr c, .storeTitleSelection
@@ -780,6 +812,15 @@ Game_ResumeFromPause:
     ret
 
 Game_RestartFromPause:
+    ld a, [wPuzzleMode]
+    and a
+    jr z, .restartRandom
+    call Sound_StopBgm
+    call Game_StartPuzzle
+    ld a, SFX_DECISION
+    call Sound_PlaySfx
+    ret
+.restartRandom:
     call Sound_StopBgm
     ld a, [wGameCurrentDifficulty]
     push af
@@ -1159,43 +1200,79 @@ Game_EnterPuzzleSelect:
     ld [wGamePaused], a
     inc a
     ld [wPuzzleSelect], a
+    inc a
+    ld [wPuzzleSelectDrawPending], a
+    dec a
+    ld [wPuzzleRepeatCounter], a
+    ld [wPuzzleRepeatInput], a
     ld [wGameTitleDrawPending], a
     ret
 
 Game_HandlePuzzleSelectInput:
+    ; Direction keys repeat only in the selector: an initial edge is
+    ; immediate, then a held key repeats at a bounded frame cadence.
+    ld a, [wJoyPressed]
+    and PAD_UP | PAD_DOWN | PAD_LEFT | PAD_RIGHT
+    jr nz, .directionEdge
+    ld a, [wJoyCurrent]
+    and PAD_UP | PAD_DOWN | PAD_LEFT | PAD_RIGHT
+    jr z, .puzzleButton
+    ld a, [wPuzzleRepeatCounter]
+    inc a
+    cp 8
+    jr c, .storeRepeatCounter
+    xor a
+    ld [wPuzzleRepeatCounter], a
+    ld a, [wJoyCurrent]
+    ld [wPuzzleRepeatInput], a
+    jr .directionReady
+.storeRepeatCounter:
+    ld [wPuzzleRepeatCounter], a
+    ret
+.directionEdge:
+    xor a
+    ld [wPuzzleRepeatCounter], a
+    ld a, [wJoyPressed]
+    ld [wPuzzleRepeatInput], a
+.directionReady:
+    ; fall through to the directional decoder
+.puzzleButton:
     ld a, [wJoyPressed]
     and PAD_B
     jr z, .puzzleDirections
     jp Game_ReturnToTitleFromDifficultySelect
 .puzzleDirections:
-    ld a, [wJoyPressed]
+    ld a, [wPuzzleRepeatInput]
     and PAD_UP
     jr z, .puzzleDown
-    ld a, [wPuzzleNumber]
-    cp 1
-    jr z, .puzzleStore
-    dec a
-    jr .puzzleStore
-.puzzleDown:
-    ld a, [wJoyPressed]
-    and PAD_DOWN
-    jr z, .puzzleLeft
     ld a, [wPuzzleNumber]
     cp PUZZLE_COUNT
     jr z, .puzzleStore
     inc a
     jr .puzzleStore
+.puzzleDown:
+    ld a, [wPuzzleRepeatInput]
+    and PAD_DOWN
+    jr z, .puzzleLeft
+    ld a, [wPuzzleNumber]
+    cp 1
+    jr z, .puzzleStore
+    dec a
+    jr .puzzleStore
 .puzzleLeft:
-    ld a, [wJoyPressed]
+    ld a, [wPuzzleRepeatInput]
     and PAD_LEFT
     jr z, .puzzleRight
     ld a, [wPuzzleNumber]
-    sub 10
-    jr nc, .puzzleStore
+    cp 11
+    jr nc, .leftSubtract
     ld a, 1
     jr .puzzleStore
+.leftSubtract:
+    sub 10
+    jr .puzzleStore
 .puzzleRight:
-    ld a, [wJoyPressed]
+    ld a, [wPuzzleRepeatInput]
     and PAD_RIGHT
     jr z, .puzzleConfirm
     ld a, [wPuzzleNumber]
@@ -1206,7 +1283,7 @@ Game_HandlePuzzleSelectInput:
 .puzzleStore:
     ld [wPuzzleNumber], a
     ld a, 1
-    ld [wGameTitleDrawPending], a
+    ld [wPuzzleSelectDrawPending], a
     ret
 .puzzleConfirm:
     ld a, [wJoyPressed]
@@ -1220,22 +1297,28 @@ Game_StartPuzzle:
     ld [wPuzzleMode], a
     call Board_Init
     call Game_LoadPuzzle
+    ld a, 1
+    ld [wMinesPlaced], a
     ; The packed open mask is part of the initial visible state.  Queue only
     ; those cells; do not run the normal first-open/zero-chain path.
     xor a
-    ld b, a
+    ld [wGameMessageDrawIndex], a
 .queueInitial:
     ld a, [wBoardCellCount]
+    ld b, a
+    ld a, [wGameMessageDrawIndex]
     cp b
     jr z, .initialQueued
-    ld a, b
+    ld a, [wGameMessageDrawIndex]
     ld [wGameWorkIndex], a
     call Game_GetCellAddressForWorkIndex
     bit CELL_OPENED_BIT, [hl]
     jr z, .nextInitial
     call Game_EnqueueDrawWorkIndexAuto
 .nextInitial:
-    inc b
+    ld a, [wGameMessageDrawIndex]
+    inc a
+    ld [wGameMessageDrawIndex], a
     jr .queueInitial
 .initialQueued:
     ; Board_GenerateNumbers uses the normal runtime bookkeeping helper.  A
@@ -1297,6 +1380,7 @@ Game_LoadPuzzle:
     jr .cells
 .numbers:
     call Board_GenerateNumbers
+    call Game_UpdateBoardBgOrigin
     ret
 
 Game_SetPuzzleCellFromMask:

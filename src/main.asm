@@ -13,6 +13,11 @@ Main::
     di
     ld sp, $DFFF
     call Game_InitTitle
+    ; WRAM is not guaranteed to be zero on power-up.  This is the only
+    ; lifetime reset; returning to the title must preserve the last started
+    ; puzzle number.
+    xor a
+    ld [wPuzzleLastStarted], a
     call GraphicsInit
     call Input_Init
     call Sound_Init

@@ -820,11 +820,23 @@ Graphics_DrawPuzzleSelectScreen::
     ld hl, PuzzleNumberText
     ld de, BG_MAP + 7 * BG_MAP_WIDTH + 7
     call DrawText
+    call Graphics_UpdatePuzzleNumber
+    ld hl, PuzzleSelectHelpText
+    ld de, BG_MAP + 12 * BG_MAP_WIDTH + 1
+    call DrawText
+    ld hl, BG_MAP + 14 * BG_MAP_WIDTH + 1
+    ld a, TILE_BLANK
+    ld b, 18
+.clearRow:
+    ld [hli], a
+    dec b
+    jr nz, .clearRow
+    call EnableLCD
+    ret
+
+Graphics_UpdatePuzzleNumber::
     ld a, [wPuzzleNumber]
     ld b, a
-    xor a
-    ld [wGameWorkIndex], a
-    ; Draw the selected number as three decimal tiles.
     ld a, b
     cp 100
     jr nz, .not100
@@ -856,17 +868,6 @@ Graphics_DrawPuzzleSelectScreen::
     add TILE_DIGIT_0
     ld [hl], a
 .numberDone:
-    ld hl, PuzzleSelectHelpText
-    ld de, BG_MAP + 12 * BG_MAP_WIDTH + 1
-    call DrawText
-    ld hl, BG_MAP + 14 * BG_MAP_WIDTH + 1
-    ld a, TILE_BLANK
-    ld b, 18
-.clearRow:
-    ld [hli], a
-    dec b
-    jr nz, .clearRow
-    call EnableLCD
     ret
 
 DrawCopyrightText:
