@@ -182,7 +182,9 @@ jobs:
             exit 1
           fi
       - name: Run Issue 25 all-puzzles DMG runtime verification
-        run: node tests/issue25_binjgb_runtime.js build/pocket-sweeper.gb | tee issue25-binjgb-runtime.log
+        run: |
+          set -euo pipefail
+          node tests/issue25_binjgb_runtime.js build/pocket-sweeper.gb | tee issue25-binjgb-runtime.log
 
   publish:
     needs: verify
