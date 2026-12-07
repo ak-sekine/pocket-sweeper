@@ -737,7 +737,8 @@
       "label": "beginner",
       "required_rules": [
         1,
-        2
+        2,
+        4
       ],
       "method": "single-number plus subset difference",
       "proof_stages": [
@@ -970,7 +971,8 @@
       "label": "beginner",
       "required_rules": [
         1,
-        2
+        2,
+        4
       ],
       "method": "single-number plus subset difference",
       "proof_stages": [
@@ -1151,7 +1153,8 @@
       "label": "beginner",
       "required_rules": [
         1,
-        2
+        2,
+        4
       ],
       "method": "single-number plus subset difference",
       "proof_stages": [
@@ -1277,7 +1280,8 @@
       "required_rules": [
         1,
         2,
-        3
+        3,
+        4
       ],
       "method": "partial-overlap bounds",
       "proof_stages": [
@@ -1479,7 +1483,8 @@
       "required_rules": [
         1,
         2,
-        3
+        3,
+        4
       ],
       "method": "partial-overlap bounds",
       "proof_stages": [
@@ -1649,7 +1654,8 @@
       "required_rules": [
         1,
         2,
-        3
+        3,
+        4
       ],
       "method": "partial-overlap bounds",
       "proof_stages": [

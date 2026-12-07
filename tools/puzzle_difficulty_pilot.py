@@ -67,7 +67,11 @@ def global_rule(p,revealed,known):
  if rem==len(unknown):return set(),unknown,[(4,"global",sorted(unknown),"mine")]
  return set(),set(),[]
 def candidate_group(cs,max_group):
+ # Compare three distinct constraints whose unknown-cell graph is connected;
+ # this prevents one unrelated constraint from manufacturing a level-5 move.
  for group in combinations(cs,3):
+  sets=[x[0] for x in group]
+  if sum(bool(sets[i]&sets[j]) for i in range(3) for j in range(i+1,3))<2:continue
   union=set().union(*(x[0] for x in group))
   if len(union)>min(max_group,12):continue
   cells=sorted(union); models=[]
@@ -76,7 +80,7 @@ def candidate_group(cs,max_group):
    if all(sum(vals[c] for c in a)==r for a,r,_ in group):models.append(vals)
   if not models:continue
   safe={c for c in cells if all(m[c]==0 for m in models)}; mines={c for c in cells if all(m[c]==1 for m in models)}
-  if safe or mines:return safe,mines,[(5,tuple(x[2] for x in group),sorted(safe or mines),"safe" if safe else "mine")]
+  if safe or mines:return safe,mines,[(5,tuple(x[2] for x in group),sorted(safe),"safe"),(5,tuple(x[2] for x in group),sorted(mines),"mine")]
  return set(),set(),[]
 def run(p,allowed):
  nums=numbers(p); revealed={tuple(x) for x in p["initially_open"]};known=set();log=[];target={(x,y) for y in range(p["height"]) for x in range(p["width"])}-{tuple(x) for x in p["mines"]}
@@ -104,12 +108,16 @@ def validate(ps):
   mines={tuple(x) for x in p["mines"]};opened={tuple(x) for x in p["initially_open"]}
   assert len(mines)==p["mine_count"] and len(opened)==len(p["initially_open"]) and not mines&opened
   assert all(0<=x<n and 0<=y<n for x,y in mines|opened)
+  expected=ALLOWED[p["difficulty"]]
+  assert set(p["required_rules"])==expected
 def main(path):
  d=json.loads(Path(path).read_text(encoding="utf-8"));ps=d["puzzles"];validate(ps);reports=[];ok=True
  for p in ps:
-  lower=run(p,LOWER[p["difficulty"]]);target=run(p,ALLOWED[p["difficulty"]])
-  row={"id":p["id"],"difficulty":p["difficulty"],"size":p["width"],"mine_count":p["mine_count"],"lower":lower,"target":target};reports.append(row)
-  if target["status"]!="pass" or (p["difficulty"]!="intro" and lower["status"]=="pass"):ok=False
+  allowed=ALLOWED[p["difficulty"]];lower=run(p,LOWER[p["difficulty"]]);target=run(p,allowed)
+  exclusions={str(rule):run(p,allowed-{rule}) for rule in sorted(allowed)}
+  row={"id":p["id"],"difficulty":p["difficulty"],"size":p["width"],"mine_count":p["mine_count"],"lower":lower,"target":target,"exclusions":exclusions};reports.append(row)
+  stopped=sum(x["status"]=="stopped" for x in exclusions.values())
+  if target["status"]!="pass" or (p["difficulty"]!="intro" and lower["status"]!="stopped") or (p["difficulty"]!="intro" and stopped<2):ok=False
  print(json.dumps({"ok":ok,"count":len(reports),"results":reports},ensure_ascii=False,indent=2))
  return 0 if ok else 3
 if __name__=="__main__":

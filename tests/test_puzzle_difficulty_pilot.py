@@ -13,14 +13,18 @@ class DifficultyPilotTests(unittest.TestCase):
              "assets/puzzles_difficulty_pilot.json"],
             cwd=ROOT, capture_output=True, text=True,
         )
-        self.assertIn(result.returncode, (0, 3), result.stderr)
+        self.assertEqual(result.returncode, 0, result.stderr + result.stdout)
         report = json.loads(result.stdout)
+        self.assertTrue(report["ok"])
         self.assertEqual(report["count"], 12)
         self.assertEqual(len(report["results"]), 12)
         for row in report["results"]:
             self.assertIn(row["lower"]["status"], {"pass", "stopped", "unknown"})
             self.assertIn(row["target"]["status"], {"pass", "stopped", "unknown"})
             self.assertIn("log", row["target"])
+            if row["difficulty"] != "intro":
+                self.assertEqual(row["lower"]["status"], "stopped")
+                self.assertGreaterEqual(sum(x["status"] == "stopped" for x in row["exclusions"].values()), 2)
 
 if __name__ == "__main__":
     unittest.main()
