@@ -51,7 +51,7 @@ const REWIND_UPDATE_MS = 16;  // Rewind setInterval rate
 // Probably OK to leave these alone too.
 const AUDIO_FRAMES = 4096;      // Number of audio frames pushed per buffer
 const AUDIO_LATENCY_SEC = 0.1;
-const AUDIO_DIAGNOSTIC_VERSION = '20261207-audio-recovery-diagnostics';
+const AUDIO_DIAGNOSTIC_VERSION = '20261207-audio-output-check-v2';
 const MAX_UPDATE_SEC = 5 / 60;  // Max. time to run emulator per step (== 5 frames)
 
 // Constants
@@ -745,9 +745,9 @@ class Audio {
     if (window.__pocketSweeperAudio) Object.assign(window.__pocketSweeperAudio, fields);
   }
 
-  markRunning() {
+  markRunning(resetSchedule = true) {
     this.started = true;
-    this.startSec = 0;
+    if (resetSchedule) this.startSec = 0;
     this.updateDiagnostics({contextState: 'running', sampleRate: Audio.ctx.sampleRate,
       recoveryState: 'verified'});
     audioRetryEl.style.display = 'none';
@@ -883,6 +883,9 @@ class Audio {
     const attempt = ++this.recoveryAttempt;
     this.recoveryPending = true;
     this.updateDiagnostics({recoveryState: 'recovering', recoveryAttempt: attempt,
+      recoveryFailure: 'pending', recoveryClockCheck: 'pending',
+      recoveryBufferCheck: 'pending', recoveryClockAfter: null,
+      recoveryBuffersBefore: this.bufferPushes, recoveryBuffersAfter: this.bufferPushes,
       ...(allowRecreate ? {manualRetryClicks: (window.__pocketSweeperAudio.manualRetryClicks || 0) + 1} :
         {foregroundResumeCount: (window.__pocketSweeperAudio.foregroundResumeCount || 0) + 1}),
       recoveryMode: allowRecreate ? 'manual-recreate' : 'automatic',
@@ -908,10 +911,19 @@ class Audio {
     };
     // Do not wait forever for a WebKit resume promise. A later resolution is
     // ignored after the bounded retry state has been shown.
-    const timeout = setTimeout(fail, 700);
+    const timeout = setTimeout(() => {
+      this.updateDiagnostics({recoveryFailure: 'resume-timeout'});
+      fail();
+    }, 700);
     this.recoveryTimer = timeout;
     this.resume(false, context, attempt).then((resumed) => {
-      if (!resumed || this.destroyed || settled || attempt !== this.recoveryAttempt || Audio.ctx !== context) return;
+      if (this.destroyed || settled || attempt !== this.recoveryAttempt || Audio.ctx !== context) return;
+      if (!resumed) {
+        this.updateDiagnostics({recoveryFailure: (window.__pocketSweeperAudio && window.__pocketSweeperAudio.resumeResult) === 'resolved-nonrunning' ?
+          'resume-nonrunning' : 'resume-rejected'});
+        fail();
+        return;
+      }
       // Let the normal emulator loop produce the next PCM buffer. Do not
       // replay the old WASM contents merely to probe the new context.
       this.started = true;
@@ -927,8 +939,9 @@ class Audio {
         if (context.state === 'running' && clockAdvanced && (!requiresBufferCheck || bufferQueued)) {
           clearTimeout(timeout);
           success();
-        } else if (clockAdvanced && context.state !== 'running') {
+        } else if (context.state !== 'running') {
           this.updateDiagnostics({recoveryFailure: 'context-not-running'});
+          fail();
         } else {
           setTimeout(checkOutput, 50);
         }
@@ -945,7 +958,7 @@ class Audio {
     if (success) {
       this.recoveryPending = false;
       this.updateDiagnostics({recoveryState: 'verified', recoveryClockAfter: Audio.ctx.currentTime});
-      this.markRunning();
+      this.markRunning(false);
     } else {
       // Keep late running events from being mistaken for a verified clock.
       this.showRetry();
@@ -982,10 +995,11 @@ function formatAudioDiagnostic() {
   if (!state) return 'Audio diagnostics\nAudio state is not available yet.';
   return [
     `Audio diagnostics (${state.version || 'unknown'})`,
-    `Recovery: ${state.recoveryState || 'unknown'}; mode: ${state.recoveryMode || 'none'}`,
+    `Recovery: ${state.recoveryState || 'unknown'}; mode: ${state.recoveryMode || 'none'}; failure: ${state.recoveryFailure || 'none'}`,
     `Foreground resumes: ${state.foregroundResumeCount || 0}; retry taps: ${state.manualRetryClicks || 0}`,
     `Last resume: ${state.resumeResult || 'unknown'}`,
     `Context: ${state.contextState || 'unknown'}; clock: ${typeof state.recoveryClockAfter === 'number' ? state.recoveryClockAfter.toFixed(3) : 'n/a'} s`,
+    `Checks: clock=${state.recoveryClockCheck || 'n/a'}; buffer=${state.recoveryBufferCheck || 'n/a'}`,
     `Buffers: ${state.bufferPushes || 0} (+BUFFER_DELTA); level max: LEVEL_MAX; volume: ${typeof vm.volume === 'number' ? vm.volume.toFixed(2) : 'n/a'}`,
   ].join('\n');
 }
