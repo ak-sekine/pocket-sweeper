@@ -79,6 +79,12 @@ class PuzzleRuntimeTests(unittest.TestCase):
         self.assertNotIn("FONT_UI_BEFORE_CURSOR_TILE_COUNT", inc + graphics)
         self.assertNotIn("FONT_UI_AFTER_CURSOR_TILE_COUNT", inc + graphics)
 
+    def test_title_loader_ignores_converter_sheet_padding(self):
+        graphics = (ROOT / "src" / "graphics.asm").read_text()
+        self.assertIn("ld bc, TITLE_TILE_COUNT * TILE_BYTES", graphics)
+        self.assertIn("ASSERT TitleTilesEnd - TitleTiles >= TITLE_TILE_COUNT * TILE_BYTES", graphics)
+        self.assertNotIn("ld bc, TitleTilesEnd - TitleTiles", graphics)
+
     def test_title_bg_tiles_do_not_overlap_cursor_sprites(self):
         inc = (ROOT / "include" / "graphics.inc").read_text()
         self.assertIn("DEF TILE_CURSOR_TL    EQU TILE_BLACK_RIGHT_TRIANGLE + 1", inc)
