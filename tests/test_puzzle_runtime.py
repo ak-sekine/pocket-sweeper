@@ -79,6 +79,13 @@ class PuzzleRuntimeTests(unittest.TestCase):
         self.assertNotIn("FONT_UI_BEFORE_CURSOR_TILE_COUNT", inc + graphics)
         self.assertNotIn("FONT_UI_AFTER_CURSOR_TILE_COUNT", inc + graphics)
 
+    def test_title_bg_tiles_do_not_overlap_cursor_sprites(self):
+        inc = (ROOT / "include" / "graphics.inc").read_text()
+        self.assertIn("DEF TILE_CURSOR_TL    EQU TILE_BLACK_RIGHT_TRIANGLE + 1", inc)
+        self.assertIn("DEF TILE_TITLE_BASE   EQU TILE_CURSOR_BR + 1", inc)
+        self.assertIn("ASSERT TILE_TITLE_BASE > TILE_CURSOR_BR", inc)
+        self.assertIn("ASSERT TILE_TITLE_BASE + TITLE_TILE_COUNT + 3 <= 256", inc)
+
     def test_puzzle_selector_hides_board_cursor(self):
         cursor = (ROOT / "src" / "cursor.asm").read_text()
         self.assertIn("call Game_IsPuzzleSelect\n    ret nz", cursor)
