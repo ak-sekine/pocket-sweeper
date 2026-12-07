@@ -46,6 +46,14 @@ class BrowserSmokeTests(unittest.TestCase):
                 page.wait_for_timeout(750)
                 if page.evaluate("window.__pocketSweeperAudio.contextState === 'running'"):
                     self.assertIsInstance(page.evaluate("window.__pocketSweeperAudio.readLevel()"), int)
+                # Exercise the same event path used when a mobile page returns
+                # from the background. This must not recreate the emulator or
+                # change its startup state; real iPhone suspension remains a
+                # Human/device check.
+                page.evaluate("window.dispatchEvent(new Event('pageshow')); document.dispatchEvent(new Event('visibilitychange'))")
+                page.wait_for_timeout(150)
+                self.assertTrue(page.evaluate("window.__pocketSweeperStartup.emulatorStarted"))
+                self.assertEqual(page.evaluate("window.__pocketSweeperStartup.state"), "started")
             page.wait_for_function("document.querySelector('#mainCanvas').toDataURL().length > 1000")
             page.wait_for_timeout(500)
 
