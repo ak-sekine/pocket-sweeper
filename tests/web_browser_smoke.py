@@ -44,7 +44,7 @@ class BrowserSmokeTests(unittest.TestCase):
             self.assertTrue(page.evaluate("window.__pocketSweeperStartup.emulatorStarted"))
             if page.evaluate("!!window.__pocketSweeperAudio"):
                 diagnostics = page.evaluate("window.__pocketSweeperAudio")
-                self.assertEqual(diagnostics["version"], "20261207-audio-recovery-diagnostics")
+                self.assertEqual(diagnostics["version"], "20261207-audio-output-check-v2")
                 self.assertIn(diagnostics["recoveryState"], ("idle", "verified", "recovering", "retry-required", "cancelled"))
                 self.assertIsInstance(diagnostics["bufferPushes"], int)
                 page.wait_for_timeout(750)
