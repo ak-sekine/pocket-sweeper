@@ -536,7 +536,12 @@ LoadTiles:
 
     ld hl, TitleTiles
     ld de, $8000 + TILE_TITLE_BASE * TILE_BYTES
-    ld bc, TitleTilesEnd - TitleTiles
+    ; The converter pads the deduplicated tileset to 16 columns.
+    ; Load only the logical tiles referenced by TitleMap; the sheet padding
+    ; must not overwrite the frame tiles that follow it.
+    ASSERT TitleTilesEnd - TitleTiles >= TITLE_TILE_COUNT * TILE_BYTES
+    ASSERT (TitleTilesEnd - TitleTiles) % TILE_BYTES == 0
+    ld bc, TITLE_TILE_COUNT * TILE_BYTES
     call CopyBytes
 
     ld hl, BoardFrameTiles
@@ -1307,7 +1312,7 @@ CursorTiles:
 TitleTiles:
     INCBIN "obj/title_tiles.2bpp"
 TitleTilesEnd:
-ASSERT TitleTilesEnd - TitleTiles == TITLE_TILE_COUNT * TILE_BYTES
+ASSERT TitleTilesEnd - TitleTiles >= TITLE_TILE_COUNT * TILE_BYTES
 
 TitleMap:
     INCBIN "obj/title_map.bin"
