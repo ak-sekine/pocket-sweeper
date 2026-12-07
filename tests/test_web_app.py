@@ -50,6 +50,8 @@ class WebAppContractTests(unittest.TestCase):
         self.assertIn("statechange", js)
         self.assertIn("visibilitychange", js)
         self.assertIn("pageshow", js)
+        self.assertIn("pagehide", js)
+        self.assertIn("suspendForBackground", js)
         self.assertIn("recoverFromPageResume", js)
         self.assertIn("resume-timeout", js)
         self.assertIn("recoveryClockCheck", js)

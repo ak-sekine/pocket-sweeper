@@ -687,6 +687,9 @@ class Audio {
     this.destroyed = false;
     this.intentionalSuspend = false;
     this.hidden = false;
+    this.backgroundSuspended = false;
+    this.backgroundGeneration = 0;
+    this.backgroundSuspendPromise = null;
     this.recoveryPending = false;
     this.recoveryAttempt = 0;
     this.bufferPushes = 0;
@@ -804,6 +807,16 @@ class Audio {
     }
   }
 
+  suspendForBackground() {
+    if (this.destroyed || !Audio.ctx || vm.paused || !this.started) return;
+    this.backgroundSuspended = true;
+    const generation = ++this.backgroundGeneration;
+    let suspended;
+    try { suspended = Audio.ctx.suspend(); } catch (error) { suspended = Promise.resolve(); }
+    this.backgroundSuspendPromise = suspended && typeof suspended.then === 'function' ?
+      suspended.catch(() => undefined).then(() => generation) : Promise.resolve(generation);
+  }
+
   resume(updateUi = true, expectedContext = Audio.ctx, expectedAttempt = null) {
     const requestedContext = expectedContext;
     if (!requestedContext || Audio.ctx !== requestedContext) return Promise.resolve(false);
@@ -879,6 +892,17 @@ class Audio {
 
   recoverFromPageResume(allowRecreate = false) {
     if (this.destroyed || !Audio.ctx || vm.paused || this.hidden || this.recovering) return;
+    const pendingSuspend = this.backgroundSuspendPromise;
+    if (pendingSuspend) {
+      this.backgroundSuspendPromise = null;
+      const generation = this.backgroundGeneration;
+      Promise.race([pendingSuspend, new Promise((resolve) => setTimeout(resolve, 300))]).then(() => {
+        if (!this.destroyed && !this.hidden && !vm.paused && generation === this.backgroundGeneration) {
+          this.recoverFromPageResume(allowRecreate);
+        }
+      });
+      return;
+    }
     this.recovering = true;
     const attempt = ++this.recoveryAttempt;
     this.recoveryPending = true;
@@ -969,6 +993,7 @@ class Audio {
     this.recovering = false;
     if (success) {
       this.recoveryPending = false;
+      this.backgroundSuspended = false;
       this.updateDiagnostics({recoveryState: 'verified', recoveryFailure: 'none', recoveryClockAfter: Audio.ctx.currentTime});
       this.markRunning(false);
     } else {
@@ -1057,6 +1082,14 @@ document.addEventListener('visibilitychange', () => {
   else if (emulator && emulator.audio) {
     emulator.audio.hidden = true;
     emulator.audio.cancelRecovery();
+    emulator.audio.suspendForBackground();
+  }
+});
+window.addEventListener('pagehide', () => {
+  if (emulator && emulator.audio) {
+    emulator.audio.hidden = true;
+    emulator.audio.cancelRecovery();
+    emulator.audio.suspendForBackground();
   }
 });
 window.addEventListener('pageshow', recoverAudioAfterPageResume);
