@@ -260,7 +260,7 @@ class VersionCompatibilityTests(unittest.TestCase):
     def test_all_existing_version_1_assets_convert_to_uge_and_asm(self):
         for path in sorted((ROOT / "assets").glob("*.json")):
             with self.subTest(path=path.name):
-                if path.name == "puzzles.json":
+                if path.name in {"puzzles.json", "puzzles_difficulty_pilot.json"}:
                     continue  # Issue #23 uses the strict puzzle-data schema, not BGM v1.
                 data = json.loads(path.read_text(encoding="utf-8"))
                 if data["version"] != 1:
