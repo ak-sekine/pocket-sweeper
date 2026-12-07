@@ -82,6 +82,21 @@ def candidate_group(cs,max_group):
   safe={c for c in cells if all(m[c]==0 for m in models)}; mines={c for c in cells if all(m[c]==1 for m in models)}
   if safe or mines:return safe,mines,[(5,tuple(x[2] for x in group),sorted(safe),"safe"),(5,tuple(x[2] for x in group),sorted(mines),"mine")]
  return set(),set(),[]
+def apply_opening(p,revealed,cells,nums):
+ # This is the ROM's post-input opening behavior: a newly opened zero expands
+ # through adjacent zeros and their safe neighbors.  Initial masks are loaded
+ # verbatim; only cells newly proved safe use this closure.
+ mines={tuple(x) for x in p["mines"]}; n=p["width"]; todo=list(cells); seen=set()
+ while todo:
+  cell=todo.pop()
+  if cell in seen or cell in mines: continue
+  seen.add(cell); revealed.add(cell)
+  if nums.get(cell,1)==0:
+   x,y=cell
+   for yy in range(max(0,y-1),min(n,y+2)):
+    for xx in range(max(0,x-1),min(n,x+2)):
+     q=(xx,yy)
+     if q not in mines and q not in seen: todo.append(q)
 def run(p,allowed):
  nums=numbers(p); revealed={tuple(x) for x in p["initially_open"]};known=set();log=[];target={(x,y) for y in range(p["height"]) for x in range(p["width"])}-{tuple(x) for x in p["mines"]}
  for _ in range(p["width"]*p["height"]*4):
@@ -96,7 +111,7 @@ def run(p,allowed):
   for safe,mines,why in opts:
    safe-=revealed|known;mines-=revealed
    if safe or mines:
-    known|=mines;revealed|=safe;log.extend({"rule":w[0],"source":w[1],"cells":w[2],"kind":w[3]} for w in why);made=True;break
+    known|=mines;apply_opening(p,revealed,safe,nums);log.extend({"rule":w[0],"source":w[1],"cells":w[2],"kind":w[3]} for w in why);made=True;break
   if not made:return {"status":"stopped","steps":len(log),"log":log,"reason":"no permitted visible deduction"}
  return {"status":"unknown","steps":len(log),"log":log,"reason":"step bound"}
 def validate(ps):

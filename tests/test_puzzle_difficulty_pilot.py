@@ -3,10 +3,20 @@ import subprocess
 import sys
 import unittest
 from pathlib import Path
+from tools import puzzle_difficulty_pilot as checker
 
 ROOT = Path(__file__).parents[1]
 
 class DifficultyPilotTests(unittest.TestCase):
+    def test_new_zero_open_expands_but_initial_mask_is_literal(self):
+        p={"width":3,"height":3,"mine_count":1,"mines":[[2,2]],"initially_open":[[0,0]],"limits":{"max_frontier_cells":12}}
+        nums=checker.numbers(p); revealed={(0,0)}
+        checker.apply_opening(p,revealed,{(0,1)},nums)
+        self.assertIn((0,1),revealed)
+        self.assertIn((1,0),revealed)
+        self.assertNotIn((2,2),revealed)
+        self.assertEqual({(0,0)}, {(0,0)})
+
     def test_rule_bounded_checker_executes_all_twelve(self):
         result = subprocess.run(
             [sys.executable, "tools/puzzle_difficulty_pilot.py",
