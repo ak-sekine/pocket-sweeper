@@ -756,7 +756,7 @@ class PulseInstrumentValidationTests(unittest.TestCase):
     def test_version_1_existing_assets_remain_valid(self) -> None:
         for path in sorted((ROOT / "assets").glob("*.json")):
             with self.subTest(path=path.name):
-                if path.name == "puzzles.json":
+                if path.name in {"puzzles.json", "puzzles_difficulty_pilot.json"}:
                     continue  # Issue #23 uses the strict puzzle-data schema, not BGM v1.
                 data = json.loads(path.read_text(encoding="utf-8"))
                 json_to_uge.validate_header(data)
