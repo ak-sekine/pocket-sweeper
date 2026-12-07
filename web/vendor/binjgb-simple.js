@@ -891,6 +891,7 @@ class Audio {
       recoveryMode: allowRecreate ? 'manual-recreate' : 'automatic',
       recoveryClockBefore: Audio.ctx.currentTime});
     if (allowRecreate && !this.recreateContext()) {
+      this.updateDiagnostics({recoveryFailure: 'context-recreate-failed'});
       this.finishRecovery(attempt, false);
       return;
     }
@@ -912,7 +913,18 @@ class Audio {
     // Do not wait forever for a WebKit resume promise. A later resolution is
     // ignored after the bounded retry state has been shown.
     const timeout = setTimeout(() => {
-      this.updateDiagnostics({recoveryFailure: 'resume-timeout'});
+      if (this.destroyed || attempt !== this.recoveryAttempt || Audio.ctx !== context) return;
+      const diagnostics = window.__pocketSweeperAudio || {};
+      const clockAdvanced = context.currentTime > before;
+      const bufferQueued = this.bufferPushes > buffersBefore;
+      const failure = diagnostics.resumeResult === 'pending' ? 'resume-timeout' :
+        (context.state !== 'running' ?
+          (diagnostics.resumeResult === 'resolved-nonrunning' ? 'resume-nonrunning' : 'context-not-running') :
+          (!clockAdvanced ? 'clock-stalled' :
+            (requiresBufferCheck && !bufferQueued ? 'buffer-not-queued' : 'recovery-timeout')));
+      this.updateDiagnostics({recoveryClockCheck: clockAdvanced ? 'advanced' : 'stalled',
+        recoveryBufferCheck: requiresBufferCheck ? (bufferQueued ? 'queued' : 'not-queued') : 'not-available',
+        recoveryClockAfter: context.currentTime, recoveryFailure: failure});
       fail();
     }, 700);
     this.recoveryTimer = timeout;
@@ -957,7 +969,7 @@ class Audio {
     this.recovering = false;
     if (success) {
       this.recoveryPending = false;
-      this.updateDiagnostics({recoveryState: 'verified', recoveryClockAfter: Audio.ctx.currentTime});
+      this.updateDiagnostics({recoveryState: 'verified', recoveryFailure: 'none', recoveryClockAfter: Audio.ctx.currentTime});
       this.markRunning(false);
     } else {
       // Keep late running events from being mistaken for a verified clock.
