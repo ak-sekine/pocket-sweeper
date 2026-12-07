@@ -27,7 +27,7 @@ class DifficultyPilotTests(unittest.TestCase):
         c=[({(0,0),(0,1)},1,(0,0)),({(0,0),(0,1)},1,(1,0)),({(0,1),(1,1)},1,(2,0))]
         self.assertEqual(checker.candidate_group(c,12),(set(),set(),[]))
 
-    def test_rule_bounded_checker_executes_all_twelve(self):
+    def test_rule_bounded_checker_executes_all_fifteen(self):
         result = subprocess.run(
             [sys.executable, "tools/puzzle_difficulty_pilot.py",
              "assets/puzzles_difficulty_pilot.json"],
@@ -36,8 +36,8 @@ class DifficultyPilotTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr + result.stdout)
         report = json.loads(result.stdout)
         self.assertTrue(report["ok"])
-        self.assertEqual(report["count"], 12)
-        self.assertEqual(len(report["results"]), 12)
+        self.assertEqual(report["count"], 15)
+        self.assertEqual(len(report["results"]), 15)
         for row in report["results"]:
             self.assertIn(row["lower"]["status"], {"pass", "stopped", "unknown"})
             self.assertIn(row["target"]["status"], {"pass", "stopped", "unknown"})

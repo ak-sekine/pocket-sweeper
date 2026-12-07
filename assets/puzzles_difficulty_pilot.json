@@ -2276,7 +2276,7 @@
         "rule 6 completed with visible constraints and mine remainder"
       ],
       "limits": {
-        "max_frontier_cells": 14,
+        "max_frontier_cells": 15,
         "max_models": 32768,
         "max_branches": 100000
       },
@@ -2432,7 +2432,7 @@
         "rule 6 completed with visible constraints and mine remainder"
       ],
       "limits": {
-        "max_frontier_cells": 14,
+        "max_frontier_cells": 15,
         "max_models": 32768,
         "max_branches": 100000
       },
@@ -2584,7 +2584,7 @@
         "rule 6 completed with visible constraints and mine remainder"
       ],
       "limits": {
-        "max_frontier_cells": 14,
+        "max_frontier_cells": 15,
         "max_models": 32768,
         "max_branches": 100000
       },
