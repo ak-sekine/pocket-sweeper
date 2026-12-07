@@ -840,6 +840,10 @@ class Audio {
     }
     this.stateGeneration += 1;
     Audio.ctx = newContext;
+    // A fresh context has its own clock. Do not carry a schedule from the
+    // closed context into it, or the first output buffer can be queued far in
+    // the future while recovery is being verified.
+    this.startSec = 0;
     if (this.analyser) this.analyser.disconnect();
     this.analyser = newContext.createAnalyser();
     this.analyser.fftSize = 256;
@@ -883,6 +887,8 @@ class Audio {
       return;
     }
     const before = Audio.ctx.currentTime;
+    const buffersBefore = this.bufferPushes;
+    const requiresBufferCheck = !!this.buffer && typeof Audio.ctx.createBuffer === 'function';
     let settled = false;
     const fail = () => {
       if (settled || this.destroyed || attempt !== this.recoveryAttempt) return;
@@ -900,10 +906,24 @@ class Audio {
     this.recoveryTimer = timeout;
     this.resume(false).then((resumed) => {
       if (!resumed || this.destroyed || settled) return;
+      // A running state alone is insufficient on WebKit. Feed one current
+      // WASM buffer before checking the clock so recovery also exercises the
+      // actual output path. This is not a waveform recording or persistence.
+      this.started = true;
+      if (requiresBufferCheck) this.pushBuffer();
+      this.updateDiagnostics({recoveryBuffersBefore: buffersBefore,
+        recoveryBuffersAfter: this.bufferPushes});
       setTimeout(() => {
         if (this.destroyed || settled || attempt !== this.recoveryAttempt) return;
         clearTimeout(timeout);
-        if (Audio.ctx.state !== 'running' || Audio.ctx.currentTime <= before) {
+        const clockAdvanced = Audio.ctx.currentTime > before;
+        const bufferQueued = this.bufferPushes > buffersBefore;
+        this.updateDiagnostics({recoveryClockCheck: clockAdvanced ? 'advanced' : 'stalled',
+          recoveryBufferCheck: requiresBufferCheck ? (bufferQueued ? 'queued' : 'not-queued') : 'not-available',
+          recoveryClockAfter: Audio.ctx.currentTime});
+        if (Audio.ctx.state !== 'running' || !clockAdvanced || (requiresBufferCheck && !bufferQueued)) {
+          this.updateDiagnostics({recoveryFailure: !clockAdvanced ? 'clock-stalled' :
+            (requiresBufferCheck && !bufferQueued ? 'buffer-not-queued' : 'context-not-running')});
           fail();
         } else success();
       }, 100);
