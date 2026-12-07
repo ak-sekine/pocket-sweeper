@@ -17,20 +17,20 @@ class PuzzleDeckTests(unittest.TestCase):
         cls.puzzles = validate_data(cls.data)
 
     def test_strict_deck_layers_and_opening_distribution(self):
-        self.assertEqual(len(self.puzzles), 12)
+        self.assertEqual(len(self.puzzles), 15)
         for puzzle in self.puzzles:
             ratio = len(puzzle["initially_open"]) / (puzzle["width"] ** 2)
             if puzzle["id"] > 5:
                 self.assertLessEqual(ratio, 0.55)
-        for start in (0, 3, 6, 9):
+        for start in (0, 3, 6, 9, 12):
             self.assertEqual({p["width"] for p in self.puzzles[start:start + 3]}, {8, 9, 10})
 
     def test_solver_and_symmetry_selection(self):
         ok, reports = check_all(self.puzzles, 100000, 1000000)
         self.assertTrue(all(r["status"] == "pass" for r in reports))
-        self.assertEqual([r["id"] for r in reports], list(range(1, 13)))
-        self.assertEqual(len({canonical(p) for p in self.puzzles}), 12)
-        self.assertEqual(len({canonical_mines(p) for p in self.puzzles}), 12)
+        self.assertEqual([r["id"] for r in reports], list(range(1, 16)))
+        self.assertEqual(len({canonical(p) for p in self.puzzles}), 15)
+        self.assertEqual(len({canonical_mines(p) for p in self.puzzles}), 15)
         distances = [symmetry_distance(left, right) for i, left in enumerate(self.puzzles)
                      for right in self.puzzles[i + 1:] if left["width"] == right["width"]]
         self.assertGreaterEqual(min(distances), MIN_SIMILARITY_DISTANCE)

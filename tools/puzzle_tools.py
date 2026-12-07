@@ -14,8 +14,8 @@ import tempfile
 from pathlib import Path
 from typing import Any, Iterable
 
-MAGIC = b"PZ\x01\x0c"
-PUZZLE_COUNT = 12
+MAGIC = b"PZ\x01\x0f"
+PUZZLE_COUNT = 15
 RECORD_SIZE = 27
 TOTAL_SIZE = 4 + PUZZLE_COUNT * RECORD_SIZE
 BANK_SIZE = 16 * 1024

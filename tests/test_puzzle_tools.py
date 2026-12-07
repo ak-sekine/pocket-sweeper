@@ -8,7 +8,7 @@ from tools import puzzle_tools
 
 def fixture_puzzles():
     puzzles = []
-    for puzzle_id in range(1, 13):
+    for puzzle_id in range(1, 16):
         puzzles.append({"id": puzzle_id, "width": 8, "height": 8,
                         "mines": [[7, 7]], "initially_open": [[0, 0]]})
     return {"version": 1, "puzzles": puzzles}
@@ -19,10 +19,10 @@ class PuzzleToolTests(unittest.TestCase):
         data = fixture_puzzles()
         puzzles = puzzle_tools.validate_data(data)
         blob = puzzle_tools.pack(puzzles)
-        self.assertEqual(blob[:4], b"PZ\x01\x0c")
-        self.assertEqual(len(blob), 328)
+        self.assertEqual(blob[:4], b"PZ\x01\x0f")
+        self.assertEqual(len(blob), 409)
         self.assertEqual(blob[4], 8)
-        self.assertEqual(4 + 11 * 27, 301)
+        self.assertEqual(4 + 14 * 27, 382)
         self.assertEqual(puzzle_tools.unpack(blob), data)
 
     def test_unpack_rejects_padding_in_both_masks_for_each_size(self):
@@ -30,7 +30,7 @@ class PuzzleToolTests(unittest.TestCase):
             for mask_offset in (4 + 1, 4 + 1 + 13):
                 blob = bytearray(puzzle_tools.pack([{"id": i, "width": size, "height": size,
                     "mines": [[size - 1, size - 1]], "initially_open": [[0, 0]]}
-                    for i in range(1, 13)]))
+                    for i in range(1, 16)]))
                 blob[mask_offset + (size * size) // 8] |= 1 << ((size * size) % 8)
                 with self.assertRaises(puzzle_tools.PuzzleError):
                     puzzle_tools.unpack(bytes(blob))
@@ -62,7 +62,7 @@ class PuzzleToolTests(unittest.TestCase):
         puzzles = fixture_puzzles()["puzzles"]
         ok, reports = puzzle_tools.check_all(puzzles, 100000, 1000000)
         self.assertTrue(ok)
-        self.assertEqual(len(reports), 12)
+        self.assertEqual(len(reports), 15)
         failing = list(puzzles)
         failing[0] = {"id": 1, "width": 8, "height": 8,
                       "mines": [[1, 1]], "initially_open": [[0, 0]]}

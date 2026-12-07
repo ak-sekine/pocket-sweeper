@@ -9,7 +9,7 @@ ROOT = pathlib.Path(__file__).parents[1]
 
 
 class PuzzleRuntimeTests(unittest.TestCase):
-    def test_packed_deck_is_the_approved_12_record_block(self):
+    def test_packed_deck_is_the_approved_15_record_block(self):
         out = ROOT / "obj" / "puzzles-runtime-test.bin"
         if out.exists():
             out.unlink()
@@ -21,10 +21,10 @@ class PuzzleRuntimeTests(unittest.TestCase):
             text=True,
         )
         try:
-            self.assertEqual(out.stat().st_size, 328)
+            self.assertEqual(out.stat().st_size, 409)
             self.assertEqual(
                 hashlib.sha256(out.read_bytes()).hexdigest(),
-                "cc97c0afbc8b0ff0b772ff8a45a68f80b403cb0bdbdfe26ce4b952310400851e",
+                "394c7b0f53b4cc1928f558eeca7dba9fe5670279238fb370ac4ecbe2c5fe45c5",
             )
         finally:
             out.unlink(missing_ok=True)

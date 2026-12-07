@@ -6,8 +6,8 @@ from itertools import combinations
 from pathlib import Path
 
 SIZES={(8,10),(9,15),(10,20)}
-ALLOWED={"intro":{1},"beginner":{1,2,4},"intermediate":{1,2,3,4},"advanced":{1,2,3,4,5}}
-LOWER={"intro":set(),"beginner":{1},"intermediate":{1,2,4},"advanced":{1,2,3,4}}
+ALLOWED={"intro":{1},"beginner":{1,2,4},"intermediate":{1,2,3,4},"advanced":{1,2,3,4,5},"expert":{1,2,3,4,5,6}}
+LOWER={"intro":set(),"beginner":{1},"intermediate":{1,2,4},"advanced":{1,2,3,4},"expert":{1,2,3,4,5}}
 
 def tf(p,n,k):
  x,y=p
@@ -83,6 +83,17 @@ def candidate_group(cs,max_group):
   safe={c for c in cells if all(m[c]==0 for m in models)}; mines={c for c in cells if all(m[c]==1 for m in models)}
   if safe or mines:return safe,mines,[(5,tuple(x[2] for x in group),sorted(safe),"safe"),(5,tuple(x[2] for x in group),sorted(mines),"mine")]
  return set(),set(),[]
+def expert_group(cs,max_group):
+ cells=sorted(set().union(*(x[0] for x in cs)))
+ if len(cells)>min(max_group,14):return set(),set(),[]
+ models=[]
+ for mask in range(1<<len(cells)):
+  vals={c:(mask>>i)&1 for i,c in enumerate(cells)}
+  if all(sum(vals[c] for c in a)==r for a,r,_ in cs):models.append(vals)
+ if models:
+  safe={c for c in cells if all(m[c]==0 for m in models)}; mines={c for c in cells if all(m[c]==1 for m in models)}
+  if safe or mines:return safe,mines,[(6,'all-visible-constraints',sorted(safe),'safe'),(6,'all-visible-constraints',sorted(mines),'mine')]
+ return set(),set(),[]
 def apply_opening(p,revealed,cells,nums):
  # This is the ROM's post-input opening behavior: a newly opened zero expands
  # through adjacent zeros and their safe neighbors.  Initial masks are loaded
@@ -108,6 +119,7 @@ def run(p,allowed):
   if 3 in allowed:opts.append(partial(cs))
   if 4 in allowed:opts.append(global_rule(p,revealed,known))
   if 5 in allowed:opts.append(candidate_group(cs,p.get("limits",{}).get("max_frontier_cells",12)))
+  if 6 in allowed:opts.append(expert_group(cs,p.get("limits",{}).get("max_frontier_cells",14)))
   made=False
   for safe,mines,why in opts:
    safe-=revealed|known;mines-=revealed
@@ -116,7 +128,7 @@ def run(p,allowed):
   if not made:return {"status":"stopped","steps":len(log),"log":log,"reason":"no permitted visible deduction"}
  return {"status":"unknown","steps":len(log),"log":log,"reason":"step bound"}
 def validate(ps):
- assert len(ps)==12 and len({canon(p) for p in ps})==12
+ assert len(ps)==15 and len({canon(p) for p in ps})==15
  for d in ALLOWED:
   q=[p for p in ps if p["difficulty"]==d];assert len(q)==3 and {p["width"] for p in q}=={8,9,10}
  for p in ps:
@@ -124,7 +136,7 @@ def validate(ps):
   mines={tuple(x) for x in p["mines"]};opened={tuple(x) for x in p["initially_open"]}
   assert len(mines)==p["mine_count"] and len(opened)==len(p["initially_open"]) and not mines&opened
   assert all(0<=x<n and 0<=y<n for x,y in mines|opened)
-  expected=ALLOWED[p["difficulty"]]
+  expected={1,6} if p["difficulty"]=="expert" else ALLOWED[p["difficulty"]]
   assert set(p["required_rules"])==expected
 def main(path):
  d=json.loads(Path(path).read_text(encoding="utf-8"));ps=d["puzzles"];validate(ps);reports=[];ok=True

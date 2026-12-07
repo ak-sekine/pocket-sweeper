@@ -136,7 +136,7 @@ class Issue24BrowserSmoke(unittest.TestCase):
             self.assertEqual(read_vram_block(0x9C00 + 7 * 32 + 7, 3), [21, 21, 22])
             self.assertEqual(read(s["wPuzzleNumber"]), 1)
 
-            for puzzle_id, right_presses in ((1, 0), (11, 1), (12, 1)):
+            for puzzle_id, right_presses in ((1, 0), (11, 1), (15, 1)):
                 if puzzle_id != 1:
                     wait_value("wPuzzleSelect", 1)
                     wait_value("wPuzzleSelectStageRow", 255)
