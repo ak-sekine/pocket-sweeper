@@ -119,6 +119,20 @@ class Issue24BrowserSmoke(unittest.TestCase):
             tap("x")
             wait_value("wPuzzleSelect", 1)
             wait_value("wPuzzleSelectStageRow", 255)
+            wait_vram_values(0x9C00 + 12 * 32 + 1, [52, 47, 14, 35, 46, 54, 45, 31, 14, 22, 14, 50, 51, 36, 47])
+            wait_vram_values(0x9C00 + 13 * 32, [43, 36, 37, 51, 14, 49, 40, 38, 39, 51, 31, 14, 22, 21, 14, 50, 51, 36, 47, 50])
+            wait_vram_values(0x9C00 + 14 * 32 + 1, [32, 31, 14, 50, 51, 32, 49, 51, 14, 33, 31, 14, 33, 32, 34, 42])
+            selector_cursor = (read(s["wCursorX"]), read(s["wCursorY"]))
+            oam_hidden = page.wait_for_function("""() => {
+                const e=window.eval('emulator'); const read=a => e.module._emulator_read_mem(e.e,a)&255;
+                if ((read(0xff41)&3)!==1) return false;
+                const ys=[0,4,8,12].map(o=>read(0xfe00+o));
+                return ys.every(y=>y===0) ? ys : false;
+            }""").json_value()
+            self.assertEqual(oam_hidden, [0, 0, 0, 0])
+            tap("ArrowUp")
+            tap("ArrowLeft")
+            self.assertEqual((read(s["wCursorX"]), read(s["wCursorY"])), selector_cursor)
             self.assertEqual(read_vram_block(0x9C00 + 7 * 32 + 7, 3), [21, 21, 22])
             self.assertEqual(read(s["wPuzzleNumber"]), 1)
 

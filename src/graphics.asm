@@ -882,7 +882,7 @@ Graphics_StagePuzzleSelect::
     cp 21
     jr nz, .helpLine3
     ld hl, PuzzleSelectHelpLine2
-    ld de, BG_MAP_ALT + 13 * BG_MAP_WIDTH + 1
+    ld de, BG_MAP_ALT + 13 * BG_MAP_WIDTH
     call DrawText
     ld a, 22
     ld [wPuzzleSelectStageRow], a
