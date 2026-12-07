@@ -822,16 +822,6 @@ Graphics_DrawPuzzleSelectScreen::
     ld de, BG_MAP_ALT + 7 * BG_MAP_WIDTH + 7
     call DrawText
     call Graphics_UpdatePuzzleNumber
-    ld hl, PuzzleSelectHelpText
-    ld de, BG_MAP_ALT + 12 * BG_MAP_WIDTH + 1
-    call DrawText
-    ld hl, BG_MAP_ALT + 14 * BG_MAP_WIDTH + 1
-    ld a, TILE_BLANK
-    ld b, 18
-.clearRow:
-    ld [hli], a
-    dec b
-    jr nz, .clearRow
     ldh a, [rLCDC]
     or LCDCF_BG9C00
     ldh [rLCDC], a
@@ -862,26 +852,54 @@ Graphics_StagePuzzleSelect::
     ret
 .drawText:
     cp 18
-    jr nz, .finish
+    jr nz, .drawNumber
     ld hl, PuzzleSelectTitleText
     ld de, BG_MAP_ALT + 2 * BG_MAP_WIDTH + 4
     call DrawText
     ld a, 19
     ld [wPuzzleSelectStageRow], a
     ret
-.finish:
+.drawNumber:
+    cp 19
+    jr nz, .helpLine1
     ld hl, PuzzleNumberText
     ld de, BG_MAP_ALT + 7 * BG_MAP_WIDTH + 7
     call DrawText
     call Graphics_UpdatePuzzleNumber
-    ld hl, PuzzleSelectHelpText
+    ld a, 20
+    ld [wPuzzleSelectStageRow], a
+    ret
+.helpLine1:
+    cp 20
+    jr nz, .helpLine2
+    ld hl, PuzzleSelectHelpLine1
     ld de, BG_MAP_ALT + 12 * BG_MAP_WIDTH + 1
+    call DrawText
+    ld a, 21
+    ld [wPuzzleSelectStageRow], a
+    ret
+.helpLine2:
+    cp 21
+    jr nz, .helpLine3
+    ld hl, PuzzleSelectHelpLine2
+    ld de, BG_MAP_ALT + 13 * BG_MAP_WIDTH + 1
+    call DrawText
+    ld a, 22
+    ld [wPuzzleSelectStageRow], a
+    ret
+.helpLine3:
+    cp 22
+    jr nz, .finish
+    ld hl, PuzzleSelectHelpLine3
+    ld de, BG_MAP_ALT + 14 * BG_MAP_WIDTH + 1
     call DrawText
     ldh a, [rLCDC]
     or LCDCF_BG9C00
     ldh [rLCDC], a
     ld a, TITLE_STAGE_DONE
     ld [wPuzzleSelectStageRow], a
+    ret
+.finish:
     ret
 
 Graphics_UpdatePuzzleNumber::
@@ -1139,14 +1157,19 @@ PuzzleSelectTitleText:
 PuzzleNumberText:
     db TILE_LETTER_A + 'N' - 'A', TILE_LETTER_A + 'O' - 'A'
     db TILE_BLANK, $FF
-PuzzleSelectHelpText:
+PuzzleSelectHelpLine1:
     db TILE_LETTER_U, TILE_LETTER_A + 'P' - 'A', TILE_BLANK
-    db TILE_LETTER_A + 'D' - 'A', TILE_LETTER_A + 'N' - 'A', TILE_BLANK
-    db TILE_LETTER_A + 'L' - 'A', TILE_LETTER_A + 'R' - 'A', TILE_BLANK
-    db TILE_DIGIT_0 + 1, TILE_DIGIT_0, TILE_BLANK
-    db TILE_LETTER_A + 'A' - 'A', TILE_LETTER_A + 'S' - 'A', TILE_LETTER_A + 'T' - 'A'
-    db TILE_LETTER_A + 'A' - 'A', TILE_BLANK, TILE_LETTER_A + 'B' - 'A'
-    db TILE_LETTER_A + 'A' - 'A', TILE_LETTER_A + 'C' - 'A', TILE_LETTER_A + 'K' - 'A', $FF
+    db TILE_LETTER_A + 'D' - 'A', TILE_LETTER_A + 'O' - 'A', TILE_LETTER_A + 'W' - 'A', TILE_LETTER_A + 'N' - 'A'
+    db TILE_COLON, TILE_BLANK, TILE_DIGIT_0 + 1, TILE_BLANK
+    db TILE_LETTER_A + 'S' - 'A', TILE_LETTER_A + 'T' - 'A', TILE_LETTER_A + 'E' - 'A', TILE_LETTER_A + 'P' - 'A', $FF
+PuzzleSelectHelpLine2:
+    db TILE_LETTER_A + 'L' - 'A', TILE_LETTER_A + 'E' - 'A', TILE_LETTER_A + 'F' - 'A', TILE_LETTER_A + 'T' - 'A', TILE_BLANK
+    db TILE_LETTER_A + 'R' - 'A', TILE_LETTER_A + 'I' - 'A', TILE_LETTER_A + 'G' - 'A', TILE_LETTER_A + 'H' - 'A', TILE_LETTER_A + 'T' - 'A'
+    db TILE_COLON, TILE_BLANK, TILE_DIGIT_0 + 1, TILE_DIGIT_0, TILE_BLANK
+    db TILE_LETTER_A + 'S' - 'A', TILE_LETTER_A + 'T' - 'A', TILE_LETTER_A + 'E' - 'A', TILE_LETTER_A + 'P' - 'A', TILE_LETTER_A + 'S' - 'A', $FF
+PuzzleSelectHelpLine3:
+    db TILE_LETTER_A + 'A' - 'A', TILE_COLON, TILE_BLANK, TILE_LETTER_A + 'S' - 'A', TILE_LETTER_A + 'T' - 'A', TILE_LETTER_A + 'A' - 'A', TILE_LETTER_A + 'R' - 'A', TILE_LETTER_A + 'T' - 'A'
+    db TILE_BLANK, TILE_LETTER_A + 'B' - 'A', TILE_COLON, TILE_BLANK, TILE_LETTER_A + 'B' - 'A', TILE_LETTER_A + 'A' - 'A', TILE_LETTER_A + 'C' - 'A', TILE_LETTER_A + 'K' - 'A', $FF
 PuzzleResultGuideText:
     db TILE_LETTER_A + 'A' - 'A', TILE_BLANK, TILE_LETTER_A + 'N' - 'A'
     db TILE_LETTER_A + 'E' - 'A', TILE_LETTER_X, TILE_LETTER_A + 'T' - 'A'

@@ -1136,6 +1136,11 @@ Game_IsDifficultySelect::
     and a
     ret
 
+Game_IsPuzzleSelect::
+    ld a, [wPuzzleSelect]
+    and a
+    ret
+
 Game_IsPaused::
     ld a, [wGamePaused]
     and a

@@ -52,7 +52,7 @@ class PuzzleRuntimeTests(unittest.TestCase):
         expected = {
             "PuzzleModeMenuText:": "db TILE_LETTER_A + 'P' - 'A', TILE_LETTER_U\n    db TILE_LETTER_Z, TILE_LETTER_Z",
             "PuzzleSelectTitleText:": "db TILE_LETTER_A + 'P' - 'A', TILE_LETTER_U\n    db TILE_LETTER_Z, TILE_LETTER_Z",
-            "PuzzleSelectHelpText:": "db TILE_LETTER_U, TILE_LETTER_A + 'P' - 'A', TILE_BLANK",
+            "PuzzleSelectHelpLine1:": "db TILE_LETTER_U, TILE_LETTER_A + 'P' - 'A', TILE_BLANK",
             "PuzzleResultGuideText:": "db TILE_LETTER_A + 'E' - 'A', TILE_LETTER_X, TILE_LETTER_A + 'T' - 'A'",
             "PuzzleResultRetryGuideText:": "db TILE_LETTER_Y, TILE_BLANK, TILE_LETTER_A + 'B' - 'A'",
         }
@@ -78,6 +78,11 @@ class PuzzleRuntimeTests(unittest.TestCase):
         self.assertIn("ld de, $8000 + TILE_CURSOR_TL * TILE_BYTES", graphics)
         self.assertNotIn("FONT_UI_BEFORE_CURSOR_TILE_COUNT", inc + graphics)
         self.assertNotIn("FONT_UI_AFTER_CURSOR_TILE_COUNT", inc + graphics)
+
+    def test_puzzle_selector_hides_board_cursor(self):
+        cursor = (ROOT / "src" / "cursor.asm").read_text()
+        self.assertIn("call Game_IsPuzzleSelect\n    ret nz", cursor)
+        self.assertIn("call Game_IsPuzzleSelect\n    jp nz, Cursor_HideSprite", cursor)
 
 
 if __name__ == "__main__":

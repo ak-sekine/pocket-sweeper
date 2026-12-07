@@ -135,8 +135,9 @@ class Issue24BrowserSmoke(unittest.TestCase):
                 oam_tiles = page.wait_for_function("""() => {
                     const e=window.eval('emulator');
                     const read = addr => e.module._emulator_read_mem(e.e, addr) & 255;
-                    if ((read(0xff41) & 3) === 3) return false;
-                    return [2, 6, 10, 14].map(offset => read(0xfe00 + offset));
+                    if ((read(0xff41) & 3) !== 1) return false;
+                    const tiles = [2, 6, 10, 14].map(offset => read(0xfe00 + offset));
+                    return tiles.every((value, i) => value === [60, 61, 62, 63][i]) ? tiles : false;
                 }""").json_value()
                 self.assertEqual(oam_tiles, [60, 61, 62, 63])
                 puzzle = deck[puzzle_id]

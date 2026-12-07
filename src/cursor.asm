@@ -38,6 +38,9 @@ Cursor_Update::
     call Game_IsDifficultySelect
     ret nz
 
+    call Game_IsPuzzleSelect
+    ret nz
+
     call Game_IsPaused
     ret nz
 
@@ -117,6 +120,9 @@ Cursor_UpdateSprite::
     jp nz, Cursor_HideSprite
 
     call Game_IsDifficultySelect
+    jp nz, Cursor_HideSprite
+
+    call Game_IsPuzzleSelect
     jp nz, Cursor_HideSprite
 
     call Game_IsPaused
