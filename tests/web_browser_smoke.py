@@ -43,6 +43,10 @@ class BrowserSmokeTests(unittest.TestCase):
             page.wait_for_function("window.__pocketSweeperStartup.state === 'started'")
             self.assertTrue(page.evaluate("window.__pocketSweeperStartup.emulatorStarted"))
             if page.evaluate("!!window.__pocketSweeperAudio"):
+                diagnostics = page.evaluate("window.__pocketSweeperAudio")
+                self.assertEqual(diagnostics["version"], "20261207-audio-recovery-diagnostics")
+                self.assertIn(diagnostics["recoveryState"], ("idle", "verified", "recovering", "retry-required", "cancelled"))
+                self.assertIsInstance(diagnostics["bufferPushes"], int)
                 page.wait_for_timeout(750)
                 if page.evaluate("window.__pocketSweeperAudio.contextState === 'running'"):
                     self.assertIsInstance(page.evaluate("window.__pocketSweeperAudio.readLevel()"), int)

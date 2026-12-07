@@ -51,6 +51,7 @@ const REWIND_UPDATE_MS = 16;  // Rewind setInterval rate
 // Probably OK to leave these alone too.
 const AUDIO_FRAMES = 4096;      // Number of audio frames pushed per buffer
 const AUDIO_LATENCY_SEC = 0.1;
+const AUDIO_DIAGNOSTIC_VERSION = '20261207-audio-recovery-diagnostics';
 const MAX_UPDATE_SEC = 5 / 60;  // Max. time to run emulator per step (== 5 frames)
 
 // Constants
@@ -686,6 +687,8 @@ class Audio {
     this.hidden = false;
     this.recoveryPending = false;
     this.recoveryAttempt = 0;
+    this.bufferPushes = 0;
+    this.lastBufferFrames = 0;
     this.module = module;
     this.buffer = makeWasmBuffer(
         this.module, this.module._get_audio_buffer_ptr(e),
@@ -697,7 +700,14 @@ class Audio {
       this.analyser.fftSize = 256;
       this.analyser.connect(Audio.ctx.destination);
       window.__pocketSweeperAudio = {
+        version: AUDIO_DIAGNOSTIC_VERSION,
         contextState: Audio.ctx.state,
+        sampleRate: Audio.ctx.sampleRate,
+        recoveryState: 'idle',
+        resumeResult: 'not-requested',
+        bufferPushes: 0,
+        lastBufferFrames: 0,
+        recoveryAttempt: 0,
         readLevel: () => {
           const data = new Uint8Array(this.analyser.frequencyBinCount);
           this.analyser.getByteTimeDomainData(data);
@@ -721,23 +731,28 @@ class Audio {
   get sampleRate() { return Audio.ctx ? Audio.ctx.sampleRate : 48000; }
 
   handleStateChange() {
+    this.updateDiagnostics({contextState: Audio.ctx.state, statechangeAt: Audio.ctx.currentTime});
     if (this.recoveryPending || this.intentionalSuspend || this.hidden || vm.paused) return;
     if (Audio.ctx.state === 'running') this.markRunning();
     else this.showRetry();
   }
 
+  updateDiagnostics(fields) {
+    if (window.__pocketSweeperAudio) Object.assign(window.__pocketSweeperAudio, fields);
+  }
+
   markRunning() {
     this.started = true;
     this.startSec = 0;
-    if (window.__pocketSweeperAudio) window.__pocketSweeperAudio.contextState = 'running';
+    this.updateDiagnostics({contextState: 'running', sampleRate: Audio.ctx.sampleRate,
+      recoveryState: 'verified'});
     audioRetryEl.style.display = 'none';
   }
 
   showRetry() {
     this.started = false;
-    if (window.__pocketSweeperAudio && Audio.ctx) {
-      window.__pocketSweeperAudio.contextState = Audio.ctx.state;
-    }
+    this.updateDiagnostics({contextState: Audio.ctx ? Audio.ctx.state : 'unavailable',
+      recoveryState: 'retry-required'});
     audioRetryEl.style.display = 'inline-block';
   }
 
@@ -759,6 +774,10 @@ class Audio {
       bufferSource.buffer = buffer;
       bufferSource.connect(this.analyser || Audio.ctx.destination);
       bufferSource.start(this.startSec);
+      this.bufferPushes += 1;
+      this.lastBufferFrames = AUDIO_FRAMES;
+      this.updateDiagnostics({bufferPushes: this.bufferPushes,
+        lastBufferFrames: this.lastBufferFrames, lastBufferAt: nowSec});
       const bufferSec = AUDIO_FRAMES / this.sampleRate;
       this.startSec += bufferSec;
     } else {
@@ -784,14 +803,19 @@ class Audio {
   resume(updateUi = true) {
     if (!Audio.ctx) return Promise.resolve(false);
     this.intentionalSuspend = false;
+    this.updateDiagnostics({resumeResult: 'pending', contextState: Audio.ctx.state,
+      sampleRate: Audio.ctx.sampleRate});
     return Audio.ctx.resume().then(() => {
       if (Audio.ctx.state !== 'running') {
+        this.updateDiagnostics({resumeResult: 'resolved-nonrunning', contextState: Audio.ctx.state});
         if (updateUi) this.showRetry();
         return false;
       }
+      this.updateDiagnostics({resumeResult: 'resolved-running', contextState: Audio.ctx.state});
       if (updateUi) this.markRunning();
       return true;
     }).catch(() => {
+      this.updateDiagnostics({resumeResult: 'rejected', contextState: Audio.ctx.state});
       if (updateUi) this.showRetry();
       return false;
     });
@@ -818,6 +842,7 @@ class Audio {
     this.analyser.connect(newContext.destination);
     if (window.__pocketSweeperAudio) {
       window.__pocketSweeperAudio.contextState = newContext.state;
+      window.__pocketSweeperAudio.sampleRate = newContext.sampleRate;
       window.__pocketSweeperAudio.readLevel = () => {
         const data = new Uint8Array(this.analyser.frequencyBinCount);
         this.analyser.getByteTimeDomainData(data);
@@ -834,6 +859,8 @@ class Audio {
       this.handleStateChange();
     };
     newContext.addEventListener('statechange', this.boundStateChange);
+    this.updateDiagnostics({recoveryState: 'context-recreated', contextState: newContext.state,
+      sampleRate: newContext.sampleRate});
     return true;
   }
 
@@ -842,6 +869,9 @@ class Audio {
     this.recovering = true;
     const attempt = ++this.recoveryAttempt;
     this.recoveryPending = true;
+    this.updateDiagnostics({recoveryState: 'recovering', recoveryAttempt: attempt,
+      recoveryMode: allowRecreate ? 'manual-recreate' : 'automatic',
+      recoveryClockBefore: Audio.ctx.currentTime});
     if (allowRecreate && !this.recreateContext()) {
       this.finishRecovery(attempt, false);
       return;
@@ -881,10 +911,12 @@ class Audio {
     this.recovering = false;
     if (success) {
       this.recoveryPending = false;
+      this.updateDiagnostics({recoveryState: 'verified', recoveryClockAfter: Audio.ctx.currentTime});
       this.markRunning();
     } else {
       // Keep late running events from being mistaken for a verified clock.
       this.showRetry();
+      this.updateDiagnostics({recoveryState: 'retry-required'});
     }
   }
 
@@ -894,6 +926,7 @@ class Audio {
     this.recovering = false;
     if (this.recoveryTimer) clearTimeout(this.recoveryTimer);
     this.recoveryTimer = 0;
+    this.updateDiagnostics({recoveryState: 'cancelled'});
   }
 
   destroy() {
