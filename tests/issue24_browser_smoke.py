@@ -154,6 +154,12 @@ class Issue24BrowserSmoke(unittest.TestCase):
                     return tiles.every((value, i) => value === [60, 61, 62, 63][i]) ? tiles : false;
                 }""").json_value()
                 self.assertEqual(oam_tiles, [60, 61, 62, 63])
+            # Compare the four OAM tile IDs against the actual cursor asset
+            # loaded by the build, not merely against tile-number constants.
+            cursor_asset = (ROOT / "obj" / "cursor.2bpp").read_bytes()
+            self.assertEqual(len(cursor_asset), 4 * 16)
+            cursor_vram = read_vram_block(0x8000 + 60 * 16, len(cursor_asset))
+            self.assertEqual(cursor_vram, list(cursor_asset))
                 puzzle = deck[puzzle_id]
                 self.assertEqual((read(s["wBoardWidth"]), read(s["wBoardHeight"])), (puzzle["width"], puzzle["height"]))
                 self.assertEqual(read(s["wMinesPlaced"]), 1)
