@@ -804,22 +804,27 @@ class Audio {
     }
   }
 
-  resume(updateUi = true) {
-    if (!Audio.ctx) return Promise.resolve(false);
+  resume(updateUi = true, expectedContext = Audio.ctx, expectedAttempt = null) {
+    const requestedContext = expectedContext;
+    if (!requestedContext || Audio.ctx !== requestedContext) return Promise.resolve(false);
     this.intentionalSuspend = false;
-    this.updateDiagnostics({resumeResult: 'pending', contextState: Audio.ctx.state,
-      sampleRate: Audio.ctx.sampleRate});
-    return Audio.ctx.resume().then(() => {
-      if (Audio.ctx.state !== 'running') {
-        this.updateDiagnostics({resumeResult: 'resolved-nonrunning', contextState: Audio.ctx.state});
+    this.updateDiagnostics({resumeResult: 'pending', contextState: requestedContext.state,
+      sampleRate: requestedContext.sampleRate});
+    return requestedContext.resume().then(() => {
+      if (this.destroyed || Audio.ctx !== requestedContext ||
+          (expectedAttempt !== null && expectedAttempt !== this.recoveryAttempt)) return false;
+      if (requestedContext.state !== 'running') {
+        this.updateDiagnostics({resumeResult: 'resolved-nonrunning', contextState: requestedContext.state});
         if (updateUi) this.showRetry();
         return false;
       }
-      this.updateDiagnostics({resumeResult: 'resolved-running', contextState: Audio.ctx.state});
+      this.updateDiagnostics({resumeResult: 'resolved-running', contextState: requestedContext.state});
       if (updateUi) this.markRunning();
       return true;
     }).catch(() => {
-      this.updateDiagnostics({resumeResult: 'rejected', contextState: Audio.ctx.state});
+      if (this.destroyed || Audio.ctx !== requestedContext ||
+          (expectedAttempt !== null && expectedAttempt !== this.recoveryAttempt)) return false;
+      this.updateDiagnostics({resumeResult: 'rejected', contextState: requestedContext.state});
       if (updateUi) this.showRetry();
       return false;
     });
@@ -886,9 +891,10 @@ class Audio {
       this.finishRecovery(attempt, false);
       return;
     }
-    const before = Audio.ctx.currentTime;
+    const context = Audio.ctx;
+    const before = context.currentTime;
     const buffersBefore = this.bufferPushes;
-    const requiresBufferCheck = !!this.buffer && typeof Audio.ctx.createBuffer === 'function';
+    const requiresBufferCheck = !!this.buffer && typeof context.createBuffer === 'function';
     let settled = false;
     const fail = () => {
       if (settled || this.destroyed || attempt !== this.recoveryAttempt) return;
@@ -902,31 +908,32 @@ class Audio {
     };
     // Do not wait forever for a WebKit resume promise. A later resolution is
     // ignored after the bounded retry state has been shown.
-    const timeout = setTimeout(fail, 500);
+    const timeout = setTimeout(fail, 700);
     this.recoveryTimer = timeout;
-    this.resume(false).then((resumed) => {
-      if (!resumed || this.destroyed || settled) return;
-      // A running state alone is insufficient on WebKit. Feed one current
-      // WASM buffer before checking the clock so recovery also exercises the
-      // actual output path. This is not a waveform recording or persistence.
+    this.resume(false, context, attempt).then((resumed) => {
+      if (!resumed || this.destroyed || settled || attempt !== this.recoveryAttempt || Audio.ctx !== context) return;
+      // Let the normal emulator loop produce the next PCM buffer. Do not
+      // replay the old WASM contents merely to probe the new context.
       this.started = true;
-      if (requiresBufferCheck) this.pushBuffer();
       this.updateDiagnostics({recoveryBuffersBefore: buffersBefore,
         recoveryBuffersAfter: this.bufferPushes});
-      setTimeout(() => {
-        if (this.destroyed || settled || attempt !== this.recoveryAttempt) return;
-        clearTimeout(timeout);
-        const clockAdvanced = Audio.ctx.currentTime > before;
+      const checkOutput = () => {
+        if (this.destroyed || settled || attempt !== this.recoveryAttempt || Audio.ctx !== context) return;
+        const clockAdvanced = context.currentTime > before;
         const bufferQueued = this.bufferPushes > buffersBefore;
         this.updateDiagnostics({recoveryClockCheck: clockAdvanced ? 'advanced' : 'stalled',
           recoveryBufferCheck: requiresBufferCheck ? (bufferQueued ? 'queued' : 'not-queued') : 'not-available',
-          recoveryClockAfter: Audio.ctx.currentTime});
-        if (Audio.ctx.state !== 'running' || !clockAdvanced || (requiresBufferCheck && !bufferQueued)) {
-          this.updateDiagnostics({recoveryFailure: !clockAdvanced ? 'clock-stalled' :
-            (requiresBufferCheck && !bufferQueued ? 'buffer-not-queued' : 'context-not-running')});
-          fail();
-        } else success();
-      }, 100);
+          recoveryClockAfter: context.currentTime});
+        if (context.state === 'running' && clockAdvanced && (!requiresBufferCheck || bufferQueued)) {
+          clearTimeout(timeout);
+          success();
+        } else if (clockAdvanced && context.state !== 'running') {
+          this.updateDiagnostics({recoveryFailure: 'context-not-running'});
+        } else {
+          setTimeout(checkOutput, 50);
+        }
+      };
+      checkOutput();
     }, fail);
   }
 
