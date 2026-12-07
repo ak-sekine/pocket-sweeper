@@ -1307,6 +1307,7 @@ CursorTiles:
 TitleTiles:
     INCBIN "obj/title_tiles.2bpp"
 TitleTilesEnd:
+ASSERT TitleTilesEnd - TitleTiles == TITLE_TILE_COUNT * TILE_BYTES
 
 TitleMap:
     INCBIN "obj/title_map.bin"
