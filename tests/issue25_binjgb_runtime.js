@@ -149,10 +149,10 @@ function expected(puzzle) {
   const results = [];
   let cursor = {x: 0, y: 0};
 
-  for (let id = 1; id <= 100; id++) {
+  for (let id = 1; id <= puzzles.length; id++) {
     const puzzle = puzzles[id - 1];
     if (id > 1) {
-      // A after a clear advances sequentially; puzzle 100 returns to the
+      // A after a clear advances sequentially; last puzzle returns to the
       // selector only after its own clear, checked below.
       wait(() => read('wPuzzleNumber') === id - 1 && read('wPuzzleSelect') === 0,
         `puzzle ${id - 1} result`, 300);
@@ -217,13 +217,13 @@ function expected(puzzle) {
     }
     results.push({id, width: puzzle.width, height: puzzle.height, mines: puzzle.mines.length,
       display: true, clear: true});
-    if (id === 100) {
+    if (id === puzzles.length) {
       menuPress('_set_joyp_A');
       wait(() => read('wPuzzleSelect') === 1 && read('wPuzzleSelectStageRow') === 255,
-        'puzzle 100 result selector', 1200);
+        'last puzzle result selector', 1200);
     }
   }
-  if (read('wPuzzleSelect') !== 1 || read('wPuzzleNumber') !== 100)
-    throw new Error('puzzle 100 did not return to selector');
+  if (read('wPuzzleSelect') !== 1 || read('wPuzzleNumber') !== puzzles.length)
+    throw new Error('last puzzle did not return to selector');
   console.log(`ISSUE25_RESULT ${JSON.stringify({rom: romPath, count: results.length, results})}`);
 })().catch(error => { console.error(error.stack || error); process.exitCode = 1; });

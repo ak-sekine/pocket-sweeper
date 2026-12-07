@@ -14,8 +14,8 @@ import tempfile
 from pathlib import Path
 from typing import Any, Iterable
 
-MAGIC = b"PZ\x01\x64"
-PUZZLE_COUNT = 100
+MAGIC = b"PZ\x01\x0c"
+PUZZLE_COUNT = 12
 RECORD_SIZE = 27
 TOTAL_SIZE = 4 + PUZZLE_COUNT * RECORD_SIZE
 BANK_SIZE = 16 * 1024
@@ -127,7 +127,7 @@ def validate_data(data: dict[str, Any], *, require_count: bool = True) -> list[d
         result.append({"id": puzzle_id, "width": width, "height": height,
                        "mines": mines, "initially_open": initially_open})
     if require_count and ids != set(range(1, PUZZLE_COUNT + 1)):
-        raise PuzzleError("puzzle ids must be exactly 1..100")
+        raise PuzzleError("puzzle ids must be exactly 1..12")
     if len(result) > 1 and [p["id"] for p in result] != sorted(p["id"] for p in result):
         raise PuzzleError("puzzles must be in ascending id order")
     return result
@@ -143,7 +143,7 @@ def _mask(coords: Iterable[tuple[int, int]], size: int) -> bytes:
 
 def pack(puzzles: list[dict[str, Any]]) -> bytes:
     if len(puzzles) != PUZZLE_COUNT:
-        raise PuzzleError("exactly 100 puzzles are required for ROM packing")
+        raise PuzzleError("exactly 12 puzzles are required for ROM packing")
     output = bytearray(MAGIC)
     for puzzle in puzzles:
         size = puzzle["width"]
@@ -166,7 +166,7 @@ def unpack(blob: bytes) -> dict[str, Any]:
     if len(blob) != TOTAL_SIZE:
         raise PuzzleError(f"binary must be exactly {TOTAL_SIZE} bytes")
     if blob[:4] != MAGIC:
-        raise PuzzleError("binary header must be PZ 01 64")
+        raise PuzzleError("binary header must be PZ 01 0c")
     puzzles = []
     for puzzle_id in range(1, PUZZLE_COUNT + 1):
         offset = 4 + (puzzle_id - 1) * RECORD_SIZE

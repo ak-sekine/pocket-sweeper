@@ -17,25 +17,24 @@ class PuzzleDeckTests(unittest.TestCase):
         cls.puzzles = validate_data(cls.data)
 
     def test_strict_deck_layers_and_opening_distribution(self):
-        self.assertEqual(len(self.puzzles), 100)
+        self.assertEqual(len(self.puzzles), 12)
         for puzzle in self.puzzles:
             ratio = len(puzzle["initially_open"]) / (puzzle["width"] ** 2)
             if puzzle["id"] > 5:
                 self.assertLessEqual(ratio, 0.55)
-        self.assertTrue(all(p["width"] == 8 for p in self.puzzles[5:30]))
-        self.assertTrue(any(p["width"] in (8, 9) for p in self.puzzles[30:65]))
-        self.assertTrue(all(p["width"] in (9, 10) for p in self.puzzles[65:]))
+        for start in (0, 3, 6, 9):
+            self.assertEqual({p["width"] for p in self.puzzles[start:start + 3]}, {8, 9, 10})
 
     def test_solver_and_symmetry_selection(self):
         ok, reports = check_all(self.puzzles, 100000, 1000000)
-        self.assertTrue(ok)
-        self.assertEqual([r["id"] for r in reports], list(range(1, 101)))
-        self.assertEqual(len({canonical(p) for p in self.puzzles}), 100)
-        self.assertEqual(len({canonical_mines(p) for p in self.puzzles}), 100)
+        self.assertTrue(all(r["status"] == "pass" for r in reports))
+        self.assertEqual([r["id"] for r in reports], list(range(1, 13)))
+        self.assertEqual(len({canonical(p) for p in self.puzzles}), 12)
+        self.assertEqual(len({canonical_mines(p) for p in self.puzzles}), 12)
         distances = [symmetry_distance(left, right) for i, left in enumerate(self.puzzles)
                      for right in self.puzzles[i + 1:] if left["width"] == right["width"]]
         self.assertGreaterEqual(min(distances), MIN_SIMILARITY_DISTANCE)
-        self.assertTrue(any(reports[i]["relative_score"] < reports[i + 1]["relative_score"] for i in range(99)))
+        self.assertTrue(any(reports[i]["relative_score"] < reports[i + 1]["relative_score"] for i in range(11)))
 
     def test_binary_round_trip(self):
         blob = pack(self.puzzles)
