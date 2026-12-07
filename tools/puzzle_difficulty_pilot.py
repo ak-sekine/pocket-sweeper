@@ -72,6 +72,7 @@ def candidate_group(cs,max_group):
  for group in combinations(cs,3):
   sets=[x[0] for x in group]
   if sum(bool(sets[i]&sets[j]) for i in range(3) for j in range(i+1,3))<2:continue
+  if len({frozenset(s) for s in sets}) != 3:continue
   union=set().union(*(x[0] for x in group))
   if len(union)>min(max_group,12):continue
   cells=sorted(union); models=[]
@@ -89,7 +90,7 @@ def apply_opening(p,revealed,cells,nums):
  mines={tuple(x) for x in p["mines"]}; n=p["width"]; todo=list(cells); seen=set()
  while todo:
   cell=todo.pop()
-  if cell in seen or cell in mines: continue
+  if cell in seen or cell in revealed or cell in mines: continue
   seen.add(cell); revealed.add(cell)
   if nums.get(cell,1)==0:
    x,y=cell

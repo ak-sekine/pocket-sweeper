@@ -17,6 +17,16 @@ class DifficultyPilotTests(unittest.TestCase):
         self.assertNotIn((2,2),revealed)
         self.assertEqual({(0,0)}, {(0,0)})
 
+    def test_opening_does_not_repropagate_from_existing_zero(self):
+        p={"width":3,"height":3,"mine_count":1,"mines":[[2,2]],"initially_open":[[0,0]],"limits":{"max_frontier_cells":12}}
+        nums=checker.numbers(p); revealed={(0,0),(0,1),(1,0)}
+        checker.apply_opening(p,revealed,{(0,0)},nums)
+        self.assertEqual(revealed,{(0,0),(0,1),(1,0)})
+
+    def test_candidate_requires_three_distinct_constraint_sets(self):
+        c=[({(0,0),(0,1)},1,(0,0)),({(0,0),(0,1)},1,(1,0)),({(0,1),(1,1)},1,(2,0))]
+        self.assertEqual(checker.candidate_group(c,12),(set(),set(),[]))
+
     def test_rule_bounded_checker_executes_all_twelve(self):
         result = subprocess.run(
             [sys.executable, "tools/puzzle_difficulty_pilot.py",
