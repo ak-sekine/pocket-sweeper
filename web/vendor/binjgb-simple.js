@@ -702,8 +702,11 @@ class Audio {
         },
       };
     }
+    this.stateGeneration = 1;
+    const generation = this.stateGeneration;
     this.boundStateChange = () => {
       if (this.destroyed || !Audio.ctx) return;
+      if (generation !== this.stateGeneration) return;
       if (Audio.ctx.state === 'running') {
         this.markRunning();
       } else if (!this.intentionalSuspend && !vm.paused) {
@@ -772,31 +775,36 @@ class Audio {
     }
   }
 
-  resume() {
+  resume(updateUi = true) {
     if (!Audio.ctx) return Promise.resolve(false);
     this.intentionalSuspend = false;
     return Audio.ctx.resume().then(() => {
       if (Audio.ctx.state !== 'running') {
-        this.showRetry();
+        if (updateUi) this.showRetry();
         return false;
       }
-      this.markRunning();
+      if (updateUi) this.markRunning();
       return true;
     }).catch(() => {
-      this.showRetry();
+      if (updateUi) this.showRetry();
       return false;
     });
   }
 
-  recreateContextAndResume() {
-    if (typeof AudioContext === 'undefined') return Promise.resolve(false);
+  recreateContext() {
+    if (typeof AudioContext === 'undefined') return false;
     const oldContext = Audio.ctx;
     let newContext;
     try {
-      newContext = new AudioContext();
+      const options = oldContext && oldContext.sampleRate ? {sampleRate: oldContext.sampleRate} : undefined;
+      newContext = new AudioContext(options);
     } catch (error) {
-      return Promise.resolve(false);
+      try { newContext = new AudioContext(); } catch (retryError) { return false; }
     }
+    if (oldContext && this.boundStateChange && typeof oldContext.removeEventListener === 'function') {
+      oldContext.removeEventListener('statechange', this.boundStateChange);
+    }
+    this.stateGeneration += 1;
     Audio.ctx = newContext;
     if (this.analyser) this.analyser.disconnect();
     this.analyser = newContext.createAnalyser();
@@ -814,12 +822,24 @@ class Audio {
       const closed = oldContext.close();
       if (closed && typeof closed.catch === 'function') closed.catch(() => undefined);
     }
-    return this.resume();
+    const generation = this.stateGeneration;
+    this.boundStateChange = () => {
+      if (this.destroyed || !Audio.ctx || generation !== this.stateGeneration) return;
+      if (Audio.ctx.state === 'running') this.markRunning();
+      else if (!this.intentionalSuspend && !vm.paused) this.showRetry();
+    };
+    newContext.addEventListener('statechange', this.boundStateChange);
+    return true;
   }
 
   recoverFromPageResume(allowRecreate = false) {
     if (this.destroyed || !Audio.ctx || vm.paused || this.recovering) return;
     this.recovering = true;
+    if (allowRecreate && !this.recreateContext()) {
+      this.showRetry();
+      this.recovering = false;
+      return;
+    }
     const before = Audio.ctx.currentTime;
     let settled = false;
     const fail = () => {
@@ -837,17 +857,14 @@ class Audio {
     // Do not wait forever for a WebKit resume promise. A later resolution is
     // ignored after the bounded retry state has been shown.
     const timeout = setTimeout(fail, 500);
-    this.resume().then((resumed) => {
+    this.resume(false).then((resumed) => {
       if (!resumed || this.destroyed || settled) return;
       setTimeout(() => {
         if (this.destroyed || settled) return;
         clearTimeout(timeout);
         if (Audio.ctx.state !== 'running' || Audio.ctx.currentTime <= before) {
           if (allowRecreate) {
-            this.recreateContextAndResume().then((recovered) => {
-              if (recovered) success();
-              else fail();
-            }, fail);
+            fail();
           } else {
             fail();
           }
