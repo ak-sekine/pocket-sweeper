@@ -16,6 +16,8 @@
     #startup-hint { position: fixed; z-index: 2; left: 50%; top: .75rem; transform: translateX(-50%); padding: .35rem .6rem; color: #cfe8d0; background: #031921cc; font: 13px/1.3 sans-serif; pointer-events: none; }
     #license { flex: 0 0 auto; color: #cfe8d0; font: 11px/1.3 sans-serif; }
     #audio-retry { display: none; flex: 0 0 auto; padding: .15rem .35rem; color: #031921; background: #cfe8d0; border: 0; border-radius: .2rem; font: 11px/1.2 sans-serif; }
+    #audio-diagnostics { flex: 0 0 auto; padding: .15rem .35rem; color: #cfe8d0; background: transparent; border: 1px solid #cfe8d0; border-radius: .2rem; font: 11px/1.2 sans-serif; }
+    #audio-diagnostic-result { flex: 1 1 100%; margin: 0; white-space: pre-wrap; font: 10px/1.25 monospace; }
     @media (max-width: 600px) { #web-info { align-items: flex-start; } }
   </style>
 </head>
@@ -27,7 +29,7 @@
     <div id="controller_select" class="capsuleBtn">Select</div><div id="controller_start" class="capsuleBtn">Start</div>
     <div id="controller_b" class="roundBtn">B</div><div id="controller_a" class="roundBtn">A</div>
   </div>
-  <div id="web-info"><div id="build-metadata" aria-live="polite">Development Build · loading metadata…</div><button id="audio-retry" type="button">Enable sound</button><div id="license">Pocket Sweeper · binjgb MIT</div></div>
+  <div id="web-info"><div id="build-metadata" aria-live="polite">Development Build · loading metadata…</div><button id="audio-retry" type="button">Enable sound</button><button id="audio-diagnostics" type="button" aria-expanded="false">Audio diagnostics</button><div id="license">Pocket Sweeper · binjgb MIT</div><pre id="audio-diagnostic-result" hidden aria-live="polite"></pre></div>
   <div id="build-error" hidden></div>
   <script src="./vendor/binjgb.js"></script>
   <script src="./vendor/binjgb-simple.js?v=20261207-audio-recovery-diagnostics"></script>

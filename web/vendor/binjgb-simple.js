@@ -76,6 +76,8 @@ const aEl = $('#controller_a');
 const startupHintEl = $('#startup-hint');
 const canvasEl = $('#mainCanvas');
 const audioRetryEl = $('#audio-retry');
+const audioDiagnosticsEl = $('#audio-diagnostics');
+const audioDiagnosticResultEl = $('#audio-diagnostic-result');
 
 window.__pocketSweeperStartup = { state: 'loading', audio: 'pending', emulatorStarted: false };
 let startupRequested = false;
@@ -708,6 +710,8 @@ class Audio {
         bufferPushes: 0,
         lastBufferFrames: 0,
         recoveryAttempt: 0,
+        foregroundResumeCount: 0,
+        manualRetryClicks: 0,
         readLevel: () => {
           const data = new Uint8Array(this.analyser.frequencyBinCount);
           this.analyser.getByteTimeDomainData(data);
@@ -870,6 +874,8 @@ class Audio {
     const attempt = ++this.recoveryAttempt;
     this.recoveryPending = true;
     this.updateDiagnostics({recoveryState: 'recovering', recoveryAttempt: attempt,
+      ...(allowRecreate ? {manualRetryClicks: (window.__pocketSweeperAudio.manualRetryClicks || 0) + 1} :
+        {foregroundResumeCount: (window.__pocketSweeperAudio.foregroundResumeCount || 0) + 1}),
       recoveryMode: allowRecreate ? 'manual-recreate' : 'automatic',
       recoveryClockBefore: Audio.ctx.currentTime});
     if (allowRecreate && !this.recreateContext()) {
@@ -941,6 +947,49 @@ class Audio {
 Audio.ctx = typeof AudioContext === 'undefined' ? null : new AudioContext;
 audioRetryEl.addEventListener('click', () => {
   if (emulator && emulator.audio) emulator.audio.recoverFromPageResume(true);
+});
+
+let audioDiagnosticRun = 0;
+function formatAudioDiagnostic() {
+  const state = window.__pocketSweeperAudio;
+  if (!state) return 'Audio diagnostics\nAudio state is not available yet.';
+  return [
+    `Audio diagnostics (${state.version || 'unknown'})`,
+    `Recovery: ${state.recoveryState || 'unknown'}; mode: ${state.recoveryMode || 'none'}`,
+    `Foreground resumes: ${state.foregroundResumeCount || 0}; retry taps: ${state.manualRetryClicks || 0}`,
+    `Last resume: ${state.resumeResult || 'unknown'}`,
+    `Context: ${state.contextState || 'unknown'}; clock: ${typeof state.recoveryClockAfter === 'number' ? state.recoveryClockAfter.toFixed(3) : 'n/a'} s`,
+    `Buffers: ${state.bufferPushes || 0} (+BUFFER_DELTA); level max: LEVEL_MAX; volume: ${typeof vm.volume === 'number' ? vm.volume.toFixed(2) : 'n/a'}`,
+  ].join('\n');
+}
+
+if (typeof audioDiagnosticsEl !== 'undefined' && audioDiagnosticsEl) audioDiagnosticsEl.addEventListener('click', async () => {
+  const run = ++audioDiagnosticRun;
+  audioDiagnosticsEl.disabled = true;
+  const before = window.__pocketSweeperAudio && window.__pocketSweeperAudio.bufferPushes || 0;
+  const levels = [];
+  const started = performance.now();
+  while (performance.now() - started < 250) {
+    const state = window.__pocketSweeperAudio;
+    if (state && typeof state.readLevel === 'function') levels.push(Number(state.readLevel()) || 0);
+    await new Promise((resolve) => setTimeout(resolve, 50));
+  }
+  if (run !== audioDiagnosticRun) return;
+  const state = window.__pocketSweeperAudio || {};
+  const levelMax = levels.length ? Math.max(...levels) : 0;
+  const bufferDelta = Math.max(0, (state.bufferPushes || 0) - before);
+  let text = formatAudioDiagnostic().replace('BUFFER_DELTA', String(bufferDelta)).replace('LEVEL_MAX', String(levelMax));
+  if (!levels.length) text += '\nNo analyser snapshot was available.';
+  audioDiagnosticResultEl.textContent = text + (levelMax > 0 ? '\nNon-zero signal observed in snapshot interval.' : '\nNo non-zero signal observed in snapshot interval.');
+  audioDiagnosticResultEl.hidden = false;
+  audioDiagnosticsEl.setAttribute('aria-expanded', 'true');
+  try {
+    await navigator.clipboard.writeText(text);
+    audioDiagnosticResultEl.textContent += '\nCopied to clipboard.';
+  } catch (error) {
+    audioDiagnosticResultEl.textContent += '\nCopy unavailable; screenshot this result.';
+  }
+  audioDiagnosticsEl.disabled = false;
 });
 
 function recoverAudioAfterPageResume() {
