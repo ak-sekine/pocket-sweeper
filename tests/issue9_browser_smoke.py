@@ -69,7 +69,7 @@ class Issue9BrowserSmoke(unittest.TestCase):
                     return page.wait_for_function("""(base) => {
                         const em = window.eval('emulator');
                         const read = (addr) => em.module._emulator_read_mem(em.e, addr) & 255;
-                        if ((read(0xff41) & 3) === 3) return false;
+                        if ((read(0xff41) & 3) !== 1) return false;
                         return Array.from({length: 32 * 18}, (_, i) => read(base + i));
                     }""", arg=base).json_value()
 
