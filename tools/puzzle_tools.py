@@ -326,14 +326,10 @@ def evaluate(puzzle: dict[str, Any], limit: int = 100000, branch_limit: int = 10
 
 def check_all(puzzles: list[dict[str, Any]], limit: int, branch_limit: int) -> tuple[bool, list[dict[str, Any]]]:
     reports = [{"id": puzzle["id"], **evaluate(puzzle, limit, branch_limit)} for puzzle in puzzles]
-    if len(reports) == 24:
-        tiers = [0] * 6 + [1] * 6 + [2] * 6 + [3] * 3 + [4] * 3
-        ordered = all(tiers[i] <= tiers[i + 1] for i in range(23))
-    else:
-        scores = [report.get("relative_score") for report in reports]
-        ordered = all(scores[index] is not None and scores[index + 1] is not None
-                      and scores[index] <= scores[index + 1]
-                      for index in range(len(scores) - 1))
+    scores = [report.get("relative_score") for report in reports]
+    ordered = all(scores[index] is not None and scores[index + 1] is not None
+                  and scores[index] <= scores[index + 1]
+                  for index in range(len(scores) - 1))
     ok = all(report["status"] == "pass" for report in reports) and ordered
     return ok, reports
 

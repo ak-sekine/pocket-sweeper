@@ -69,7 +69,7 @@ class PuzzleToolTests(unittest.TestCase):
         failing[1] = {"id": 2, "width": 8, "height": 8,
                       "mines": [[7, 7]], "initially_open": [[0, 0]]}
         ok, reports = puzzle_tools.check_all(failing, 100000, 1000000)
-        self.assertTrue(ok)
+        self.assertFalse(ok)
         self.assertEqual(reports[0]["id"], 1)
 
     def test_cli_check_exit_codes_and_explicit_reverse_id(self):
@@ -81,7 +81,7 @@ class PuzzleToolTests(unittest.TestCase):
             data["puzzles"][0]["mines"] = [[1, 1]]
             data["puzzles"][1]["mines"] = [[7, 7]]
             source.write_text(json.dumps(data), encoding="utf-8")
-            self.assertEqual(puzzle_tools.main(["check", str(source)]), 0)
+            self.assertEqual(puzzle_tools.main(["check", str(source)]), 3)
 
     def test_invalid_cli_does_not_leave_output(self):
         data = fixture_puzzles()
