@@ -51,7 +51,7 @@ const REWIND_UPDATE_MS = 16;  // Rewind setInterval rate
 // Probably OK to leave these alone too.
 const AUDIO_FRAMES = 4096;      // Number of audio frames pushed per buffer
 const AUDIO_LATENCY_SEC = 0.1;
-const AUDIO_DIAGNOSTIC_VERSION = '20261207-audio-output-check-v2';
+const AUDIO_DIAGNOSTIC_VERSION = '20261208-audio-background-guard-v3';
 const MAX_UPDATE_SEC = 5 / 60;  // Max. time to run emulator per step (== 5 frames)
 
 // Constants
@@ -690,6 +690,7 @@ class Audio {
     this.backgroundSuspended = false;
     this.backgroundGeneration = 0;
     this.backgroundSuspendPromise = null;
+    this.backgroundResumeWaiting = false;
     this.recoveryPending = false;
     this.recoveryAttempt = 0;
     this.bufferPushes = 0;
@@ -715,6 +716,8 @@ class Audio {
         recoveryAttempt: 0,
         foregroundResumeCount: 0,
         manualRetryClicks: 0,
+        backgroundSuspendState: 'idle',
+        backgroundSuspendCount: 0,
         readLevel: () => {
           const data = new Uint8Array(this.analyser.frequencyBinCount);
           this.analyser.getByteTimeDomainData(data);
@@ -809,12 +812,33 @@ class Audio {
 
   suspendForBackground() {
     if (this.destroyed || !Audio.ctx || vm.paused || !this.started) return;
+    if (this.backgroundSuspended || this.backgroundSuspendPromise) {
+      // A duplicate hidden/pagehide event belongs to the same background
+      // transition. Invalidate a pending visible wait, but never issue a
+      // second suspend against the same context.
+      this.backgroundGeneration += 1;
+      this.backgroundResumeWaiting = false;
+      return;
+    }
     this.backgroundSuspended = true;
     const generation = ++this.backgroundGeneration;
+    this.backgroundSuspendTimedOut = false;
+    this.updateDiagnostics({backgroundSuspendState: 'requested',
+      backgroundSuspendCount: (window.__pocketSweeperAudio.backgroundSuspendCount || 0) + 1});
     let suspended;
     try { suspended = Audio.ctx.suspend(); } catch (error) { suspended = Promise.resolve(); }
-    this.backgroundSuspendPromise = suspended && typeof suspended.then === 'function' ?
-      suspended.catch(() => undefined).then(() => generation) : Promise.resolve(generation);
+    const source = suspended && typeof suspended.then === 'function' ? suspended : Promise.resolve();
+    this.backgroundSuspendPromise = source.then(() => {
+      if (generation === this.backgroundGeneration && !this.backgroundSuspendTimedOut) {
+        this.updateDiagnostics({backgroundSuspendState: 'completed'});
+      }
+      return true;
+    }, () => {
+      if (generation === this.backgroundGeneration) {
+        this.updateDiagnostics({backgroundSuspendState: 'rejected'});
+      }
+      return false;
+    });
   }
 
   resume(updateUi = true, expectedContext = Audio.ctx, expectedAttempt = null) {
@@ -893,13 +917,25 @@ class Audio {
   recoverFromPageResume(allowRecreate = false) {
     if (this.destroyed || !Audio.ctx || vm.paused || this.hidden || this.recovering) return;
     const pendingSuspend = this.backgroundSuspendPromise;
+    if (this.backgroundResumeWaiting) return;
     if (pendingSuspend) {
-      this.backgroundSuspendPromise = null;
+      this.backgroundResumeWaiting = true;
       const generation = this.backgroundGeneration;
-      Promise.race([pendingSuspend, new Promise((resolve) => setTimeout(resolve, 300))]).then(() => {
-        if (!this.destroyed && !this.hidden && !vm.paused && generation === this.backgroundGeneration) {
-          this.recoverFromPageResume(allowRecreate);
+      const timeoutToken = {};
+      const timeout = setTimeout(() => timeoutToken.timedOut = true, 300);
+      Promise.race([pendingSuspend, new Promise((resolve) => setTimeout(() => resolve(timeoutToken), 300))]).then((result) => {
+        clearTimeout(timeout);
+        if (result === timeoutToken) {
+          this.backgroundSuspendTimedOut = true;
+          this.updateDiagnostics({backgroundSuspendState: 'timed-out'});
         }
+        if (generation !== this.backgroundGeneration || this.hidden || vm.paused) {
+          this.backgroundResumeWaiting = false;
+          return;
+        }
+        this.backgroundSuspendPromise = null;
+        this.backgroundResumeWaiting = false;
+        this.recoverFromPageResume(allowRecreate);
       });
       return;
     }
@@ -1033,6 +1069,7 @@ function formatAudioDiagnostic() {
   return [
     `Audio diagnostics (${state.version || 'unknown'})`,
     `Recovery: ${state.recoveryState || 'unknown'}; mode: ${state.recoveryMode || 'none'}; failure: ${state.recoveryFailure || 'none'}`,
+    `Background suspend: ${state.backgroundSuspendState || 'none'} (${state.backgroundSuspendCount || 0})`,
     `Foreground resumes: ${state.foregroundResumeCount || 0}; retry taps: ${state.manualRetryClicks || 0}`,
     `Last resume: ${state.resumeResult || 'unknown'}`,
     `Context: ${state.contextState || 'unknown'}; clock: ${typeof state.recoveryClockAfter === 'number' ? state.recoveryClockAfter.toFixed(3) : 'n/a'} s`,
