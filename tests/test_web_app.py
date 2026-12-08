@@ -13,7 +13,7 @@ class WebAppContractTests(unittest.TestCase):
         html = (WEB / "index.html").read_text(encoding="utf-8")
         js = (WEB / "vendor" / "binjgb-simple.js").read_text(encoding="utf-8")
         self.assertIn('src="./vendor/binjgb.js"', html)
-        self.assertIn('src="./vendor/binjgb-simple.js?v=20261208-audio-foreground-rearm-v4"', html)
+        self.assertIn('src="./vendor/binjgb-simple.js?v=20261208-audio-foreground-rearm-v5"', html)
         self.assertIn('ROM_FILENAME = \'./rom/pocket-sweeper.gb\'', js)
         self.assertNotRegex(html + js, r'<input[^>]+type=["\']file')
         self.assertNotIn("FileReader", html + js)

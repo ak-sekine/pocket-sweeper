@@ -74,6 +74,20 @@ async function foregroundSuspendFailure(mode) {
   if(resumeCalls||a.started||d.recoveryFailure!=="foreground-suspend-"+expected||
       d.recoveryState!=="retry-required") throw Error(`suspend ${mode}: ${JSON.stringify(d)}`);
 }
+async function foregroundRearmInterrupted() {
+  const calls=[];
+  const ctx={state:"interrupted",currentTime:0,
+    suspend(){calls.push("suspend");this.state="suspended";return Promise.resolve();},
+    async resume(){calls.push("resume");this.state="running";setTimeout(()=>{this.currentTime=2;a.bufferPushes++;},30);},
+    createBuffer:()=>({})};
+  const a=makeAudio(ctx);a.buffer=new Uint8Array(2);a.bufferPushes=0;
+  a.recoverFromPageResume(false,true);
+  for(let i=0;i<15&&a.recovering;i++) await wait(20);
+  const d=context.window.__pocketSweeperAudio;
+  if(calls.join()!=="suspend,resume"||d.recoveryState!=="verified"||
+      d.foregroundSuspendState!=="completed"||a.bufferPushes!==1)
+    throw Error(`interrupted rearm did not suspend before resume: ${calls} ${JSON.stringify(d)}`);
+}
 async function newHideCancelsSuspend() {
   let late; let resumes=0;
   const a=makeAudio({state:"running",currentTime:0,
@@ -87,4 +101,4 @@ async function newHideCancelsSuspend() {
   await wait(25);
   if(resumes||a.recovering) throw Error("old suspend resumed while hidden");
 }
-(async()=>{await pending();if(context.window.__pocketSweeperAudio.recoveryFailure!=="resume-timeout") throw Error("timeout reason");await lateRunning();await delayed();await frozen();if(context.window.__pocketSweeperAudio.recoveryFailure!=="clock-stalled") throw Error("clock reason");await bufferMissing();await success();await recreate();await recreatePending();await recreateFailed();await foregroundRearm();for(const mode of ["throws","rejects","not-suspended","timeout"]) await foregroundSuspendFailure(mode);await newHideCancelsSuspend();await pauseCancelsDelayed();await paused();await staleResume();console.log("audio recovery mocks: timeout/clock/buffer/recreate/foreground-rearm/duplicate/rejected/stale-context/pause OK");})().catch(e=>{console.error(e);process.exitCode=1;});
+(async()=>{await pending();if(context.window.__pocketSweeperAudio.recoveryFailure!=="resume-timeout") throw Error("timeout reason");await lateRunning();await delayed();await frozen();if(context.window.__pocketSweeperAudio.recoveryFailure!=="clock-stalled") throw Error("clock reason");await bufferMissing();await success();await recreate();await recreatePending();await recreateFailed();await foregroundRearm();await foregroundRearmInterrupted();for(const mode of ["throws","rejects","not-suspended","timeout"]) await foregroundSuspendFailure(mode);await newHideCancelsSuspend();await pauseCancelsDelayed();await paused();await staleResume();console.log("audio recovery mocks: timeout/clock/buffer/recreate/foreground-rearm/interrupted/duplicate/rejected/stale-context/pause OK");})().catch(e=>{console.error(e);process.exitCode=1;});

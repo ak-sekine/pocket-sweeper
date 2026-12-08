@@ -51,7 +51,7 @@ const REWIND_UPDATE_MS = 16;  // Rewind setInterval rate
 // Probably OK to leave these alone too.
 const AUDIO_FRAMES = 4096;      // Number of audio frames pushed per buffer
 const AUDIO_LATENCY_SEC = 0.1;
-const AUDIO_DIAGNOSTIC_VERSION = '20261208-audio-foreground-rearm-v4';
+const AUDIO_DIAGNOSTIC_VERSION = '20261208-audio-foreground-rearm-v5';
 const MAX_UPDATE_SEC = 5 / 60;  // Max. time to run emulator per step (== 5 frames)
 
 // Constants
@@ -971,7 +971,7 @@ class Audio {
     // On iOS, an interrupted output may remain marked running even though
     // its audio clock is stopped. Re-arm the same context in the foreground
     // and only resume after suspend has really completed.
-    if (!rearmOutput || context.state !== 'running') {
+    if (!rearmOutput) {
       startResume();
       return;
     }
