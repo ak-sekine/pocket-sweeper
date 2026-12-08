@@ -107,6 +107,16 @@ async function interruptedSuspendTimeoutThenRetry() {
   if(resumeCalls!==1||d.recoveryState!=="verified"||d.recoveryFailure!=="none"||a.bufferPushes!==1)
     throw Error(`interrupted retry did not verify clock and PCM: ${JSON.stringify(d)}`);
 }
+async function suspendedDoesNotRearm() {
+  let suspends=0, resumes=0;
+  const ctx={state:"suspended",currentTime:1,
+    suspend(){suspends++;return Promise.reject(Error("must not suspend"));},
+    resume(){resumes++;this.state="running";return Promise.resolve();}};
+  const a=makeAudio(ctx); a.recoverFromPageResume(false,true);
+  await wait(120);
+  if(suspends||resumes!==1||!a.started)
+    throw Error(`already suspended was unnecessarily rearmed: ${suspends}/${resumes}`);
+}
 async function newHideCancelsSuspend() {
   let late; let resumes=0;
   const a=makeAudio({state:"running",currentTime:0,
@@ -120,4 +130,4 @@ async function newHideCancelsSuspend() {
   await wait(25);
   if(resumes||a.recovering) throw Error("old suspend resumed while hidden");
 }
-(async()=>{await pending();if(context.window.__pocketSweeperAudio.recoveryFailure!=="resume-timeout") throw Error("timeout reason");await lateRunning();await delayed();await frozen();if(context.window.__pocketSweeperAudio.recoveryFailure!=="clock-stalled") throw Error("clock reason");await bufferMissing();await success();await recreate();await recreatePending();await recreateFailed();await foregroundRearm();await foregroundRearmInterrupted();await interruptedSuspendTimeoutThenRetry();for(const mode of ["throws","rejects","not-suspended","timeout"]) await foregroundSuspendFailure(mode);await newHideCancelsSuspend();await pauseCancelsDelayed();await paused();await staleResume();console.log("audio recovery mocks: timeout/clock/buffer/recreate/foreground-rearm/interrupted/duplicate/rejected/stale-context/pause OK");})().catch(e=>{console.error(e);process.exitCode=1;});
+(async()=>{await pending();if(context.window.__pocketSweeperAudio.recoveryFailure!=="resume-timeout") throw Error("timeout reason");await lateRunning();await delayed();await frozen();if(context.window.__pocketSweeperAudio.recoveryFailure!=="clock-stalled") throw Error("clock reason");await bufferMissing();await success();await recreate();await recreatePending();await recreateFailed();await foregroundRearm();await foregroundRearmInterrupted();await interruptedSuspendTimeoutThenRetry();await suspendedDoesNotRearm();for(const mode of ["throws","rejects","not-suspended","timeout"]) await foregroundSuspendFailure(mode);await newHideCancelsSuspend();await pauseCancelsDelayed();await paused();await staleResume();console.log("audio recovery mocks: timeout/clock/buffer/recreate/foreground-rearm/interrupted/suspended-safe/duplicate/rejected/stale-context/pause OK");})().catch(e=>{console.error(e);process.exitCode=1;});

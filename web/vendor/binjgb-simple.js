@@ -971,7 +971,7 @@ class Audio {
     // On iOS, an interrupted output may remain marked running even though
     // its audio clock is stopped. Re-arm the same context in the foreground
     // and only resume after suspend has really completed.
-    if (!rearmOutput) {
+    if (!rearmOutput || (context.state !== 'running' && context.state !== 'interrupted')) {
       startResume();
       return;
     }
