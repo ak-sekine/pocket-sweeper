@@ -44,14 +44,21 @@ class BrowserSmokeTests(unittest.TestCase):
             self.assertTrue(page.evaluate("window.__pocketSweeperStartup.emulatorStarted"))
             if page.evaluate("!!window.__pocketSweeperAudio"):
                 diagnostics = page.evaluate("window.__pocketSweeperAudio")
-                self.assertEqual(diagnostics["version"], "20261208-audio-background-guard-v3")
+                self.assertEqual(diagnostics["version"], "20261208-audio-foreground-rearm-v4")
                 self.assertIn(diagnostics["recoveryState"], ("idle", "verified", "recovering", "retry-required", "cancelled"))
                 self.assertIsInstance(diagnostics["bufferPushes"], int)
                 page.wait_for_timeout(750)
                 if page.evaluate("window.__pocketSweeperAudio.contextState === 'running'"):
                     self.assertIsInstance(page.evaluate("window.__pocketSweeperAudio.readLevel()"), int)
-                page.evaluate("window.dispatchEvent(new Event('pageshow')); document.dispatchEvent(new Event('visibilitychange'))")
-                page.wait_for_timeout(150)
+                before = page.evaluate("window.__pocketSweeperAudio.foregroundResumeCount")
+                page.evaluate("""() => {
+                    window.dispatchEvent(new Event('pagehide'));
+                    window.dispatchEvent(new Event('pagehide'));
+                    window.dispatchEvent(new Event('pageshow'));
+                    document.dispatchEvent(new Event('visibilitychange'));
+                }""")
+                page.wait_for_function("(before) => window.__pocketSweeperAudio.foregroundResumeCount === before + 1", arg=before)
+                self.assertEqual(page.evaluate("window.__pocketSweeperAudio.recoveryMode"), "foreground-rearm")
                 self.assertTrue(page.evaluate("window.__pocketSweeperStartup.emulatorStarted"))
                 self.assertEqual(page.evaluate("window.__pocketSweeperStartup.state"), "started")
             page.wait_for_function("document.querySelector('#mainCanvas').toDataURL().length > 1000")

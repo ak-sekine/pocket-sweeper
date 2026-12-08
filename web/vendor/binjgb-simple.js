@@ -51,7 +51,7 @@ const REWIND_UPDATE_MS = 16;  // Rewind setInterval rate
 // Probably OK to leave these alone too.
 const AUDIO_FRAMES = 4096;      // Number of audio frames pushed per buffer
 const AUDIO_LATENCY_SEC = 0.1;
-const AUDIO_DIAGNOSTIC_VERSION = '20261208-audio-background-guard-v3';
+const AUDIO_DIAGNOSTIC_VERSION = '20261208-audio-foreground-rearm-v4';
 const MAX_UPDATE_SEC = 5 / 60;  // Max. time to run emulator per step (== 5 frames)
 
 // Constants
@@ -687,10 +687,6 @@ class Audio {
     this.destroyed = false;
     this.intentionalSuspend = false;
     this.hidden = false;
-    this.backgroundSuspended = false;
-    this.backgroundGeneration = 0;
-    this.backgroundSuspendPromise = null;
-    this.backgroundResumeWaiting = false;
     this.recoveryPending = false;
     this.recoveryAttempt = 0;
     this.bufferPushes = 0;
@@ -716,8 +712,7 @@ class Audio {
         recoveryAttempt: 0,
         foregroundResumeCount: 0,
         manualRetryClicks: 0,
-        backgroundSuspendState: 'idle',
-        backgroundSuspendCount: 0,
+        foregroundSuspendState: 'idle',
         readLevel: () => {
           const data = new Uint8Array(this.analyser.frequencyBinCount);
           this.analyser.getByteTimeDomainData(data);
@@ -810,44 +805,15 @@ class Audio {
     }
   }
 
-  suspendForBackground() {
-    if (this.destroyed || !Audio.ctx || vm.paused || !this.started) return;
-    if (this.backgroundSuspended || this.backgroundSuspendPromise) {
-      // A duplicate hidden/pagehide event belongs to the same background
-      // transition. Invalidate a pending visible wait, but never issue a
-      // second suspend against the same context.
-      this.backgroundGeneration += 1;
-      this.backgroundResumeWaiting = false;
-      return;
-    }
-    this.backgroundSuspended = true;
-    const generation = ++this.backgroundGeneration;
-    this.backgroundSuspendTimedOut = false;
-    this.updateDiagnostics({backgroundSuspendState: 'requested',
-      backgroundSuspendCount: (window.__pocketSweeperAudio.backgroundSuspendCount || 0) + 1});
-    let suspended;
-    try { suspended = Audio.ctx.suspend(); } catch (error) { suspended = Promise.resolve(); }
-    const source = suspended && typeof suspended.then === 'function' ? suspended : Promise.resolve();
-    this.backgroundSuspendPromise = source.then(() => {
-      if (generation === this.backgroundGeneration && !this.backgroundSuspendTimedOut) {
-        this.updateDiagnostics({backgroundSuspendState: 'completed'});
-      }
-      return true;
-    }, () => {
-      if (generation === this.backgroundGeneration) {
-        this.updateDiagnostics({backgroundSuspendState: 'rejected'});
-      }
-      return false;
-    });
-  }
-
   resume(updateUi = true, expectedContext = Audio.ctx, expectedAttempt = null) {
     const requestedContext = expectedContext;
     if (!requestedContext || Audio.ctx !== requestedContext) return Promise.resolve(false);
     this.intentionalSuspend = false;
     this.updateDiagnostics({resumeResult: 'pending', contextState: requestedContext.state,
       sampleRate: requestedContext.sampleRate});
-    return requestedContext.resume().then(() => {
+    let request;
+    try { request = requestedContext.resume(); } catch (error) { request = Promise.reject(error); }
+    return Promise.resolve(request).then(() => {
       if (this.destroyed || Audio.ctx !== requestedContext ||
           (expectedAttempt !== null && expectedAttempt !== this.recoveryAttempt)) return false;
       if (requestedContext.state !== 'running') {
@@ -914,41 +880,19 @@ class Audio {
     return true;
   }
 
-  recoverFromPageResume(allowRecreate = false) {
+  recoverFromPageResume(allowRecreate = false, rearmOutput = false) {
     if (this.destroyed || !Audio.ctx || vm.paused || this.hidden || this.recovering) return;
-    const pendingSuspend = this.backgroundSuspendPromise;
-    if (this.backgroundResumeWaiting) return;
-    if (pendingSuspend) {
-      this.backgroundResumeWaiting = true;
-      const generation = this.backgroundGeneration;
-      const timeoutToken = {};
-      const timeout = setTimeout(() => timeoutToken.timedOut = true, 300);
-      Promise.race([pendingSuspend, new Promise((resolve) => setTimeout(() => resolve(timeoutToken), 300))]).then((result) => {
-        clearTimeout(timeout);
-        if (result === timeoutToken) {
-          this.backgroundSuspendTimedOut = true;
-          this.updateDiagnostics({backgroundSuspendState: 'timed-out'});
-        }
-        if (generation !== this.backgroundGeneration || this.hidden || vm.paused) {
-          this.backgroundResumeWaiting = false;
-          return;
-        }
-        this.backgroundSuspendPromise = null;
-        this.backgroundResumeWaiting = false;
-        this.recoverFromPageResume(allowRecreate);
-      });
-      return;
-    }
     this.recovering = true;
     const attempt = ++this.recoveryAttempt;
     this.recoveryPending = true;
     this.updateDiagnostics({recoveryState: 'recovering', recoveryAttempt: attempt,
-      recoveryFailure: 'pending', recoveryClockCheck: 'pending',
+      recoveryFailure: 'pending', resumeResult: 'not-requested', recoveryClockCheck: 'pending',
       recoveryBufferCheck: 'pending', recoveryClockAfter: null,
       recoveryBuffersBefore: this.bufferPushes, recoveryBuffersAfter: this.bufferPushes,
       ...(allowRecreate ? {manualRetryClicks: (window.__pocketSweeperAudio.manualRetryClicks || 0) + 1} :
         {foregroundResumeCount: (window.__pocketSweeperAudio.foregroundResumeCount || 0) + 1}),
-      recoveryMode: allowRecreate ? 'manual-recreate' : 'automatic',
+      recoveryMode: allowRecreate ? 'manual-recreate' : rearmOutput ? 'foreground-rearm' : 'automatic',
+      foregroundSuspendState: 'not-needed',
       recoveryClockBefore: Audio.ctx.currentTime});
     if (allowRecreate && !this.recreateContext()) {
       this.updateDiagnostics({recoveryFailure: 'context-recreate-failed'});
@@ -956,8 +900,6 @@ class Audio {
       return;
     }
     const context = Audio.ctx;
-    const before = context.currentTime;
-    const buffersBefore = this.bufferPushes;
     const requiresBufferCheck = !!this.buffer && typeof context.createBuffer === 'function';
     let settled = false;
     const fail = () => {
@@ -970,56 +912,90 @@ class Audio {
       settled = true;
       this.finishRecovery(attempt, true);
     };
-    // Do not wait forever for a WebKit resume promise. A later resolution is
-    // ignored after the bounded retry state has been shown.
-    const timeout = setTimeout(() => {
-      if (this.destroyed || attempt !== this.recoveryAttempt || Audio.ctx !== context) return;
-      const diagnostics = window.__pocketSweeperAudio || {};
-      const clockAdvanced = context.currentTime > before;
-      const bufferQueued = this.bufferPushes > buffersBefore;
-      const failure = diagnostics.resumeResult === 'pending' ? 'resume-timeout' :
-        (context.state !== 'running' ?
-          (diagnostics.resumeResult === 'resolved-nonrunning' ? 'resume-nonrunning' : 'context-not-running') :
-          (!clockAdvanced ? 'clock-stalled' :
-            (requiresBufferCheck && !bufferQueued ? 'buffer-not-queued' : 'recovery-timeout')));
-      this.updateDiagnostics({recoveryClockCheck: clockAdvanced ? 'advanced' : 'stalled',
-        recoveryBufferCheck: requiresBufferCheck ? (bufferQueued ? 'queued' : 'not-queued') : 'not-available',
-        recoveryClockAfter: context.currentTime, recoveryFailure: failure});
-      fail();
-    }, 700);
-    this.recoveryTimer = timeout;
-    this.resume(false, context, attempt).then((resumed) => {
-      if (this.destroyed || settled || attempt !== this.recoveryAttempt || Audio.ctx !== context) return;
-      if (!resumed) {
-        this.updateDiagnostics({recoveryFailure: (window.__pocketSweeperAudio && window.__pocketSweeperAudio.resumeResult) === 'resolved-nonrunning' ?
-          'resume-nonrunning' : 'resume-rejected'});
-        fail();
-        return;
-      }
-      // Let the normal emulator loop produce the next PCM buffer. Do not
-      // replay the old WASM contents merely to probe the new context.
-      this.started = true;
-      this.updateDiagnostics({recoveryBuffersBefore: buffersBefore,
-        recoveryBuffersAfter: this.bufferPushes});
-      const checkOutput = () => {
-        if (this.destroyed || settled || attempt !== this.recoveryAttempt || Audio.ctx !== context) return;
+    const startResume = () => {
+      const before = context.currentTime;
+      const buffersBefore = this.bufferPushes;
+      this.updateDiagnostics({recoveryClockBefore: before, recoveryBuffersBefore: buffersBefore});
+      // Do not wait forever for a WebKit resume promise. A later resolution is
+      // ignored after the bounded retry state has been shown.
+      const timeout = setTimeout(() => {
+        if (this.destroyed || attempt !== this.recoveryAttempt || Audio.ctx !== context) return;
+        const diagnostics = window.__pocketSweeperAudio || {};
         const clockAdvanced = context.currentTime > before;
         const bufferQueued = this.bufferPushes > buffersBefore;
+        const failure = diagnostics.resumeResult === 'pending' ? 'resume-timeout' :
+          (context.state !== 'running' ?
+            (diagnostics.resumeResult === 'resolved-nonrunning' ? 'resume-nonrunning' : 'context-not-running') :
+            (!clockAdvanced ? 'clock-stalled' :
+              (requiresBufferCheck && !bufferQueued ? 'buffer-not-queued' : 'recovery-timeout')));
         this.updateDiagnostics({recoveryClockCheck: clockAdvanced ? 'advanced' : 'stalled',
           recoveryBufferCheck: requiresBufferCheck ? (bufferQueued ? 'queued' : 'not-queued') : 'not-available',
-          recoveryClockAfter: context.currentTime});
-        if (context.state === 'running' && clockAdvanced && (!requiresBufferCheck || bufferQueued)) {
-          clearTimeout(timeout);
-          success();
-        } else if (context.state !== 'running') {
-          this.updateDiagnostics({recoveryFailure: 'context-not-running'});
+          recoveryClockAfter: context.currentTime, recoveryFailure: failure});
+        fail();
+      }, 700);
+      this.recoveryTimer = timeout;
+      this.resume(false, context, attempt).then((resumed) => {
+        if (this.destroyed || settled || attempt !== this.recoveryAttempt || Audio.ctx !== context) return;
+        if (!resumed) {
+          this.updateDiagnostics({recoveryFailure: (window.__pocketSweeperAudio && window.__pocketSweeperAudio.resumeResult) === 'resolved-nonrunning' ?
+            'resume-nonrunning' : 'resume-rejected'});
           fail();
-        } else {
-          setTimeout(checkOutput, 50);
+          return;
         }
-      };
-      checkOutput();
-    }, fail);
+        // Let the normal emulator loop produce the next PCM buffer. Do not
+        // replay the old WASM contents merely to probe the new context.
+        this.started = true;
+        this.updateDiagnostics({recoveryBuffersBefore: buffersBefore,
+          recoveryBuffersAfter: this.bufferPushes});
+        const checkOutput = () => {
+          if (this.destroyed || settled || attempt !== this.recoveryAttempt || Audio.ctx !== context) return;
+          const clockAdvanced = context.currentTime > before;
+          const bufferQueued = this.bufferPushes > buffersBefore;
+          this.updateDiagnostics({recoveryClockCheck: clockAdvanced ? 'advanced' : 'stalled',
+            recoveryBufferCheck: requiresBufferCheck ? (bufferQueued ? 'queued' : 'not-queued') : 'not-available',
+            recoveryClockAfter: context.currentTime});
+          if (context.state === 'running' && clockAdvanced && (!requiresBufferCheck || bufferQueued)) {
+            clearTimeout(timeout);
+            success();
+          } else if (context.state !== 'running') {
+            this.updateDiagnostics({recoveryFailure: 'context-not-running'});
+            fail();
+          } else {
+            setTimeout(checkOutput, 50);
+          }
+        };
+        checkOutput();
+      }, fail);
+    };
+
+    // On iOS, an interrupted output may remain marked running even though
+    // its audio clock is stopped. Re-arm the same context in the foreground
+    // and only resume after suspend has really completed.
+    if (!rearmOutput || context.state !== 'running') {
+      startResume();
+      return;
+    }
+    const active = () => !settled && !this.destroyed && attempt === this.recoveryAttempt &&
+      Audio.ctx === context && !this.hidden && !vm.paused;
+    const suspendFailed = (state) => {
+      if (!active()) return;
+      this.updateDiagnostics({foregroundSuspendState: state, recoveryFailure: 'foreground-suspend-' + state});
+      fail();
+    };
+    this.updateDiagnostics({foregroundSuspendState: 'requested'});
+    this.recoveryTimer = setTimeout(() => suspendFailed('timeout'), 400);
+    let request;
+    try { request = context.suspend(); } catch (error) { suspendFailed('rejected'); return; }
+    Promise.resolve(request).then(() => {
+      if (!active()) return;
+      if (context.state !== 'suspended') {
+        suspendFailed('not-suspended');
+        return;
+      }
+      clearTimeout(this.recoveryTimer);
+      this.updateDiagnostics({foregroundSuspendState: 'completed'});
+      startResume();
+    }, () => suspendFailed('rejected'));
   }
 
   finishRecovery(attempt, success) {
@@ -1029,7 +1005,6 @@ class Audio {
     this.recovering = false;
     if (success) {
       this.recoveryPending = false;
-      this.backgroundSuspended = false;
       this.updateDiagnostics({recoveryState: 'verified', recoveryFailure: 'none', recoveryClockAfter: Audio.ctx.currentTime});
       this.markRunning(false);
     } else {
@@ -1069,7 +1044,7 @@ function formatAudioDiagnostic() {
   return [
     `Audio diagnostics (${state.version || 'unknown'})`,
     `Recovery: ${state.recoveryState || 'unknown'}; mode: ${state.recoveryMode || 'none'}; failure: ${state.recoveryFailure || 'none'}`,
-    `Background suspend: ${state.backgroundSuspendState || 'none'} (${state.backgroundSuspendCount || 0})`,
+    `Foreground suspend: ${state.foregroundSuspendState || 'none'}`,
     `Foreground resumes: ${state.foregroundResumeCount || 0}; retry taps: ${state.manualRetryClicks || 0}`,
     `Last resume: ${state.resumeResult || 'unknown'}`,
     `Context: ${state.contextState || 'unknown'}; clock: ${typeof state.recoveryClockAfter === 'number' ? state.recoveryClockAfter.toFixed(3) : 'n/a'} s`,
@@ -1107,28 +1082,24 @@ if (typeof audioDiagnosticsEl !== 'undefined' && audioDiagnosticsEl) audioDiagno
   audioDiagnosticsEl.disabled = false;
 });
 
-function recoverAudioAfterPageResume() {
-  if (emulator && emulator.audio) {
-    emulator.audio.hidden = false;
-    emulator.audio.recoverFromPageResume();
+function noteAudioPageHidden() {
+  if (emulator && emulator.audio && !emulator.audio.hidden) {
+    emulator.audio.hidden = true;
+    emulator.audio.cancelRecovery();
   }
+}
+
+function recoverAudioAfterPageResume() {
+  if (document.visibilityState === 'hidden' || !emulator || !emulator.audio || !emulator.audio.hidden) return;
+  emulator.audio.hidden = false;
+  emulator.audio.recoverFromPageResume(false, true);
 }
 
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible') recoverAudioAfterPageResume();
-  else if (emulator && emulator.audio) {
-    emulator.audio.hidden = true;
-    emulator.audio.cancelRecovery();
-    emulator.audio.suspendForBackground();
-  }
+  else noteAudioPageHidden();
 });
-window.addEventListener('pagehide', () => {
-  if (emulator && emulator.audio) {
-    emulator.audio.hidden = true;
-    emulator.audio.cancelRecovery();
-    emulator.audio.suspendForBackground();
-  }
-});
+window.addEventListener('pagehide', noteAudioPageHidden);
 window.addEventListener('pageshow', recoverAudioAfterPageResume);
 
 class Video {
