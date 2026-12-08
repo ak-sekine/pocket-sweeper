@@ -16,6 +16,9 @@ def key(ps): return ";".join(f"{x},{y}" for x,y in sorted(ps,key=lambda p:(p[1],
 def canon(p):
  n=p["width"]
  return min(key([tf(x,n,k) for x in p["mines"]])+"|"+key([tf(x,n,k) for x in p["initially_open"]]) for k in range(8))
+def canon_mines(p):
+ n=p["width"]
+ return min(key([tf(x,n,k) for x in p["mines"]]) for k in range(8))
 def numbers(p):
  n=p["width"]; mines={tuple(x) for x in p["mines"]}; out={}
  for y in range(n):
@@ -140,6 +143,28 @@ def validate(ps):
   assert all(0<=x<n and 0<=y<n for x,y in mines|opened)
   expected={1,6} if p["difficulty"]=="expert" else ALLOWED[p["difficulty"]]
   assert set(p["required_rules"])==expected
+
+def infer_difficulty(p):
+ # Derive the tier from actual rule-bounded runs, never from the puzzle id.
+ for name in ("expert", "advanced", "intermediate", "beginner", "intro"):
+  allowed=ALLOWED[name]
+  if run(p,allowed)["status"]!="pass": continue
+  if name!="intro" and run(p,LOWER[name])["status"]!="stopped": continue
+  if name!="intro":
+   exclusions=sum(run(p,allowed-{rule})["status"]=="stopped" for rule in allowed)
+   if exclusions<2: continue
+  return name
+ return None
+
+def validate_production_deck(ps):
+ if len(ps)<15: raise AssertionError("production deck must retain the original 15 puzzles")
+ if len({canon(p) for p in ps}) != len(ps): raise AssertionError("symmetric duplicate")
+ if len({canon_mines(p) for p in ps}) != len(ps): raise AssertionError("mine-layout duplicate")
+ ranks=[infer_difficulty(p) for p in ps]
+ if any(x is None for x in ranks): raise AssertionError("unclassified puzzle")
+ expected=["intro"]*6+["beginner"]*6+["intermediate"]*6+["advanced"]*3+["expert"]*3
+ if ranks != expected[:len(ranks)]: raise AssertionError(f"difficulty order mismatch: {ranks}")
+ return ranks
 def main(path):
  d=json.loads(Path(path).read_text(encoding="utf-8"));ps=d["puzzles"];validate(ps);reports=[];ok=True
  for p in ps:

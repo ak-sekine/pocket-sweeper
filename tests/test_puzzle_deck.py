@@ -7,6 +7,7 @@ sys.path.insert(0, str(ROOT))
 
 from tools.generate_puzzles import MIN_SIMILARITY_DISTANCE, canonical, canonical_mines, symmetry_distance
 from tools.puzzle_tools import check_all, load_json, pack, unpack, validate_data
+from tools import puzzle_difficulty_pilot
 
 
 class PuzzleDeckTests(unittest.TestCase):
@@ -40,6 +41,20 @@ class PuzzleDeckTests(unittest.TestCase):
         blob = pack(self.puzzles)
         self.assertEqual(unpack(blob), self.data)
         self.assertEqual(pack(validate_data(unpack(blob))), blob)
+
+    def test_rule_derived_difficulty_order_and_negative_swap(self):
+        deck = []
+        for puzzle in self.puzzles:
+            item = dict(puzzle)
+            item["mine_count"] = len(item["mines"])
+            deck.append(item)
+        ranks = puzzle_difficulty_pilot.validate_production_deck(deck)
+        self.assertEqual(ranks, ["intro"] * 6 + ["beginner"] * 6 +
+                         ["intermediate"] * 6 + ["advanced"] * 3 + ["expert"] * 3)
+        swapped = list(deck)
+        swapped[0], swapped[6] = swapped[6], swapped[0]
+        with self.assertRaises(AssertionError):
+            puzzle_difficulty_pilot.validate_production_deck(swapped)
 
 
 if __name__ == "__main__":
