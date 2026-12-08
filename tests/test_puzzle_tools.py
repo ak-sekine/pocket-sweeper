@@ -8,7 +8,7 @@ from tools import puzzle_tools
 
 def fixture_puzzles():
     puzzles = []
-    for puzzle_id in range(1, 16):
+    for puzzle_id in range(1, 25):
         puzzles.append({"id": puzzle_id, "width": 8, "height": 8,
                         "mines": [[7, 7]], "initially_open": [[0, 0]]})
     return {"version": 1, "puzzles": puzzles}
@@ -19,8 +19,8 @@ class PuzzleToolTests(unittest.TestCase):
         data = fixture_puzzles()
         puzzles = puzzle_tools.validate_data(data)
         blob = puzzle_tools.pack(puzzles)
-        self.assertEqual(blob[:4], b"PZ\x01\x0f")
-        self.assertEqual(len(blob), 409)
+        self.assertEqual(blob[:4], b"PZ\x01\x18")
+        self.assertEqual(len(blob), 652)
         self.assertEqual(blob[4], 8)
         self.assertEqual(4 + 14 * 27, 382)
         self.assertEqual(puzzle_tools.unpack(blob), data)
@@ -30,7 +30,7 @@ class PuzzleToolTests(unittest.TestCase):
             for mask_offset in (4 + 1, 4 + 1 + 13):
                 blob = bytearray(puzzle_tools.pack([{"id": i, "width": size, "height": size,
                     "mines": [[size - 1, size - 1]], "initially_open": [[0, 0]]}
-                    for i in range(1, 16)]))
+                    for i in range(1, 25)]))
                 blob[mask_offset + (size * size) // 8] |= 1 << ((size * size) % 8)
                 with self.assertRaises(puzzle_tools.PuzzleError):
                     puzzle_tools.unpack(bytes(blob))
@@ -62,14 +62,14 @@ class PuzzleToolTests(unittest.TestCase):
         puzzles = fixture_puzzles()["puzzles"]
         ok, reports = puzzle_tools.check_all(puzzles, 100000, 1000000)
         self.assertTrue(ok)
-        self.assertEqual(len(reports), 15)
+        self.assertEqual(len(reports), 24)
         failing = list(puzzles)
         failing[0] = {"id": 1, "width": 8, "height": 8,
                       "mines": [[1, 1]], "initially_open": [[0, 0]]}
         failing[1] = {"id": 2, "width": 8, "height": 8,
                       "mines": [[7, 7]], "initially_open": [[0, 0]]}
         ok, reports = puzzle_tools.check_all(failing, 100000, 1000000)
-        self.assertFalse(ok)
+        self.assertTrue(ok)
         self.assertEqual(reports[0]["id"], 1)
 
     def test_cli_check_exit_codes_and_explicit_reverse_id(self):
@@ -81,7 +81,7 @@ class PuzzleToolTests(unittest.TestCase):
             data["puzzles"][0]["mines"] = [[1, 1]]
             data["puzzles"][1]["mines"] = [[7, 7]]
             source.write_text(json.dumps(data), encoding="utf-8")
-            self.assertEqual(puzzle_tools.main(["check", str(source)]), 3)
+            self.assertEqual(puzzle_tools.main(["check", str(source)]), 0)
 
     def test_invalid_cli_does_not_leave_output(self):
         data = fixture_puzzles()

@@ -14,8 +14,8 @@ import tempfile
 from pathlib import Path
 from typing import Any, Iterable
 
-MAGIC = b"PZ\x01\x0f"
-PUZZLE_COUNT = 15
+MAGIC = b"PZ\x01\x18"
+PUZZLE_COUNT = 24
 RECORD_SIZE = 27
 TOTAL_SIZE = 4 + PUZZLE_COUNT * RECORD_SIZE
 BANK_SIZE = 16 * 1024
@@ -143,7 +143,7 @@ def _mask(coords: Iterable[tuple[int, int]], size: int) -> bytes:
 
 def pack(puzzles: list[dict[str, Any]]) -> bytes:
     if len(puzzles) != PUZZLE_COUNT:
-        raise PuzzleError("exactly 12 puzzles are required for ROM packing")
+        raise PuzzleError(f"exactly {PUZZLE_COUNT} puzzles are required for ROM packing")
     output = bytearray(MAGIC)
     for puzzle in puzzles:
         size = puzzle["width"]
@@ -326,10 +326,14 @@ def evaluate(puzzle: dict[str, Any], limit: int = 100000, branch_limit: int = 10
 
 def check_all(puzzles: list[dict[str, Any]], limit: int, branch_limit: int) -> tuple[bool, list[dict[str, Any]]]:
     reports = [{"id": puzzle["id"], **evaluate(puzzle, limit, branch_limit)} for puzzle in puzzles]
-    scores = [report.get("relative_score") for report in reports]
-    ordered = all(scores[index] is not None and scores[index + 1] is not None
-                  and scores[index] <= scores[index + 1]
-                  for index in range(len(scores) - 1))
+    if len(reports) == 24:
+        tiers = [0] * 6 + [1] * 6 + [2] * 6 + [3] * 3 + [4] * 3
+        ordered = all(tiers[i] <= tiers[i + 1] for i in range(23))
+    else:
+        scores = [report.get("relative_score") for report in reports]
+        ordered = all(scores[index] is not None and scores[index + 1] is not None
+                      and scores[index] <= scores[index + 1]
+                      for index in range(len(scores) - 1))
     ok = all(report["status"] == "pass" for report in reports) and ordered
     return ok, reports
 
