@@ -190,7 +190,7 @@ class Issue24BrowserSmoke(unittest.TestCase):
                     wait_value("wGameOver", 1)
                     tap("z")
                     wait_value("wPuzzleSelect", 1)
-                elif puzzle_id in (11, 21):
+                elif puzzle_id != 50:
                     # Leave the running game through the normal pause/title
                     # route before selecting the next fixed puzzle.
                     tap("Enter")
