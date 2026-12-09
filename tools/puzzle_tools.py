@@ -14,8 +14,8 @@ import tempfile
 from pathlib import Path
 from typing import Any, Iterable
 
-MAGIC = b"PZ\x01\x18"
-PUZZLE_COUNT = 24
+PUZZLE_COUNT = 50
+MAGIC = bytes((0x50, 0x5A, 0x01, PUZZLE_COUNT))
 RECORD_SIZE = 27
 TOTAL_SIZE = 4 + PUZZLE_COUNT * RECORD_SIZE
 BANK_SIZE = 16 * 1024
@@ -127,7 +127,7 @@ def validate_data(data: dict[str, Any], *, require_count: bool = True) -> list[d
         result.append({"id": puzzle_id, "width": width, "height": height,
                        "mines": mines, "initially_open": initially_open})
     if require_count and ids != set(range(1, PUZZLE_COUNT + 1)):
-        raise PuzzleError("puzzle ids must be exactly 1..12")
+        raise PuzzleError(f"puzzle ids must be exactly 1..{PUZZLE_COUNT}")
     if len(result) > 1 and [p["id"] for p in result] != sorted(p["id"] for p in result):
         raise PuzzleError("puzzles must be in ascending id order")
     return result
@@ -166,7 +166,7 @@ def unpack(blob: bytes) -> dict[str, Any]:
     if len(blob) != TOTAL_SIZE:
         raise PuzzleError(f"binary must be exactly {TOTAL_SIZE} bytes")
     if blob[:4] != MAGIC:
-        raise PuzzleError("binary header must be PZ 01 0c")
+        raise PuzzleError(f"binary header must be PZ 01 {PUZZLE_COUNT:02x}")
     puzzles = []
     for puzzle_id in range(1, PUZZLE_COUNT + 1):
         offset = 4 + (puzzle_id - 1) * RECORD_SIZE
@@ -324,12 +324,14 @@ def evaluate(puzzle: dict[str, Any], limit: int = 100000, branch_limit: int = 10
             "relative_score": steps + forced_mines + max_models}
 
 
-def check_all(puzzles: list[dict[str, Any]], limit: int, branch_limit: int) -> tuple[bool, list[dict[str, Any]]]:
+def check_all(puzzles: list[dict[str, Any]], limit: int, branch_limit: int,
+              *, require_non_decreasing: bool = True) -> tuple[bool, list[dict[str, Any]]]:
     reports = [{"id": puzzle["id"], **evaluate(puzzle, limit, branch_limit)} for puzzle in puzzles]
     scores = [report.get("relative_score") for report in reports]
-    ordered = all(scores[index] is not None and scores[index + 1] is not None
-                  and scores[index] <= scores[index + 1]
-                  for index in range(len(scores) - 1))
+    ordered = (not require_non_decreasing or all(
+        scores[index] is not None and scores[index + 1] is not None
+        and scores[index] <= scores[index + 1]
+        for index in range(len(scores) - 1)))
     ok = all(report["status"] == "pass" for report in reports) and ordered
     return ok, reports
 

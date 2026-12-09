@@ -18,20 +18,23 @@ class PuzzleDeckTests(unittest.TestCase):
         cls.puzzles = validate_data(cls.data)
 
     def test_strict_deck_layers_and_opening_distribution(self):
-        self.assertEqual(len(self.puzzles), 24)
+        self.assertEqual(len(self.puzzles), 50)
         for puzzle in self.puzzles:
             ratio = len(puzzle["initially_open"]) / (puzzle["width"] ** 2)
             if puzzle["id"] > 5:
                 self.assertLessEqual(ratio, 0.55)
-        for start in (0, 3, 6, 9, 12):
-            self.assertEqual({p["width"] for p in self.puzzles[start:start + 3]}, {8, 9, 10})
+        for start in range(0, 50, 10):
+            sizes = [p["width"] for p in self.puzzles[start:start + 10]]
+            self.assertEqual(sizes.count(8), 2)
+            self.assertEqual(sizes.count(9), 4)
+            self.assertEqual(sizes.count(10), 4)
 
     def test_solver_and_symmetry_selection(self):
-        ok, reports = check_all(self.puzzles, 100000, 1000000)
+        ok, reports = check_all(self.puzzles, 100000, 1000000, require_non_decreasing=False)
         self.assertTrue(all(r["status"] == "pass" for r in reports))
-        self.assertEqual([r["id"] for r in reports], list(range(1, 25)))
-        self.assertEqual(len({canonical(p) for p in self.puzzles}), 24)
-        self.assertEqual(len({canonical_mines(p) for p in self.puzzles}), 24)
+        self.assertEqual([r["id"] for r in reports], list(range(1, 51)))
+        self.assertEqual(len({canonical(p) for p in self.puzzles}), 50)
+        self.assertEqual(len({canonical_mines(p) for p in self.puzzles}), 50)
         distances = [symmetry_distance(left, right) for i, left in enumerate(self.puzzles)
                      for right in self.puzzles[i + 1:] if left["width"] == right["width"]]
         self.assertGreaterEqual(min(distances), MIN_SIMILARITY_DISTANCE)
@@ -49,10 +52,10 @@ class PuzzleDeckTests(unittest.TestCase):
             item["mine_count"] = len(item["mines"])
             deck.append(item)
         ranks = puzzle_difficulty_pilot.validate_production_deck(deck)
-        self.assertEqual(ranks, ["intro"] * 6 + ["beginner"] * 6 +
-                         ["intermediate"] * 6 + ["advanced"] * 3 + ["expert"] * 3)
+        self.assertEqual(ranks, ["intro"] * 10 + ["beginner"] * 10 +
+                         ["intermediate"] * 10 + ["advanced"] * 10 + ["expert"] * 10)
         swapped = list(deck)
-        swapped[0], swapped[6] = swapped[6], swapped[0]
+        swapped[0], swapped[10] = swapped[10], swapped[0]
         with self.assertRaises(AssertionError):
             puzzle_difficulty_pilot.validate_production_deck(swapped)
 

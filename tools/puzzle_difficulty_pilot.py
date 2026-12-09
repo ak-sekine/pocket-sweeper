@@ -157,13 +157,17 @@ def infer_difficulty(p):
  return None
 
 def validate_production_deck(ps):
- if len(ps)<15: raise AssertionError("production deck must retain the original 15 puzzles")
+ if len(ps)!=50: raise AssertionError("production deck must contain exactly 50 puzzles")
  if len({canon(p) for p in ps}) != len(ps): raise AssertionError("symmetric duplicate")
  if len({canon_mines(p) for p in ps}) != len(ps): raise AssertionError("mine-layout duplicate")
  ranks=[infer_difficulty(p) for p in ps]
  if any(x is None for x in ranks): raise AssertionError("unclassified puzzle")
- expected=["intro"]*6+["beginner"]*6+["intermediate"]*6+["advanced"]*3+["expert"]*3
+ expected=["intro"]*10+["beginner"]*10+["intermediate"]*10+["advanced"]*10+["expert"]*10
  if ranks != expected[:len(ranks)]: raise AssertionError(f"difficulty order mismatch: {ranks}")
+ for start in range(0, 50, 10):
+  sizes=[p["width"] for p in ps[start:start+10]]
+  if sizes.count(8)!=2 or sizes.count(9)!=4 or sizes.count(10)!=4:
+   raise AssertionError(f"tier {start//10}: expected 2 small, 4 medium, 4 large; got {sizes}")
  return ranks
 def main(path):
  d=json.loads(Path(path).read_text(encoding="utf-8"));ps=d["puzzles"];validate(ps);reports=[];ok=True

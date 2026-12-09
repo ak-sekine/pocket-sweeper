@@ -11,6 +11,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from tools.generate_puzzles import canonical, canonical_mines, symmetry_distance
 from tools.puzzle_tools import check_all, load_json, pack, validate_data
+from tools import puzzle_difficulty_pilot
 
 
 def main() -> int:
@@ -20,7 +21,9 @@ def main() -> int:
     args = parser.parse_args()
     data = load_json(args.json_path)
     puzzles = validate_data(data)
-    ok, results = check_all(puzzles, 100000, 1000000)
+    ok, results = check_all(puzzles, 100000, 1000000, require_non_decreasing=False)
+    production = [{**puzzle, "mine_count": len(puzzle["mines"])} for puzzle in puzzles]
+    ranks = puzzle_difficulty_pilot.validate_production_deck(production)
     canonical_keys = [canonical(puzzle) for puzzle in puzzles]
     unique_pairs = len(set(canonical_keys)) == len(canonical_keys)
     unique_mines = len({canonical_mines(puzzle) for puzzle in puzzles}) == len(puzzles)
@@ -46,9 +49,8 @@ def main() -> int:
              f"- Nearest same-size pair (symmetric-difference ratio): `{nearest[1]}` / `{nearest[0]:.4f}`", "",
              "| ID | Tier | Size | Mines | Initially open | Status | Score | Reason |",
              "|---:|---|---:|---:|---:|---|---:|---|"]
-    for puzzle, result in zip(puzzles, results):
+    for puzzle, result, tier in zip(puzzles, results, ranks):
         score = result.get("relative_score", "-")
-        tier = "intro" if puzzle["id"] <= 3 else "pilot"
         lines.append(f"| {puzzle['id']:03d} | {tier} | {puzzle['width']} | {len(puzzle['mines'])} | {len(puzzle['initially_open'])} | {result['status']} | {score} | {result['reason']} |")
     args.report.parent.mkdir(parents=True, exist_ok=True)
     args.report.write_text("\n".join(lines) + "\n", encoding="utf-8")

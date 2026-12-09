@@ -1,7 +1,7 @@
 INCLUDE "hardware.inc"
 INCLUDE "graphics.inc"
 
-DEF PUZZLE_COUNT EQU 24
+DEF PUZZLE_COUNT EQU 50
 
 SECTION "Graphics", ROM0
 
