@@ -58,6 +58,163 @@ Graphics_DrawTitleScreen::
 Graphics_UpdateTitleCursor::
     jp DrawTitleCursorUpdate
 
+; Rebuild the title in the hidden map after leaving HOW TO PLAY.
+Graphics_StageTitleFromHowTo::
+    ld a, [wGameTitleFromHowToStageRow]
+    and a
+    jr nz, .stage
+    ldh a, [rLCDC]
+    and LCDCF_BG9C00
+    jr z, .targetAlt
+    ld a, 1
+    ld [wGameTitleFromHowToTargetMain], a
+    ld [wGameHowToTargetMain], a
+    jr .stage
+.targetAlt:
+    xor a
+    ld [wGameTitleFromHowToTargetMain], a
+    ld [wGameHowToTargetMain], a
+.stage:
+    ld a, [wGameTitleFromHowToStageRow]
+    cp 18
+    jr nc, .draw
+    ld l, a
+    ld h, 0
+    rept 5
+        add hl, hl
+    endr
+    ld a, [wGameTitleFromHowToTargetMain]
+    and a
+    jr nz, .clearMain
+    ld de, BG_MAP_ALT
+    jr .clearRow
+.clearMain:
+    ld de, BG_MAP
+.clearRow:
+    add hl, de
+    ld a, TILE_BLANK
+    ld c, BG_MAP_WIDTH
+.clear:
+    ld [hli], a
+    dec c
+    jr nz, .clear
+    jr .advance
+.draw:
+    cp 18
+    jr z, .logo01
+    cp 19
+    jr z, .logo23
+    cp 20
+    jr z, .logo45
+    cp 21
+    jr z, .menu
+    cp 22
+    jr z, .copyright
+    jr .finish
+.logo01:
+    ld hl, TitleMap
+    ld b, 2
+    jr .logoAddress
+.logo23:
+    ld hl, TitleMap + 2 * TITLE_LOGO_WIDTH
+    ld b, 2
+    jr .logoAddress
+.logo45:
+    ld hl, TitleMap + 4 * TITLE_LOGO_WIDTH
+    ld b, 2
+.logoAddress:
+.logoBase:
+    ld a, [wGameTitleFromHowToTargetMain]
+    and a
+    jr nz, .logoMain
+    ld de, BG_MAP_ALT + TITLE_LOGO_BG_Y * BG_MAP_WIDTH + TITLE_LOGO_BG_X
+    jr .logoDraw
+.logoMain:
+    ld de, BG_MAP + TITLE_LOGO_BG_Y * BG_MAP_WIDTH + TITLE_LOGO_BG_X
+.logoDraw:
+    call DrawTitleLogoRows
+    jr .advance
+.menu:
+    ld hl, RandomModeText
+    ld b, TITLE_MENU_START_Y
+    ld c, TITLE_MENU_TEXT_X
+    call DrawHelpLineAtTarget
+    ld hl, PuzzleModeMenuText
+    ld b, TITLE_MENU_PUZZLE_Y
+    ld c, TITLE_MENU_TEXT_X
+    call DrawHelpLineAtTarget
+    ld hl, HowToPlayMenuText
+    ld b, TITLE_MENU_HOW_TO_Y
+    ld c, TITLE_MENU_TEXT_X
+    call DrawHelpLineAtTarget
+    call DrawTargetTitleCursor
+    jr .advance
+.copyright:
+    ld hl, CopyrightText
+    ld b, TITLE_COPYRIGHT_Y
+    ld c, TITLE_COPYRIGHT_X
+    call DrawHelpLineAtTarget
+    jr .advance
+.advance:
+    ld a, [wGameTitleFromHowToStageRow]
+    inc a
+    ld [wGameTitleFromHowToStageRow], a
+    ret
+.finish:
+    call ClearOAM
+    ld a, [wGameTitleFromHowToTargetMain]
+    and a
+    jr z, .showAlt
+    ldh a, [rLCDC]
+    and ~LCDCF_BG9C00
+    ldh [rLCDC], a
+    jr .done
+.showAlt:
+    ldh a, [rLCDC]
+    or LCDCF_BG9C00
+    ldh [rLCDC], a
+.done:
+    ld a, TITLE_STAGE_DONE
+    ld [wGameTitleFromHowToStageRow], a
+    ret
+
+DrawTargetTitleCursor:
+    ld a, [wGameTitleSelection]
+    and a
+    jr z, .start
+    cp 1
+    jr z, .puzzle
+    ld b, TITLE_MENU_HOW_TO_Y
+    jr .address
+.puzzle:
+    ld b, TITLE_MENU_PUZZLE_Y
+    jr .address
+.start:
+    ld b, TITLE_MENU_START_Y
+.address:
+    ld c, TITLE_MENU_CURSOR_X
+    ld a, [wGameHowToTargetMain]
+    and a
+    jr nz, .main
+    ld hl, BG_MAP_ALT
+    jr .base
+.main:
+    ld hl, BG_MAP
+.base:
+    ld a, b
+    ld d, 0
+    ld e, a
+    rept 5
+        add hl, hl
+    endr
+    add hl, de
+    ld e, c
+    ld d, 0
+    add hl, de
+    ld a, TILE_BLACK_RIGHT_TRIANGLE
+    ld [hl], a
+    ret
+
 ; Build HOW TO PLAY in the map that is not currently displayed. One clear
 ; row or one text line is written per call, keeping each frame within the
 ; same budget as the other staged title screens.

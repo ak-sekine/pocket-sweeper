@@ -73,6 +73,16 @@ class HowToPlayTests(unittest.TestCase):
         self.assertIn("call DrawHelpLineAtTarget", stage)
         self.assertNotIn("call DisableLCD", stage)
 
+    def test_help_return_rebuilds_title_in_hidden_map(self):
+        stage = self.graphics.split("Graphics_StageTitleFromHowTo::", 1)[1].split("Graphics_StageHowToPlay::", 1)[0]
+        self.assertIn("wGameTitleFromHowToStageRow", stage)
+        self.assertIn("DrawTitleLogoRows", stage)
+        self.assertIn("DrawTargetTitleCursor", stage)
+        self.assertIn("and ~LCDCF_BG9C00", stage)
+        returned = self.game.split("Game_ReturnToTitleFromHowToPlay:", 1)[1].split("Game_ApplyCurrentDifficultySettings:", 1)[0]
+        self.assertIn("ld [wGameTitleFromHowToStageRow], a", returned)
+        self.assertIn("ld [wGameTitleDrawPending], a", returned)
+
     def test_help_pages_have_separate_state_and_dedicated_japanese_asset(self):
         self.assertIn("wGameHowToPage", self.game)
         self.assertIn("ld [wGameHowToPage], a", self.game)

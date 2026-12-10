@@ -55,6 +55,14 @@ class Issue51HowToPlayBrowserSmoke(unittest.TestCase):
                 values = line.split("db ", 1)[1].split(", $FF", 1)[0].split(", ")
                 return [14 if value == "TILE_BLANK" else int(value) for value in values]
 
+            def check_title():
+                title_map = 0x9C00 if read(0xFF40) & 8 else 0x9800
+                title_tiles = list((Path(__file__).parents[1] / "obj" / "title_map.bin").read_bytes())
+                for row in range(6):
+                    vram(title_map + (row + 1) * 32, title_tiles[row * 20:(row + 1) * 20])
+                vram(title_map + 12 * 32 + 5, [47, 52, 57, 57, 43, 36, 14, 44, 46, 35, 36])
+                vram(title_map + 10 * 32 + 2, [7])
+
             def check_page(prefix, layout):
                 for number, (row, column) in enumerate(layout, 1):
                     vram(help + row * 32 + column, generated(f"{prefix}Line{number}"))
@@ -74,11 +82,24 @@ class Issue51HowToPlayBrowserSmoke(unittest.TestCase):
             wait_value("wGameHowToStageRow", 255)
             help = 0x9C00 if read(0xFF40) & 8 else 0x9800
             check_page("HelpPage2", [(1, 2), (3, 7), (5, 0), (7, 2), (9, 0), (11, 2), (16, 1), (17, 1)])
+            tap("z")
+            wait_value("wGameHowToPlay", 0)
+            wait_value("wGameTitleFromHowToStageRow", 255)
+            wait_value("wGameTitle", 1)
+            check_title()
+            tap("ArrowDown"); tap("ArrowDown"); tap("x")
+            wait_value("wGameHowToPlay", 1)
+            wait_value("wGameHowToStageRow", 255)
             tap("ArrowRight")
             wait_value("wGameHowToPage", 3)
             wait_value("wGameHowToStageRow", 255)
             help = 0x9C00 if read(0xFF40) & 8 else 0x9800
             check_page("HelpPage3", [(1, 2), (3, 7), (5, 3), (7, 3), (9, 3), (11, 2), (16, 1), (17, 1)])
+            tap("z")
+            wait_value("wGameHowToPlay", 0)
+            wait_value("wGameTitleFromHowToStageRow", 255)
+            wait_value("wGameTitle", 1)
+            check_title()
             tap("ArrowRight")
             wait_value("wGameHowToPage", 3)
             tap("ArrowLeft"); tap("ArrowLeft")
@@ -92,6 +113,20 @@ class Issue51HowToPlayBrowserSmoke(unittest.TestCase):
             wait_value("wGameHowToStageRow", 255)
             help = 0x9C00 if read(0xFF40) & 8 else 0x9800
             vram(help + 4 * 32 + 1, generated("HelpPage1Line3"))
+            tap("x")
+            wait_value("wGameTitle", 0)
+            wait_value("wGamePlayfieldStageRow", 255)
+            tap("Enter")
+            wait_value("wGamePaused", 1)
+            tap("ArrowDown"); tap("ArrowDown"); tap("x")
+            wait_value("wGameTitle", 1)
+            wait_value("wGameTitleStageRow", 255)
+            check_title()
+            tap("ArrowDown"); tap("ArrowDown"); tap("x")
+            wait_value("wGameHowToPlay", 1)
+            wait_value("wGameHowToStageRow", 255)
+            help = 0x9C00 if read(0xFF40) & 8 else 0x9800
+            check_page("HelpPage1", [(1, 2), (3, 1), (4, 1), (5, 1), (7, 1), (8, 1), (9, 1), (10, 1), (11, 1), (16, 1), (17, 1)])
             browser.close()
 
 

@@ -170,6 +170,10 @@ wGameHowToStageRow::
     ds 1
 wGameHowToTargetMain::
     ds 1
+wGameTitleFromHowToStageRow::
+    ds 1
+wGameTitleFromHowToTargetMain::
+    ds 1
 wPuzzleMode::
     ds 1
 wPuzzleSelect::
@@ -217,6 +221,7 @@ Game_InitTitle::
     ld a, TITLE_STAGE_DONE
     ld [wGameTitleReturnStageRow], a
     ld [wGameHowToStageRow], a
+    ld [wGameTitleFromHowToStageRow], a
     xor a
     ld [wGameDifficultyCursorDrawPending], a
     ld [wGamePauseDrawPending], a
@@ -246,6 +251,7 @@ Game_InitTitle::
     ld [wGameHowToPlay], a
     ld a, TITLE_STAGE_DONE
     ld [wGameHowToStageRow], a
+    ld [wGameTitleFromHowToStageRow], a
     xor a
     ld [wPuzzleMode], a
     ld [wPuzzleSelect], a
@@ -345,6 +351,12 @@ Game_UpdateDisplay::
     ret
 
 .checkTitleDraw:
+    ld a, [wGameTitleFromHowToStageRow]
+    cp TITLE_STAGE_DONE
+    jr z, .checkHowToStage
+    jp Graphics_StageTitleFromHowTo
+
+.checkHowToStage:
     ld a, [wGameHowToStageRow]
     cp TITLE_STAGE_DONE
     jr z, .checkPuzzleSelect
@@ -1584,11 +1596,13 @@ Game_ReturnToTitleFromHowToPlay:
     ; marker before drawing Game_InitTitle's default RANDOM MODE marker.
     ld a, TITLE_SELECTION_HOW_TO
     ld [wGamePreviousTitleSelection], a
-    ld a, 1
+    xor a
     ld [wGameTitleDrawPending], a
     ld [wGameTitleMapSwitchPending], a
     ld a, TITLE_STAGE_DONE
     ld [wGameHowToStageRow], a
+    xor a
+    ld [wGameTitleFromHowToStageRow], a
     ret
 
 Game_ApplyCurrentDifficultySettings:
