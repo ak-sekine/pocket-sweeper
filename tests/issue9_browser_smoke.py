@@ -195,6 +195,7 @@ class Issue9BrowserSmoke(unittest.TestCase):
             if page.evaluate("window.__pocketSweeperStartup.state") == "waiting-for-user":
                 page.locator("#mainCanvas").click(position={"x": 80, "y": 72})
                 page.wait_for_function("window.__pocketSweeperStartup.state === 'started'")
+            page.wait_for_function("document.querySelector('#mainCanvas').toDataURL().length > 1000")
 
             def read(a):
                 return page.evaluate("(a) => { const e=window.eval('emulator'); return e.module._emulator_read_mem(e.e,a)&255; }", a)
