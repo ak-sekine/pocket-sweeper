@@ -62,6 +62,9 @@ Graphics_DrawHowToPlayScreen::
     call DrawJapaneseHelpPage
     call ClearOAM
     call EnableLCD
+    ldh a, [rLCDC]
+    or LCDCF_BG9C00
+    ldh [rLCDC], a
     ret
 
 DrawJapaneseHelpPage:
@@ -638,7 +641,7 @@ LoadGameTiles:
     ld bc, FONT_UI_TILE_COUNT * TILE_BYTES
     call CopyBytes
 
-    ld hl, FontTiles + 65 * TILE_BYTES
+    ld hl, HelpFontTiles
     ld de, $8000 + TILE_JP_HIRAGANA * TILE_BYTES
     ld bc, 46 * TILE_BYTES
     call CopyBytes
@@ -1460,6 +1463,9 @@ TilesEnd:
 
 FontTiles:
     INCBIN "obj/font.2bpp"
+
+HelpFontTiles:
+    INCBIN "obj/help_font.2bpp"
 
 CursorTiles:
     INCBIN "obj/cursor.2bpp"

@@ -17,7 +17,7 @@ ROM := $(BUILD_DIR)/$(PROJECT).gb
 MAP := $(OBJ_DIR)/$(PROJECT).map
 SYM := $(OBJ_DIR)/$(PROJECT).sym
 
-GRAPHICS := $(OBJ_DIR)/tiles.2bpp $(OBJ_DIR)/cursor.2bpp $(OBJ_DIR)/font.2bpp
+GRAPHICS := $(OBJ_DIR)/tiles.2bpp $(OBJ_DIR)/cursor.2bpp $(OBJ_DIR)/font.2bpp $(OBJ_DIR)/help_font.2bpp
 TITLE_TILES_PNG := $(OBJ_DIR)/title_tiles.png
 TITLE_MAP := $(OBJ_DIR)/title_map.bin
 TITLE_CONVERT_STAMP := $(OBJ_DIR)/title.stamp
@@ -76,6 +76,12 @@ $(OBJ_DIR)/game.o: $(INCLUDE_DIR)/graphics.inc $(INCLUDE_DIR)/input.inc
 
 $(OBJ_DIR)/font.2bpp: assets/font.png | $(OBJ_DIR)
 	$(RGBGFX) -c "$(RGBGFX_BG_COLORS)" -L 0,0:16,3 -o $@ $<
+
+$(OBJ_DIR)/help_font.png: assets/font.png tools/generate_help_font.py | $(OBJ_DIR)
+	$(PYTHON) tools/generate_help_font.py
+
+$(OBJ_DIR)/help_font.2bpp: $(OBJ_DIR)/help_font.png | $(OBJ_DIR)
+	$(RGBGFX) -c "$(RGBGFX_BG_COLORS)" -o $@ $<
 
 $(OBJ_DIR)/tiles.2bpp: assets/tiles.png | $(OBJ_DIR)
 	$(RGBGFX) -c "$(RGBGFX_BG_COLORS)" -o $@ $<

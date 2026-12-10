@@ -66,6 +66,19 @@ class HowToPlayTests(unittest.TestCase):
         self.assertIn("or LCDCF_BG9C00", self.graphics)
         self.assertIn("and ~LCDCF_BG9C00", self.graphics)
 
+    def test_help_pages_have_separate_state_and_dedicated_japanese_asset(self):
+        self.assertIn("wGameHowToPage", self.game)
+        self.assertIn("ld [wGameHowToPage], a", self.game)
+        self.assertIn("ld a, [wJoyPressed]", self.game)
+        self.assertIn("and PAD_LEFT | PAD_RIGHT", self.game)
+        self.assertNotIn("ld a, [wGameHowToPlay]\n    and PAD_LEFT", self.game)
+        self.assertIn("HelpFontTiles", self.graphics)
+        self.assertIn('INCBIN "obj/help_font.2bpp"', self.graphics)
+        self.assertIn("generate_help_font.py", (ROOT / "Makefile").read_text())
+        self.assertIn("JapaneseHelpRandom", self.graphics)
+        self.assertIn("JapaneseHelpRules", self.graphics)
+        self.assertIn("JapaneseHelpControls", self.graphics)
+
 
 if __name__ == "__main__":
     unittest.main()

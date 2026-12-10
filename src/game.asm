@@ -585,8 +585,6 @@ Game_HandleInput::
     ld a, [wJoyPressed]
     and PAD_LEFT | PAD_RIGHT
     ret z
-    ld b, a
-    ld a, [wGameHowToPlay]
     and PAD_LEFT
     jr z, .howToRight
     ld a, [wGameHowToPage]
@@ -600,7 +598,6 @@ Game_HandleInput::
     ret z
     inc a
 .howToPageChanged:
-    ld [wGameHowToPlay], a
     ld [wGameHowToPage], a
     ld a, 1
     ld [wGameTitleDrawPending], a
@@ -1559,6 +1556,7 @@ Game_EnterHowToPlay:
     inc a
     ld [wGameTitle], a
     ld [wGameHowToPlay], a
+    ld [wGameHowToPage], a
     ld a, 1
     ld [wGameTitleDrawPending], a
     ret
