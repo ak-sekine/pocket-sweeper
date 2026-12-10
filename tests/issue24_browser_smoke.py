@@ -122,6 +122,13 @@ class Issue24BrowserSmoke(unittest.TestCase):
             tap("ArrowDown")
             tap("x")
             wait_value("wGameHowToPlay", 1)
+            help_map = 0x9C00
+            wait_vram_values(help_map + 2 * 32 + 1, [49, 32, 45, 35, 46, 44, 14, 44, 46, 35, 36])
+            wait_vram_values(help_map + 3 * 32 + 1, [45, 36, 54, 14, 33, 46, 32, 49, 35, 14, 36, 32, 34, 39, 14, 38, 32, 44, 36])
+            wait_vram_values(help_map + 5 * 32 + 1, [47, 52, 57, 57, 43, 36, 14, 44, 46, 35, 36])
+            wait_vram_values(help_map + 8 * 32 + 1, [34, 39, 46, 46, 50, 14, 32, 14, 45, 52, 44, 33, 36, 49])
+            wait_vram_values(help_map + 10 * 32 + 1, [50, 32, 44, 36, 14, 33, 46, 32, 49, 35, 14, 32, 43, 54, 32, 56, 50])
+            wait_vram_values(help_map + 15 * 32 + 1, [45, 46, 14, 38, 52, 36, 50, 50, 40, 45, 38, 14, 45, 36, 36, 35, 36, 35])
             tap("z")
             wait_value("wGameTitle", 1)
             wait_value("wGameTitleSelection", 0)
@@ -251,6 +258,20 @@ class Issue24BrowserSmoke(unittest.TestCase):
                     tap("x")
                     wait_value("wPuzzleSelect", 1)
                     wait_value("wPuzzleSelectStageRow", 255)
+            # Also exercise the post-play route: pause, return to title, then
+            # enter HOW TO PLAY and verify the same mode explanation.
+            tap("Enter")
+            wait_value("wGamePaused", 1)
+            wait_value("wGamePauseStageRow", 255)
+            tap("ArrowDown")
+            tap("ArrowDown")
+            tap("x")
+            wait_value("wGameTitleStageRow", 255)
+            tap("ArrowDown")
+            tap("ArrowDown")
+            tap("x")
+            wait_value("wGameHowToPlay", 1)
+            wait_vram_values(help_map + 5 * 32 + 1, [47, 52, 57, 57, 43, 36, 14, 44, 46, 35, 36])
             browser.close()
 
 
