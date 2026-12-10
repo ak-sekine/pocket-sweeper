@@ -575,10 +575,31 @@ Game_HandleInput::
 
     ld a, [wJoyPressed]
     and PAD_B
-    ret z
+    jr z, .checkHowToPage
     ld a, SFX_CANCEL
     call Sound_PlaySfx
     jp Game_ReturnToTitleFromHowToPlay
+.checkHowToPage:
+    ld a, [wJoyPressed]
+    and PAD_LEFT | PAD_RIGHT
+    ret z
+    ld b, a
+    ld a, [wGameHowToPlay]
+    and PAD_LEFT
+    jr z, .howToRight
+    cp 1
+    ret z
+    dec a
+    jr .howToPageChanged
+.howToRight:
+    cp 3
+    ret z
+    inc a
+.howToPageChanged:
+    ld [wGameHowToPlay], a
+    ld a, 1
+    ld [wGameTitleDrawPending], a
+    ret
 
 .checkPuzzleSelect:
     ld a, [wPuzzleSelect]
