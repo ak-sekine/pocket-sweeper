@@ -90,7 +90,7 @@ class Issue24BrowserSmoke(unittest.TestCase):
                 return page.wait_for_function("""(p) => {
                     const e = window.eval('emulator');
                     const read = a => e.module._emulator_read_mem(e.e, a) & 255;
-                    if ((read(0xff41) & 3) === 3) return false;
+                    if ((read(0xff41) & 3) !== 1) return false;
                     if (read(p.head) !== read(p.tail)) return false;
                     const base = (read(0xff40) & 8) ? 0x9c00 : 0x9800;
                     const x = read(p.bgx), y = read(p.bgy);
