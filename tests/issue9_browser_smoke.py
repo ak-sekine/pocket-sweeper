@@ -228,7 +228,7 @@ class Issue9BrowserSmoke(unittest.TestCase):
 
             wait_value("wGameTitleStageRow", 255)
             wait_value("wGameTitleSelection", 0)
-            tap("x")
+            tap("Enter")
             wait_value("wGameDifficultySelect", 1)
             wait_value("wGameDifficultyStageRow", 18)
             tap("x")
