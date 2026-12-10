@@ -125,7 +125,7 @@ class Issue24BrowserSmoke(unittest.TestCase):
             help_map = 0x9C00
             wait_vram_values(help_map + 1 * 32 + 2, [138, 139, 140, 14, 142, 139, 14, 143, 144, 145, 146, 14, 147, 148, 149])
             wait_vram_values(help_map + 4 * 32 + 1, [155, 156, 157, 158, 159, 14, 160, 161, 162, 163, 164])
-            wait_vram_values(help_map + 7 * 32 + 1, [173, 156, 174, 168, 159, 14, 160, 161, 162, 163, 164])
+            wait_vram_values(help_map + 9 * 32 + 1, [175, 155, 176, 173, 156, 174, 168, 169, 14, 175, 155, 176, 169, 157, 166])
             tap("z")
             wait_value("wGameTitle", 1)
             wait_value("wGameTitleSelection", 0)
