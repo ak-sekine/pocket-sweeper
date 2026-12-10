@@ -166,6 +166,10 @@ wGameHowToPlay::
     ds 1
 wGameHowToPage::
     ds 1
+wGameHowToStageRow::
+    ds 1
+wGameHowToTargetMain::
+    ds 1
 wPuzzleMode::
     ds 1
 wPuzzleSelect::
@@ -212,6 +216,7 @@ Game_InitTitle::
     ld [wGameTitleStageRow], a
     ld a, TITLE_STAGE_DONE
     ld [wGameTitleReturnStageRow], a
+    ld [wGameHowToStageRow], a
     xor a
     ld [wGameDifficultyCursorDrawPending], a
     ld [wGamePauseDrawPending], a
@@ -239,6 +244,9 @@ Game_InitTitle::
     ld [wGameTitleSelection], a
     ld [wGamePreviousTitleSelection], a
     ld [wGameHowToPlay], a
+    ld a, TITLE_STAGE_DONE
+    ld [wGameHowToStageRow], a
+    xor a
     ld [wPuzzleMode], a
     ld [wPuzzleSelect], a
     ld [wPuzzleSelectDrawPending], a
@@ -337,6 +345,12 @@ Game_UpdateDisplay::
     ret
 
 .checkTitleDraw:
+    ld a, [wGameHowToStageRow]
+    cp TITLE_STAGE_DONE
+    jr z, .checkPuzzleSelect
+    jp Graphics_StageHowToPlay
+
+.checkPuzzleSelect:
     ld a, [wPuzzleSelect]
     and a
     jr z, .checkTitleDrawPending
@@ -360,7 +374,7 @@ Game_UpdateDisplay::
     ld [wGameTitleDrawPending], a
     ld a, [wGameHowToPlay]
     and a
-    jp nz, Graphics_DrawHowToPlayScreen
+    ret nz
     ld a, [wGameTitleMapSwitchPending]
     and a
     jr z, .drawTitleFull
@@ -571,6 +585,9 @@ Game_HandleInput::
     ld a, [wGameDifficultyStageRow]
     cp DIFFICULTY_STAGE_DONE
     ret nz
+    ld a, [wGameHowToStageRow]
+    cp TITLE_STAGE_DONE
+    ret nz
     ld a, [wGameHowToPlay]
     and a
     jr z, .checkPuzzleSelect
@@ -599,8 +616,8 @@ Game_HandleInput::
     inc a
 .howToPageChanged:
     ld [wGameHowToPage], a
-    ld a, 1
-    ld [wGameTitleDrawPending], a
+    xor a
+    ld [wGameHowToStageRow], a
     ret
 
 .checkPuzzleSelect:
@@ -1557,8 +1574,8 @@ Game_EnterHowToPlay:
     ld [wGameTitle], a
     ld [wGameHowToPlay], a
     ld [wGameHowToPage], a
-    ld a, 1
-    ld [wGameTitleDrawPending], a
+    xor a
+    ld [wGameHowToStageRow], a
     ret
 
 Game_ReturnToTitleFromHowToPlay:
@@ -1570,6 +1587,8 @@ Game_ReturnToTitleFromHowToPlay:
     ld a, 1
     ld [wGameTitleDrawPending], a
     ld [wGameTitleMapSwitchPending], a
+    ld a, TITLE_STAGE_DONE
+    ld [wGameHowToStageRow], a
     ret
 
 Game_ApplyCurrentDifficultySettings:

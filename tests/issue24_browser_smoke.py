@@ -17,7 +17,7 @@ def symbols():
         "wBoard", "wBoardWidth", "wBoardHeight", "wMineCount", "wMinesPlaced",
         "wPuzzleSelect", "wPuzzleNumber", "wPuzzleLastStarted", "wPuzzleSelectStageRow", "wGamePaused",
         "wGameOver", "wGameClear", "wGameElapsedSecondsLow", "wGameTitle",
-        "wGameTitleSelection", "wGameTitleStageRow", "wGameHowToPlay",
+        "wGameTitleSelection", "wGameTitleStageRow", "wGameHowToPlay", "wGameHowToPage", "wGameHowToStageRow",
         "wGamePlayfieldStageRow", "wGamePauseStageRow", "wGameDrawHead", "wGameDrawTail",
         "wBoardBgX", "wBoardBgY", "wCursorX", "wCursorY",
     }

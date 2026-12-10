@@ -23,7 +23,7 @@ class HowToPlayTests(unittest.TestCase):
 
     def test_help_keeps_title_guard_for_cursor_and_does_not_move_board_cursor(self):
         enter = self.game.split("Game_EnterHowToPlay:", 1)[1].split("Game_ReturnToTitleFromHowToPlay:", 1)[0]
-        self.assertIn("ld a, 1", enter)
+        self.assertIn("inc a", enter)
         self.assertIn("ld [wGameTitle], a", enter)
         cursor = (ROOT / "src" / "cursor.asm").read_text(encoding="utf-8")
         self.assertGreaterEqual(cursor.count("call Game_IsTitle"), 2)
@@ -54,7 +54,7 @@ class HowToPlayTests(unittest.TestCase):
         help_text = (ROOT / "assets" / "help_text.txt").read_text(encoding="utf-8")
         pages = help_text.split("[page")[1:]
         self.assertEqual(len(pages), 3)
-        self.assertTrue(all(len([line for line in page.splitlines() if line]) <= 11 for page in pages))
+        self.assertTrue(all(len([line for line in page.splitlines() if line]) <= 12 for page in pages))
 
     def test_help_is_prepared_in_the_alternate_bg_map(self):
         hardware = (ROOT / "include" / "hardware.inc").read_text(encoding="utf-8")
@@ -64,6 +64,14 @@ class HowToPlayTests(unittest.TestCase):
         self.assertIn("DrawJapaneseHelpPage", self.graphics)
         self.assertIn("or LCDCF_BG9C00", self.graphics)
         self.assertIn("and ~LCDCF_BG9C00", self.graphics)
+
+    def test_help_is_staged_on_hidden_map_without_disabling_lcd(self):
+        stage = self.graphics.split("Graphics_StageHowToPlay::", 1)[1].split("Graphics_DrawHowToPlayScreen::", 1)[0]
+        self.assertIn("wGameHowToStageRow", stage)
+        self.assertIn("wGameHowToTargetMain", stage)
+        self.assertIn("ld c, BG_MAP_WIDTH", stage)
+        self.assertIn("call DrawHelpLineAtTarget", stage)
+        self.assertNotIn("call DisableLCD", stage)
 
     def test_help_pages_have_separate_state_and_dedicated_japanese_asset(self):
         self.assertIn("wGameHowToPage", self.game)

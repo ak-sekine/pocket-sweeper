@@ -58,6 +58,132 @@ Graphics_DrawTitleScreen::
 Graphics_UpdateTitleCursor::
     jp DrawTitleCursorUpdate
 
+; Build HOW TO PLAY in the map that is not currently displayed. One clear
+; row or one text line is written per call, keeping each frame within the
+; same budget as the other staged title screens.
+Graphics_StageHowToPlay::
+    ld a, [wGameHowToStageRow]
+    and a
+    jr nz, .stage
+    ldh a, [rLCDC]
+    and LCDCF_BG9C00
+    jr z, .targetAlt
+    ld a, 1
+    ld [wGameHowToTargetMain], a
+    jr .stage
+.targetAlt:
+    xor a
+    ld [wGameHowToTargetMain], a
+.stage:
+    ld a, [wGameHowToStageRow]
+    cp 18
+    jr nc, .drawLine
+    ld l, a
+    ld h, 0
+    rept 5
+        add hl, hl
+    endr
+    ld a, [wGameHowToTargetMain]
+    and a
+    jr nz, .clearMain
+    ld de, BG_MAP_ALT
+    jr .clearRow
+.clearMain:
+    ld de, BG_MAP
+.clearRow:
+    add hl, de
+    ld a, TILE_BLANK
+    ld c, BG_MAP_WIDTH
+.clear:
+    ld [hli], a
+    dec c
+    jr nz, .clear
+    jr .advance
+.drawLine:
+    ld a, [wGameHowToPage]
+    cp 2
+    jr z, .page2
+    cp 3
+    jr z, .page3
+    ld hl, HowToPage1StageTable
+    ld a, 29
+    jr .lineFromTable
+.page2:
+    ld hl, HowToPage2StageTable
+    ld a, 26
+    jr .lineFromTable
+.page3:
+    ld hl, HowToPage3StageTable
+    ld a, 26
+.lineFromTable:
+    ld b, a
+    ld a, [wGameHowToStageRow]
+    cp b
+    jr nc, .finish
+    sub 18
+    add a, a
+    add a, a
+    ld e, a
+    ld d, 0
+    add hl, de
+    ld a, [hli]
+    ld e, a
+    ld a, [hli]
+    ld d, a
+    ld a, [hli]
+    ld b, a
+    ld a, [hli]
+    ld c, a
+    ld h, d
+    ld l, e
+    call DrawHelpLineAtTarget
+.advance:
+    ld a, [wGameHowToStageRow]
+    inc a
+    ld [wGameHowToStageRow], a
+    ret
+.finish:
+    ld a, [wGameHowToTargetMain]
+    and a
+    jr z, .showAlt
+    ldh a, [rLCDC]
+    and ~LCDCF_BG9C00
+    ldh [rLCDC], a
+    jr .done
+.showAlt:
+    ldh a, [rLCDC]
+    or LCDCF_BG9C00
+    ldh [rLCDC], a
+.done:
+    ld a, TITLE_STAGE_DONE
+    ld [wGameHowToStageRow], a
+    ret
+
+DrawHelpLineAtTarget:
+    push hl
+    ld a, b
+    ld h, 0
+    ld l, a
+    rept 5
+        add hl, hl
+    endr
+    ld a, [wGameHowToTargetMain]
+    and a
+    jr nz, .main
+    ld de, BG_MAP_ALT
+    jr .base
+.main:
+    ld de, BG_MAP
+.base:
+    add hl, de
+    ld e, c
+    ld d, 0
+    add hl, de
+    ld d, h
+    ld e, l
+    pop hl
+    jp DrawText
+
 Graphics_DrawHowToPlayScreen::
     call ClearBGMapAlt
     call DrawJapaneseHelpPage
@@ -99,9 +225,12 @@ DrawJapaneseHelpPage:
     ld de, BG_MAP_ALT + 10 * BG_MAP_WIDTH + 1
     call DrawText
     ld hl, HelpPage1Line9
-    ld de, BG_MAP_ALT + 16 * BG_MAP_WIDTH + 1
+    ld de, BG_MAP_ALT + 11 * BG_MAP_WIDTH + 1
     call DrawText
     ld hl, HelpPage1Line10
+    ld de, BG_MAP_ALT + 16 * BG_MAP_WIDTH + 1
+    call DrawText
+    ld hl, HelpPage1Line11
     ld de, BG_MAP_ALT + 17 * BG_MAP_WIDTH + 1
     jp DrawText
 .page2:
@@ -673,6 +802,64 @@ DrawTitleScreen:
 
 DrawHowToPlayScreenAlt:
     jp DrawJapaneseHelpPage
+
+HowToPage1StageTable:
+    dw HelpPage1Line1
+db 1, 2
+    dw HelpPage1Line2
+db 3, 1
+    dw HelpPage1Line3
+db 4, 1
+    dw HelpPage1Line4
+db 5, 1
+    dw HelpPage1Line5
+db 7, 1
+    dw HelpPage1Line6
+db 8, 1
+    dw HelpPage1Line7
+db 9, 1
+    dw HelpPage1Line8
+db 10, 1
+    dw HelpPage1Line9
+    db 11, 1
+    dw HelpPage1Line10
+    db 16, 1
+    dw HelpPage1Line11
+    db 17, 1
+HowToPage2StageTable:
+    dw HelpPage2Line1
+db 1, 2
+    dw HelpPage2Line2
+db 3, 7
+    dw HelpPage2Line3
+db 5, 0
+    dw HelpPage2Line4
+db 7, 2
+    dw HelpPage2Line5
+db 9, 0
+    dw HelpPage2Line6
+db 11, 2
+    dw HelpPage2Line7
+db 16, 1
+    dw HelpPage2Line8
+db 17, 1
+HowToPage3StageTable:
+    dw HelpPage3Line1
+db 1, 2
+    dw HelpPage3Line2
+db 3, 7
+    dw HelpPage3Line3
+db 5, 3
+    dw HelpPage3Line4
+db 7, 3
+    dw HelpPage3Line5
+db 9, 3
+    dw HelpPage3Line6
+db 11, 2
+    dw HelpPage3Line7
+db 16, 1
+    dw HelpPage3Line8
+db 17, 1
 
 ClearBGMapAlt:
     ld hl, BG_MAP_ALT
