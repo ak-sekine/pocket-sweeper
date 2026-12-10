@@ -174,6 +174,8 @@ wGameTitleFromHowToStageRow::
     ds 1
 wGameTitleFromHowToTargetMain::
     ds 1
+wGameTitleFromHowToPhase::
+    ds 1
 wPuzzleMode::
     ds 1
 wPuzzleSelect::
@@ -222,6 +224,7 @@ Game_InitTitle::
     ld [wGameTitleReturnStageRow], a
     ld [wGameHowToStageRow], a
     ld [wGameTitleFromHowToStageRow], a
+    ld [wGameTitleFromHowToPhase], a
     xor a
     ld [wGameDifficultyCursorDrawPending], a
     ld [wGamePauseDrawPending], a
@@ -253,6 +256,7 @@ Game_InitTitle::
     ld [wGameHowToStageRow], a
     ld [wGameTitleFromHowToStageRow], a
     xor a
+    ld [wGameTitleFromHowToPhase], a
     ld [wPuzzleMode], a
     ld [wPuzzleSelect], a
     ld [wPuzzleSelectDrawPending], a
@@ -1603,6 +1607,7 @@ Game_ReturnToTitleFromHowToPlay:
     ld [wGameHowToStageRow], a
     xor a
     ld [wGameTitleFromHowToStageRow], a
+    ld [wGameTitleFromHowToPhase], a
     ret
 
 Game_ApplyCurrentDifficultySettings:

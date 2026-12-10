@@ -63,9 +63,17 @@ Graphics_StageTitleFromHowTo::
     ld a, [wGameTitleFromHowToStageRow]
     and a
     jr nz, .stage
+    ld a, [wGameTitleFromHowToPhase]
+    cp 2
+    jr z, .targetMain
     ldh a, [rLCDC]
     and LCDCF_BG9C00
     jr z, .targetAlt
+    ld a, 1
+    ld [wGameTitleFromHowToTargetMain], a
+    ld [wGameHowToTargetMain], a
+    jr .stage
+.targetMain:
     ld a, 1
     ld [wGameTitleFromHowToTargetMain], a
     ld [wGameHowToTargetMain], a
@@ -173,6 +181,11 @@ Graphics_StageTitleFromHowTo::
     ldh a, [rLCDC]
     or LCDCF_BG9C00
     ldh [rLCDC], a
+    ld a, 2
+    ld [wGameTitleFromHowToPhase], a
+    xor a
+    ld [wGameTitleFromHowToStageRow], a
+    ret
 .done:
     ld a, TITLE_STAGE_DONE
     ld [wGameTitleFromHowToStageRow], a

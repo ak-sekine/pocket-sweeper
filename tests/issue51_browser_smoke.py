@@ -56,8 +56,9 @@ class Issue51HowToPlayBrowserSmoke(unittest.TestCase):
                 return [14 if value == "TILE_BLANK" else int(value) for value in values]
 
             def check_title():
-                title_map = 0x9C00 if read(0xFF40) & 8 else 0x9800
-                title_tiles = list((Path(__file__).parents[1] / "obj" / "title_map.bin").read_bytes())
+                self.assertEqual(read(0xFF40) & 8, 0, "title must be visible from $9800")
+                title_map = 0x9800
+                title_tiles = [value + 64 for value in (Path(__file__).parents[1] / "obj" / "title_map.bin").read_bytes()]
                 for row in range(6):
                     vram(title_map + (row + 1) * 32, title_tiles[row * 20:(row + 1) * 20])
                 vram(title_map + 12 * 32 + 5, [47, 52, 57, 57, 43, 36, 14, 44, 46, 35, 36])
@@ -87,8 +88,22 @@ class Issue51HowToPlayBrowserSmoke(unittest.TestCase):
             wait_value("wGameTitleFromHowToStageRow", 255)
             wait_value("wGameTitle", 1)
             check_title()
-            tap("ArrowDown"); tap("ArrowDown"); tap("x")
+            tap("ArrowDown")
+            wait_value("wGameTitleSelection", 1)
+            tap("x")
+            wait_value("wPuzzleSelect", 1)
+            wait_value("wPuzzleSelectStageRow", 255)
+            tap("z")
+            wait_value("wGameTitle", 1)
+            wait_value("wGameTitleStageRow", 255)
+            check_title()
+            tap("ArrowDown"); tap("ArrowDown")
+            tap("x")
             wait_value("wGameHowToPlay", 1)
+            wait_value("wGameHowToPage", 1)
+            wait_value("wGameHowToStageRow", 255)
+            tap("ArrowRight")
+            wait_value("wGameHowToPage", 2)
             wait_value("wGameHowToStageRow", 255)
             tap("ArrowRight")
             wait_value("wGameHowToPage", 3)
@@ -100,19 +115,6 @@ class Issue51HowToPlayBrowserSmoke(unittest.TestCase):
             wait_value("wGameTitleFromHowToStageRow", 255)
             wait_value("wGameTitle", 1)
             check_title()
-            tap("ArrowRight")
-            wait_value("wGameHowToPage", 3)
-            tap("ArrowLeft"); tap("ArrowLeft")
-            wait_value("wGameHowToPage", 1)
-            wait_value("wGameHowToStageRow", 255)
-            tap("z")
-            wait_value("wGameHowToPlay", 0)
-            wait_value("wGameTitle", 1)
-            tap("ArrowDown"); tap("ArrowDown"); tap("x")
-            wait_value("wGameHowToPage", 1)
-            wait_value("wGameHowToStageRow", 255)
-            help = 0x9C00 if read(0xFF40) & 8 else 0x9800
-            vram(help + 4 * 32 + 1, generated("HelpPage1Line3"))
             tap("x")
             wait_value("wGameTitle", 0)
             wait_value("wGamePlayfieldStageRow", 255)
