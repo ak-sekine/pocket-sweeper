@@ -1075,6 +1075,17 @@ Game_TriggerGameOver:
     xor a
     ld [wGameWorkIndex], a
 
+    ld a, [wPuzzleMode]
+    and a
+    jr z, .revealLoop
+    ; Fixed puzzles preserve the board exactly as it was before the
+    ; misclick. Only the mine that was actually opened is highlighted.
+    ld a, [wGameTriggeredMineIndex]
+    ld [wGameWorkIndex], a
+    ld a, TILE_EXPLODED_MINE
+    ld [wGameWorkCell], a
+    jp Game_EnqueueDrawWorkIndexWithTile
+
 .revealLoop:
     call Game_GetCellAddressForWorkIndex
     bit CELL_MINE_BIT, [hl]

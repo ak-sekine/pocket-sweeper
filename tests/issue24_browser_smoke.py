@@ -18,7 +18,8 @@ def symbols():
         "wPuzzleSelect", "wPuzzleNumber", "wPuzzleLastStarted", "wPuzzleSelectStageRow", "wGamePaused",
         "wGameOver", "wGameClear", "wGameElapsedSecondsLow", "wGameTitle",
         "wGameTitleSelection", "wGameTitleStageRow", "wGameHowToPlay",
-        "wGamePlayfieldStageRow", "wGamePauseStageRow", "wCursorX", "wCursorY",
+        "wGamePlayfieldStageRow", "wGamePauseStageRow", "wGameDrawHead", "wGameDrawTail",
+        "wBoardBgX", "wBoardBgY", "wCursorX", "wCursorY",
     }
     found = {}
     for line in SYM_PATH.read_text(encoding="utf-8").splitlines():
@@ -84,6 +85,20 @@ class Issue24BrowserSmoke(unittest.TestCase):
                     if ((read(0xff41) & 3) !== 1) return false;
                     return args[1].every((value, i) => read(args[0] + i) === value);
                 }""", arg=[address, expected])
+
+            def read_board_tiles(puzzle):
+                return page.wait_for_function("""(p) => {
+                    const e = window.eval('emulator');
+                    const read = a => e.module._emulator_read_mem(e.e, a) & 255;
+                    if ((read(0xff41) & 3) === 3) return false;
+                    if (read(p.head) !== read(p.tail)) return false;
+                    const base = (read(0xff40) & 8) ? 0x9c00 : 0x9800;
+                    const x = read(p.bgx), y = read(p.bgy);
+                    return Array.from({length: p.width * p.height}, (_, i) =>
+                        read(base + (y + Math.floor(i / p.width)) * 32 + x + (i % p.width)));
+                }""", arg={"head": s["wGameDrawHead"], "tail": s["wGameDrawTail"],
+                              "bgx": s["wBoardBgX"], "bgy": s["wBoardBgY"],
+                              "width": puzzle["width"], "height": puzzle["height"]}).json_value()
 
             def tap(key):
                 page.keyboard.down(key)
@@ -182,8 +197,37 @@ class Issue24BrowserSmoke(unittest.TestCase):
                     wait_value("wGamePaused", 0)
                     wait_value("wGamePlayfieldStageRow", 255)
                     self.assertEqual(read(s["wPuzzleLastStarted"]), 1)
-                    # Walk to the known mine and open it through normal input.
+                    # Keep both a wrong flag and a correct flag, then open a
+                    # different mine through normal input.
                     mine_x, mine_y = deck[1]["mines"][0]
+                    tap("z")
+                    correct_x, correct_y = deck[1]["mines"][1]
+                    for _ in range(correct_x): tap("ArrowRight")
+                    for _ in range(correct_y): tap("ArrowDown")
+                    tap("z")
+                    for _ in range(correct_y - mine_y): tap("ArrowUp")
+                    for _ in range(mine_x - correct_x): tap("ArrowRight")
+                    tap("x")
+                    wait_value("wGameOver", 1)
+                    tiles = read_board_tiles(deck[1])
+                    triggered = mine_y * deck[1]["width"] + mine_x
+                    correct_flag = correct_y * deck[1]["width"] + correct_x
+                    wrong_flag = 0
+                    self.assertEqual(tiles[triggered], 12)
+                    self.assertEqual(tiles[correct_flag], 10)
+                    self.assertEqual(tiles[wrong_flag], 10)
+                    for index, cell in enumerate(tiles):
+                        if index not in {triggered, correct_flag, wrong_flag}:
+                            self.assertNotIn(cell, {11, 12, 13},
+                                             "unrelated loss tile was revealed")
+                    # A retries the same puzzle and restores its initial
+                    # state, including removal of both manual flags.
+                    tap("x")
+                    wait_value("wGameOver", 0)
+                    wait_value("wGamePlayfieldStageRow", 255)
+                    retry_tiles = read_board_tiles(deck[1])
+                    self.assertEqual(retry_tiles[wrong_flag], 0)
+                    self.assertEqual(retry_tiles[correct_flag], 0)
                     for _ in range(mine_x): tap("ArrowRight")
                     for _ in range(mine_y): tap("ArrowDown")
                     tap("x")
