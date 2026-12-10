@@ -119,7 +119,7 @@ Python等でPNGを生成する場合も、画像ごとに対応するパレッ�
 - ポーズメニュー枠用タイルは `assets/tiles.png` に追加済みとする。
 - カーソル用Spriteは `assets/cursor.png` に管理する。
 - UIフォントは `assets/font.png` に管理し、数字、英字、コロン、追加記号をPNG素材から生成する。
-- HOW TO PLAYの日本語字形は同梱の `assets/NuKinakoMochi-Reg.otf`（フォントメタデータの著作権表示: `(C) 2018 Sayunu`）から生成する。リポジトリ内に当該フォントの個別ライセンス文書は存在しないため、帰属表示は保持し、配布条件を確認済みとは扱わない。
+- HOW TO PLAYの日本語字形は、美咲ゴシック第2（2021-05-05）の8x8ビットマップから、`assets/help_text.txt` に必要な字形だけを `assets/misaki_help_glyphs.py` に収録して生成する。出典・ライセンス・取得制限は `assets/misaki-font-provenance.md` に記録する。既存の `NuKinakoMochi-Reg.otf` は変更せず、この画面では使用しない。
 - BGタイルとSpriteは用途ごとに画像を分けて管理する。
 - Sprite素材が増えた場合も用途ごとに画像を追加して管理する。
 

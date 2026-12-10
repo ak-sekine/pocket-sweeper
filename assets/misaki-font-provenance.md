@@ -1,0 +1,11 @@
+# Misaki font provenance
+
+The HOW TO PLAY Japanese glyphs are the required 8x8 bitmaps from Misaki Gothic 2nd, version 2021-05-05 (`misaki_bdf_2021-05-05.zip`). The official pages are:
+
+- https://littlelimit.net/misaki.htm
+- https://littlelimit.net/font.htm
+- https://littlelimit.net/arc/misaki/misaki_bdf_2021-05-05.zip
+
+The official license grants unlimited permission to use, copy, and distribute the fonts, with or without modification, commercially or noncommercially, provided as-is.
+
+The official ZIP was requested on 2026-12-10 but this build environment received HTTP 403. The checked-in subset was transcribed from the public `Tamakichi/pico_MicroPython_misakifont` data, whose README identifies the same official `misaki_bdf_2021-05-05.zip` source. Only glyphs used by `assets/help_text.txt` are included. The unrelated `NuKinakoMochi-Reg.otf` remains unchanged and is not used by this screen.
