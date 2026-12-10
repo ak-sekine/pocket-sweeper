@@ -59,6 +59,18 @@ class PuzzleDeckTests(unittest.TestCase):
         with self.assertRaises(AssertionError):
             puzzle_difficulty_pilot.validate_production_deck(swapped)
 
+    def test_034_requires_multiple_advanced_steps(self):
+        puzzle = dict(self.puzzles[33], mine_count=len(self.puzzles[33]["mines"]))
+        self.assertEqual(len(puzzle["initially_open"]), 9)
+        lower = puzzle_difficulty_pilot.run(puzzle, puzzle_difficulty_pilot.LOWER["advanced"])
+        target = puzzle_difficulty_pilot.run(puzzle, puzzle_difficulty_pilot.ALLOWED["advanced"])
+        self.assertEqual(lower["status"], "stopped")
+        self.assertEqual(target["status"], "pass")
+        rule5 = [entry for entry in target["log"] if entry["rule"] == 5]
+        self.assertGreaterEqual(len(rule5), 2)
+        self.assertGreaterEqual(next(i for i, entry in enumerate(target["log"]) if entry["rule"] == 5), 20)
+        self.assertIn(2, [entry["rule"] for entry in target["log"]])
+
 
 if __name__ == "__main__":
     unittest.main()

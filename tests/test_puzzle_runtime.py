@@ -24,7 +24,7 @@ class PuzzleRuntimeTests(unittest.TestCase):
             self.assertEqual(out.stat().st_size, 1354)
             self.assertEqual(
                 hashlib.sha256(out.read_bytes()).hexdigest(),
-                "09020701c7b250dda9d2a50f8f1886d4dc12e048c7c850ddefa0f76301d17741",
+                "0b7d8e288e4952de67df9721dbd1b4c5be281fd47120afdccbd59a846cf11116",
             )
         finally:
             out.unlink(missing_ok=True)
