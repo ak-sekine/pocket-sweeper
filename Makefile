@@ -64,7 +64,7 @@ $(OBJ_DIR)/puzzles.o: $(PUZZLE_BIN)
 
 $(BGM_OBJECTS): $(INCLUDE_DIR)/hUGE.inc
 
-$(OBJ_DIR)/graphics.o: $(GRAPHICS) $(OBJ_DIR)/title_tiles.2bpp $(TITLE_MAP) $(INCLUDE_DIR)/graphics.inc $(INCLUDE_DIR)/hardware.inc
+$(OBJ_DIR)/graphics.o: $(GRAPHICS) $(OBJ_DIR)/title_tiles.2bpp $(TITLE_MAP) $(OBJ_DIR)/help_text.inc $(INCLUDE_DIR)/graphics.inc $(INCLUDE_DIR)/hardware.inc
 $(OBJ_DIR)/input.o: $(INCLUDE_DIR)/input.inc $(INCLUDE_DIR)/hardware.inc
 $(OBJ_DIR)/main.o: $(INCLUDE_DIR)/hardware.inc
 $(OBJ_DIR)/sound.o: $(INCLUDE_DIR)/hardware.inc
@@ -77,7 +77,7 @@ $(OBJ_DIR)/game.o: $(INCLUDE_DIR)/graphics.inc $(INCLUDE_DIR)/input.inc
 $(OBJ_DIR)/font.2bpp: assets/font.png | $(OBJ_DIR)
 	$(RGBGFX) -c "$(RGBGFX_BG_COLORS)" -L 0,0:16,3 -o $@ $<
 
-$(OBJ_DIR)/help_font.png: assets/font.png tools/generate_help_font.py | $(OBJ_DIR)
+$(OBJ_DIR)/help_font.png $(OBJ_DIR)/help_text.inc: assets/help_text.txt assets/NuKinakoMochi-Reg.otf tools/generate_help_font.py | $(OBJ_DIR)
 	$(PYTHON) tools/generate_help_font.py
 
 $(OBJ_DIR)/help_font.2bpp: $(OBJ_DIR)/help_font.png | $(OBJ_DIR)

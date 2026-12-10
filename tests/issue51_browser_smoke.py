@@ -1,6 +1,7 @@
 import unittest
 from pathlib import Path
 import os
+import re
 
 from playwright.sync_api import sync_playwright
 
@@ -40,19 +41,25 @@ class Issue51HowToPlayBrowserSmoke(unittest.TestCase):
                     return x[1].every((v,i)=> (e.module._emulator_read_mem(e.e,x[0]+i)&255)===v);
                 }""", arg=[address, values])
 
+            def generated(label):
+                text = (Path(__file__).parents[1] / "obj" / "help_text.inc").read_text()
+                line = next(x for x in text.splitlines() if x.startswith(label + ":"))
+                values = line.split("db ", 1)[1].split(", $FF", 1)[0].split(", ")
+                return [14 if value == "TILE_BLANK" else int(value) for value in values]
+
             wait_value("wGameTitleStageRow", 255)
             tap("ArrowDown"); tap("ArrowDown"); tap("x")
             wait_value("wGameHowToPlay", 1)
             wait_value("wGameHowToPage", 1)
             help = 0x9C00
-            vram(help + 1 * 32 + 7, [139, 143, 169, 145, 170, 169])
-            vram(help + 4 * 32 + 1, [49, 32, 45, 35, 46, 44, 14, 172, 173, 174, 175, 176])
+            vram(help + 1 * 32 + 2, generated("HelpPage1Line1"))
+            vram(help + 4 * 32 + 1, generated("HelpPage1Line3"))
             tap("ArrowRight")
             wait_value("wGameHowToPage", 2)
-            vram(help + 4 * 32 + 1, [90, 101, 102, 103, 14, 92, 93, 94, 95])
+            vram(help + 5 * 32, generated("HelpPage2Line3"))
             tap("ArrowRight")
             wait_value("wGameHowToPage", 3)
-            vram(help + 4 * 32 + 1, [147, 148, 149, 150, 14, 32, 49, 49, 46, 54])
+            vram(help + 5 * 32 + 3, generated("HelpPage3Line3"))
             tap("ArrowRight")
             wait_value("wGameHowToPage", 3)
             tap("ArrowLeft"); tap("ArrowLeft")
@@ -62,7 +69,7 @@ class Issue51HowToPlayBrowserSmoke(unittest.TestCase):
             wait_value("wGameTitle", 1)
             tap("ArrowDown"); tap("ArrowDown"); tap("x")
             wait_value("wGameHowToPage", 1)
-            vram(help + 4 * 32 + 1, [49, 32, 45, 35, 46, 44, 14, 172, 173, 174, 175, 176])
+            vram(help + 4 * 32 + 1, generated("HelpPage1Line3"))
             browser.close()
 
 

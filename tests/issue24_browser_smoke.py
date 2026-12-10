@@ -123,20 +123,9 @@ class Issue24BrowserSmoke(unittest.TestCase):
             tap("x")
             wait_value("wGameHowToPlay", 1)
             help_map = 0x9C00
-            wait_vram_values(help_map + 1 * 32 + 7, [139, 143, 169, 145, 170, 169])
-            wait_vram_values(help_map + 4 * 32 + 1, [49, 32, 45, 35, 46, 44, 14, 172, 173, 174, 175, 176])
-            wait_vram_values(help_map + 7 * 32 + 1, [47, 52, 57, 57, 42, 36, 14, 149, 150, 151, 152, 153])
-            """
-            wait_vram_values(help_map + 2 * 32 + 1, [49, 32, 45, 35, 46, 44, 14, 44, 46, 35, 36])
-            wait_vram_values(help_map + 3 * 32 + 1, [34, 39, 46, 46, 50, 36, 14, 35, 40, 37, 37, 40, 34, 52, 43, 51, 56])
-            wait_vram_values(help_map + 4 * 32 + 1, [45, 36, 54, 14, 33, 46, 32, 49, 35, 14, 36, 32, 34, 39, 14, 38, 32, 44, 36])
-            wait_value("wGameHowToPage", 1)
-            wait_vram_values(help_map + 4 * 32 + 1, [49, 32, 45, 35, 46, 44, 14, 172, 173, 174, 175, 176])
-            wait_vram_values(help_map + 6 * 32 + 1, [34, 39, 46, 46, 50, 14, 32, 14, 45, 52, 44, 33, 36, 49])
-            wait_vram_values(help_map + 7 * 32 + 1, [50, 32, 44, 36, 14, 33, 46, 32, 49, 35, 14, 32, 43, 54, 32, 56, 50])
-            wait_vram_values(help_map + 8 * 32 + 1, [52, 50, 36, 14, 51, 39, 36, 14, 45, 52, 44, 33, 36, 49, 50])
-            wait_vram_values(help_map + 9 * 32 + 1, [45, 46, 14, 38, 52, 36, 50, 50, 40, 45, 38, 14, 45, 36, 36, 35, 36, 35])
-            """
+            wait_vram_values(help_map + 1 * 32 + 2, [138, 139, 140, 14, 142, 139, 14, 143, 144, 145, 146, 14, 147, 148, 149])
+            wait_vram_values(help_map + 4 * 32 + 1, [155, 156, 157, 158, 159, 14, 160, 161, 162, 163, 164])
+            wait_vram_values(help_map + 7 * 32 + 1, [173, 156, 174, 168, 159, 14, 160, 161, 162, 163, 164])
             tap("z")
             wait_value("wGameTitle", 1)
             wait_value("wGameTitleSelection", 0)
@@ -279,7 +268,7 @@ class Issue24BrowserSmoke(unittest.TestCase):
             tap("ArrowDown")
             tap("x")
             wait_value("wGameHowToPlay", 1)
-            wait_vram_values(help_map + 5 * 32 + 1, [47, 52, 57, 57, 43, 36, 14, 44, 46, 35, 36])
+            wait_vram_values(help_map + 4 * 32 + 1, [155, 156, 157, 158, 159, 14, 160, 161, 162, 163, 164])
             browser.close()
 
 

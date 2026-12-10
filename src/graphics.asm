@@ -70,32 +70,80 @@ Graphics_DrawHowToPlayScreen::
 DrawJapaneseHelpPage:
     ld a, [wGameHowToPage]
     cp 2
-    jr z, .page2
+    jp z, .page2
     cp 3
-    jr z, .page3
+    jp z, .page3
 .page1:
-    ld hl, JapaneseHelpTitle
-    ld de, BG_MAP_ALT + 1 * BG_MAP_WIDTH + 7
+    ld hl, HelpPage1Line1
+    ld de, BG_MAP_ALT + 1 * BG_MAP_WIDTH + 2
     call DrawText
-    ld hl, JapaneseHelpRandom
+    ld hl, HelpPage1Line2
+    ld de, BG_MAP_ALT + 3 * BG_MAP_WIDTH + 1
+    call DrawText
+    ld hl, HelpPage1Line3
     ld de, BG_MAP_ALT + 4 * BG_MAP_WIDTH + 1
     call DrawText
-    ld hl, JapaneseHelpPuzzle
+    ld hl, HelpPage1Line4
+    ld de, BG_MAP_ALT + 5 * BG_MAP_WIDTH + 1
+    call DrawText
+    ld hl, HelpPage1Line5
     ld de, BG_MAP_ALT + 7 * BG_MAP_WIDTH + 1
+    call DrawText
+    ld hl, HelpPage1Line6
+    ld de, BG_MAP_ALT + 8 * BG_MAP_WIDTH + 1
+    call DrawText
+    ld hl, HelpPage1Line7
+    ld de, BG_MAP_ALT + 9 * BG_MAP_WIDTH + 1
+    call DrawText
+    ld hl, HelpPage1Line8
+    ld de, BG_MAP_ALT + 10 * BG_MAP_WIDTH + 1
+    call DrawText
+    ld hl, HelpPage1Line9
+    ld de, BG_MAP_ALT + 16 * BG_MAP_WIDTH + 1
     jp DrawText
 .page2:
-    ld hl, JapaneseHelpTitle
-    ld de, BG_MAP_ALT + 1 * BG_MAP_WIDTH + 7
+    ld hl, HelpPage2Line1
+    ld de, BG_MAP_ALT + 1 * BG_MAP_WIDTH + 2
     call DrawText
-    ld hl, JapaneseHelpRules
-    ld de, BG_MAP_ALT + 4 * BG_MAP_WIDTH + 1
+    ld hl, HelpPage2Line2
+    ld de, BG_MAP_ALT + 3 * BG_MAP_WIDTH + 7
+    call DrawText
+    ld hl, HelpPage2Line3
+    ld de, BG_MAP_ALT + 5 * BG_MAP_WIDTH
+    call DrawText
+    ld hl, HelpPage2Line4
+    ld de, BG_MAP_ALT + 7 * BG_MAP_WIDTH + 2
+    call DrawText
+    ld hl, HelpPage2Line5
+    ld de, BG_MAP_ALT + 9 * BG_MAP_WIDTH
+    call DrawText
+    ld hl, HelpPage2Line6
+    ld de, BG_MAP_ALT + 11 * BG_MAP_WIDTH + 2
+    call DrawText
+    ld hl, HelpPage2Line7
+    ld de, BG_MAP_ALT + 16 * BG_MAP_WIDTH + 1
     jp DrawText
 .page3:
-    ld hl, JapaneseHelpTitle
-    ld de, BG_MAP_ALT + 1 * BG_MAP_WIDTH + 7
+    ld hl, HelpPage3Line1
+    ld de, BG_MAP_ALT + 1 * BG_MAP_WIDTH + 2
     call DrawText
-    ld hl, JapaneseHelpControls
-    ld de, BG_MAP_ALT + 4 * BG_MAP_WIDTH + 1
+    ld hl, HelpPage3Line2
+    ld de, BG_MAP_ALT + 3 * BG_MAP_WIDTH + 7
+    call DrawText
+    ld hl, HelpPage3Line3
+    ld de, BG_MAP_ALT + 5 * BG_MAP_WIDTH + 3
+    call DrawText
+    ld hl, HelpPage3Line4
+    ld de, BG_MAP_ALT + 7 * BG_MAP_WIDTH + 3
+    call DrawText
+    ld hl, HelpPage3Line5
+    ld de, BG_MAP_ALT + 9 * BG_MAP_WIDTH + 3
+    call DrawText
+    ld hl, HelpPage3Line6
+    ld de, BG_MAP_ALT + 11 * BG_MAP_WIDTH + 2
+    call DrawText
+    ld hl, HelpPage3Line7
+    ld de, BG_MAP_ALT + 16 * BG_MAP_WIDTH + 1
     jp DrawText
     ldh a, [rLCDC]
     or LCDCF_BG9C00
@@ -643,7 +691,7 @@ LoadGameTiles:
 
     ld hl, HelpFontTiles
     ld de, $8000 + TILE_JP_HIRAGANA * TILE_BYTES
-    ld bc, 46 * TILE_BYTES
+    ld bc, HELP_FONT_TILE_COUNT * TILE_BYTES
     call CopyBytes
 
     ; Cursor Sprite tiles are stored after the contiguous UI font tiles.
@@ -1286,20 +1334,7 @@ PuzzleResultSelectGuideText:
     db TILE_LETTER_A + 'E' - 'A', TILE_LETTER_A + 'L' - 'A', TILE_LETTER_A + 'E' - 'A'
     db TILE_LETTER_A + 'C' - 'A', TILE_LETTER_A + 'T' - 'A', $FF
 
-JapaneseHelpTitle:
-    db TILE_JP_HIRAGANA + 1, TILE_JP_HIRAGANA + 5, TILE_JP_HIRAGANA + 31, TILE_JP_HIRAGANA + 7, TILE_JP_HIRAGANA + 32, TILE_JP_HIRAGANA + 31, $FF
-JapaneseHelpRandom:
-    db TILE_LETTER_A + 'R' - 'A', TILE_LETTER_A + 'A' - 'A', TILE_LETTER_A + 'N' - 'A', TILE_LETTER_A + 'D' - 'A', TILE_LETTER_A + 'O' - 'A', TILE_LETTER_A + 'M' - 'A', TILE_BLANK
-    db TILE_JP_HIRAGANA + 34, TILE_JP_HIRAGANA + 35, TILE_JP_HIRAGANA + 36, TILE_JP_HIRAGANA + 37, TILE_JP_HIRAGANA + 38, $FF
-JapaneseHelpPuzzle:
-    db TILE_LETTER_A + 'P' - 'A', TILE_LETTER_U, TILE_LETTER_Z, TILE_LETTER_Z, TILE_LETTER_A + 'L' - 'A', TILE_LETTER_A + 'E' - 'A', TILE_BLANK
-    db TILE_JP_HIRAGANA + 11, TILE_JP_HIRAGANA + 12, TILE_JP_HIRAGANA + 13, TILE_JP_HIRAGANA + 14, TILE_JP_HIRAGANA + 15, $FF
-JapaneseHelpRules:
-    db TILE_JP_HIRAGANA + 25, TILE_JP_HIRAGANA + 36, TILE_JP_HIRAGANA + 37, TILE_JP_HIRAGANA + 38, TILE_BLANK
-    db TILE_JP_HIRAGANA + 27, TILE_JP_HIRAGANA + 28, TILE_JP_HIRAGANA + 29, TILE_JP_HIRAGANA + 30, $FF
-JapaneseHelpControls:
-    db TILE_JP_HIRAGANA + 9, TILE_JP_HIRAGANA + 10, TILE_JP_HIRAGANA + 11, TILE_JP_HIRAGANA + 12, TILE_BLANK
-    db TILE_LETTER_A + 'A' - 'A', TILE_LETTER_A + 'R' - 'A', TILE_LETTER_A + 'R' - 'A', TILE_LETTER_A + 'O' - 'A', TILE_LETTER_W, $FF
+INCLUDE "obj/help_text.inc"
 
 HowToPlayTitleText:
     db TILE_LETTER_A + 'H' - 'A', TILE_LETTER_A + 'O' - 'A'

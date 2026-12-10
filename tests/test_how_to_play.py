@@ -75,9 +75,12 @@ class HowToPlayTests(unittest.TestCase):
         self.assertIn("HelpFontTiles", self.graphics)
         self.assertIn('INCBIN "obj/help_font.2bpp"', self.graphics)
         self.assertIn("generate_help_font.py", (ROOT / "Makefile").read_text())
-        self.assertIn("JapaneseHelpRandom", self.graphics)
-        self.assertIn("JapaneseHelpRules", self.graphics)
-        self.assertIn("JapaneseHelpControls", self.graphics)
+        help_text = (ROOT / "assets" / "help_text.txt").read_text(encoding="utf-8")
+        for phrase in ("なんいどを えらびます", "まいかい ちがう はいちです", "おなじばんごうは おなじはいち", "すうじを てがかりに とけます", "ルール", "そうさ"):
+            self.assertIn(phrase, help_text)
+        self.assertIn("HelpPage1Line3", self.graphics)
+        self.assertIn("HelpPage2Line3", self.graphics)
+        self.assertIn("HelpPage3Line3", self.graphics)
 
 
 if __name__ == "__main__":
