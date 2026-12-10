@@ -33,11 +33,13 @@ class HowToPlayTests(unittest.TestCase):
         self.assertIn("Game_EnterHowToPlay", self.game)
         self.assertIn("Game_ReturnToTitleFromHowToPlay", self.game)
         self.assertNotIn("Sound_PlayTitleBgm", self.game.split("Game_EnterHowToPlay:", 1)[1].split("Game_ReturnToTitleFromHowToPlay:", 1)[0])
-        self.assertIn("ld hl, HowToFlagText", self.graphics)
-        self.assertIn("HowToOpenText", self.graphics)
-        self.assertIn("ARROWS MOVE", self.spec)
-        for line in re.findall(r"^HowTo[A-Za-z]+Text:\n((?:\s+db .*\n)+)", self.graphics, re.MULTILINE):
-            self.assertLessEqual(line.count("TILE_") + line.count("$FF"), 20)
+        help_text = (ROOT / "assets" / "help_text.txt").read_text(encoding="utf-8")
+        self.assertIn("B:はたをつける はずす", help_text)
+        self.assertIn("← →:ページ", help_text)
+        self.assertNotIn("HowToFlagText", self.graphics)
+        for line in help_text.splitlines():
+            if line and not line.startswith("["):
+                self.assertLessEqual(len(line), 20)
 
     def test_help_return_clears_previous_help_cursor_before_random_selection(self):
         returned = self.game.split("Game_ReturnToTitleFromHowToPlay:", 1)[1].split("Game_ApplyCurrentDifficultySettings:", 1)[0]
@@ -49,20 +51,17 @@ class HowToPlayTests(unittest.TestCase):
             self.assertIn(phrase, self.spec)
 
     def test_help_rows_do_not_overlap(self):
-        rows = ["HOW_TO_RANDOM_Y", "HOW_TO_RANDOM_DETAIL_Y", "HOW_TO_RANDOM_BOARD_Y", "HOW_TO_PUZZLE_Y", "HOW_TO_NUMBER_Y", "HOW_TO_PUZZLE_SAME_Y", "HOW_TO_PUZZLE_NUMBERS_Y", "HOW_TO_PUZZLE_NO_GUESS_Y", "HOW_TO_RULE_Y", "HOW_TO_AROUND_Y", "HOW_TO_MINE_Y", "HOW_TO_MOVE_Y", "HOW_TO_OPEN_Y", "HOW_TO_FLAG_Y", "HOW_TO_START_Y", "HOW_TO_BACK_Y"]
-        values = {}
-        for row in rows:
-            match = re.search(rf"DEF {row}\s+EQU\s+(\d+)", (ROOT / "include" / "graphics.inc").read_text())
-            self.assertIsNotNone(match)
-            values[row] = int(match.group(1))
-        self.assertEqual(list(values.values()), list(range(2, 18)))
+        help_text = (ROOT / "assets" / "help_text.txt").read_text(encoding="utf-8")
+        pages = help_text.split("[page")[1:]
+        self.assertEqual(len(pages), 3)
+        self.assertTrue(all(len([line for line in page.splitlines() if line]) <= 11 for page in pages))
 
     def test_help_is_prepared_in_the_alternate_bg_map(self):
         hardware = (ROOT / "include" / "hardware.inc").read_text(encoding="utf-8")
         self.assertIn("DEF BG_MAP_ALT        EQU $9C00", (ROOT / "include" / "graphics.inc").read_text())
         self.assertIn("DEF LCDCF_BG9C00 EQU %00001000", hardware)
         self.assertIn("ClearBGMapAlt", self.graphics)
-        self.assertIn("BG_MAP_ALT + HOW_TO_MOVE_Y", self.graphics)
+        self.assertIn("DrawJapaneseHelpPage", self.graphics)
         self.assertIn("or LCDCF_BG9C00", self.graphics)
         self.assertIn("and ~LCDCF_BG9C00", self.graphics)
 
