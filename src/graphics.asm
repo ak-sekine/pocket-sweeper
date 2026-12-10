@@ -132,13 +132,27 @@ Graphics_StageTitleFromHowTo::
     ld b, 2
 .logoAddress:
 .logoBase:
+    push hl
+    ld a, [wGameTitleFromHowToStageRow]
+    sub 18
+    add a, a
+    ld l, a
+    ld h, 0
+    rept 5
+        add hl, hl
+    endr
     ld a, [wGameTitleFromHowToTargetMain]
     and a
     jr nz, .logoMain
     ld de, BG_MAP_ALT + TITLE_LOGO_BG_Y * BG_MAP_WIDTH + TITLE_LOGO_BG_X
-    jr .logoDraw
+    jr .logoOffset
 .logoMain:
     ld de, BG_MAP + TITLE_LOGO_BG_Y * BG_MAP_WIDTH + TITLE_LOGO_BG_X
+.logoOffset:
+    add hl, de
+    push hl
+    pop de
+    pop hl
 .logoDraw:
     call DrawTitleLogoRows
     jr .advance

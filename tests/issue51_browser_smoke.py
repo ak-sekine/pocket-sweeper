@@ -61,8 +61,10 @@ class Issue51HowToPlayBrowserSmoke(unittest.TestCase):
                 title_tiles = [value + 64 for value in (Path(__file__).parents[1] / "obj" / "title_map.bin").read_bytes()]
                 for row in range(6):
                     vram(title_map + (row + 1) * 32, title_tiles[row * 20:(row + 1) * 20])
+                vram(title_map + 10 * 32 + 5, [49, 32, 45, 35, 46, 44, 14, 44, 46, 35, 36])
                 vram(title_map + 12 * 32 + 5, [47, 52, 57, 57, 43, 36, 14, 44, 46, 35, 36])
-                vram(title_map + 10 * 32 + 2, [7])
+                vram(title_map + 14 * 32 + 5, [39, 46, 54, 14, 51, 46, 14, 47, 43, 32, 56])
+                vram(title_map + 10 * 32 + 2, [59])
 
             def check_page(prefix, layout):
                 for number, (row, column) in enumerate(layout, 1):
@@ -108,6 +110,12 @@ class Issue51HowToPlayBrowserSmoke(unittest.TestCase):
             tap("ArrowRight")
             wait_value("wGameHowToPage", 3)
             wait_value("wGameHowToStageRow", 255)
+            tap("ArrowLeft")
+            wait_value("wGameHowToPage", 2)
+            wait_value("wGameHowToStageRow", 255)
+            tap("ArrowRight")
+            wait_value("wGameHowToPage", 3)
+            wait_value("wGameHowToStageRow", 255)
             help = 0x9C00 if read(0xFF40) & 8 else 0x9800
             check_page("HelpPage3", [(1, 2), (3, 7), (5, 3), (7, 3), (9, 3), (11, 2), (16, 1), (17, 1)])
             tap("z")
@@ -115,6 +123,13 @@ class Issue51HowToPlayBrowserSmoke(unittest.TestCase):
             wait_value("wGameTitleFromHowToStageRow", 255)
             wait_value("wGameTitle", 1)
             check_title()
+            tap("ArrowDown")
+            wait_value("wGameTitleSelection", 1)
+            tap("ArrowUp")
+            wait_value("wGameTitleSelection", 0)
+            tap("x")
+            wait_value("wGameDifficultySelect", 1)
+            wait_value("wGameDifficultyStageRow", 18)
             tap("x")
             wait_value("wGameTitle", 0)
             wait_value("wGamePlayfieldStageRow", 255)
