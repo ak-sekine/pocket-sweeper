@@ -6,7 +6,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from tools.generate_puzzles import MIN_SIMILARITY_DISTANCE, canonical, canonical_mines, symmetry_distance
-from tools.puzzle_tools import check_all, load_json, pack, unpack, validate_data
+from tools.puzzle_tools import check_all, evaluate, load_json, pack, unpack, validate_data
 from tools import puzzle_difficulty_pilot
 
 
@@ -61,13 +61,16 @@ class PuzzleDeckTests(unittest.TestCase):
 
     def test_034_requires_multiple_advanced_steps(self):
         puzzle = dict(self.puzzles[33], mine_count=len(self.puzzles[33]["mines"]))
-        self.assertEqual(len(puzzle["initially_open"]), 9)
+        self.assertEqual(len(puzzle["initially_open"]), 10)
         lower = puzzle_difficulty_pilot.run(puzzle, puzzle_difficulty_pilot.LOWER["advanced"])
         target = puzzle_difficulty_pilot.run(puzzle, puzzle_difficulty_pilot.ALLOWED["advanced"])
         self.assertEqual(lower["status"], "stopped")
         self.assertEqual(target["status"], "pass")
+        self.assertEqual(evaluate(puzzle)["status"], "pass")
         rule5 = [entry for entry in target["log"] if entry["rule"] == 5]
         self.assertGreaterEqual(len(rule5), 2)
+        rule5_sources = {entry["source"] for entry in rule5}
+        self.assertGreaterEqual(len(rule5_sources), 2)
         self.assertGreaterEqual(next(i for i, entry in enumerate(target["log"]) if entry["rule"] == 5), 20)
         self.assertIn(2, [entry["rule"] for entry in target["log"]])
 

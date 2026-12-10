@@ -4,13 +4,18 @@ This candidate changes only puzzle 034 in `assets/puzzles.json`; its 8x8 size,
 10 mines, advanced tier, and position 034 are unchanged. The other 49 records
 are byte-for-byte unchanged.
 
-The previous 034 had 10 initially open cells. Its rule-bounded run needed rule
-5 at step 20, but the rule-5 conclusion came from one constraint group and the
-remaining progress was mostly formal cleanup. The replacement has 9 initially
-open cells and reaches a rule-5 deduction after 20 logged deductions, while
-the lower advanced rules (1--4) stop. Its complete run contains rule 5 twice
-and rule 2 as a distinct deduction family, and the lower-rule exclusion remains
-stopped. The generic solver and the production difficulty checker both pass.
+The replacement keeps 10 initially open cells, but uses two separated local
+constraint groups. The lower advanced rules (1--4) stop after 38 safe cells;
+after the first advanced deduction, the lower rules stop again at 43 safe cells,
+and the newly opened numbers enable a second local advanced deduction. The
+generic solver sees frontiers of 14 and 17 cells at the corresponding checks,
+and the production difficulty checker passes without relying on rule-5 log
+counts alone.
+
+The checked deck hashes are JSON
+`c921be3d976628bb24c89a1181c98c2b7be7bcea7503725d03ec6b2dbec8b8e8` and
+packed 1354-byte data
+`b2445b96fe893487e1dba99e92feda89e261c027d00499e2f582fbf0e929a7f3`.
 
 Reproducible checks:
 
