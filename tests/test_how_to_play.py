@@ -49,13 +49,13 @@ class HowToPlayTests(unittest.TestCase):
             self.assertIn(phrase, self.spec)
 
     def test_help_rows_do_not_overlap(self):
-        rows = ["HOW_TO_RANDOM_Y", "HOW_TO_RANDOM_DETAIL_Y", "HOW_TO_RULE_Y", "HOW_TO_PUZZLE_Y", "HOW_TO_NUMBER_Y", "HOW_TO_AROUND_Y", "HOW_TO_PUZZLE_SELECT_Y", "HOW_TO_MINE_Y", "HOW_TO_PUZZLE_SAME_Y", "HOW_TO_MOVE_Y", "HOW_TO_OPEN_Y", "HOW_TO_FLAG_Y", "HOW_TO_START_Y", "HOW_TO_PUZZLE_NO_GUESS_Y", "HOW_TO_BACK_Y"]
+        rows = ["HOW_TO_RANDOM_Y", "HOW_TO_RANDOM_DETAIL_Y", "HOW_TO_RANDOM_BOARD_Y", "HOW_TO_PUZZLE_Y", "HOW_TO_NUMBER_Y", "HOW_TO_PUZZLE_SAME_Y", "HOW_TO_PUZZLE_NUMBERS_Y", "HOW_TO_PUZZLE_NO_GUESS_Y", "HOW_TO_RULE_Y", "HOW_TO_AROUND_Y", "HOW_TO_MINE_Y", "HOW_TO_MOVE_Y", "HOW_TO_OPEN_Y", "HOW_TO_FLAG_Y", "HOW_TO_START_Y", "HOW_TO_BACK_Y"]
         values = {}
         for row in rows:
             match = re.search(rf"DEF {row}\s+EQU\s+(\d+)", (ROOT / "include" / "graphics.inc").read_text())
             self.assertIsNotNone(match)
             values[row] = int(match.group(1))
-        self.assertEqual(list(values.values()), [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16])
+        self.assertEqual(list(values.values()), list(range(2, 18)))
 
     def test_help_is_prepared_in_the_alternate_bg_map(self):
         hardware = (ROOT / "include" / "hardware.inc").read_text(encoding="utf-8")

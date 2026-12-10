@@ -460,54 +460,57 @@ Graphics_StageTitle::
     ld hl, HowToRandomDetailText
     ld de, BG_MAP_ALT + HOW_TO_RANDOM_DETAIL_Y * BG_MAP_WIDTH + HOW_TO_TEXT_X
     call DrawText
+    ld hl, HowToRandomBoardText
+    ld de, BG_MAP_ALT + HOW_TO_RANDOM_BOARD_Y * BG_MAP_WIDTH + HOW_TO_TEXT_X
+    call DrawText
     jp .helpNext
 .helpPair2:
     cp 43
     jr nz, .helpPair3
-    ld hl, HowToRuleText
-    ld de, BG_MAP_ALT + HOW_TO_RULE_Y * BG_MAP_WIDTH + HOW_TO_TEXT_X
-    call DrawText
     ld hl, HowToPuzzleText
     ld de, BG_MAP_ALT + HOW_TO_PUZZLE_Y * BG_MAP_WIDTH + HOW_TO_TEXT_X
     call DrawText
-    ld hl, HowToPuzzleNumbersText
+    ld hl, HowToPuzzleSelectText
     ld de, BG_MAP_ALT + HOW_TO_NUMBER_Y * BG_MAP_WIDTH + HOW_TO_TEXT_X
+    call DrawText
+    ld hl, HowToPuzzleSameText
+    ld de, BG_MAP_ALT + HOW_TO_PUZZLE_SAME_Y * BG_MAP_WIDTH + HOW_TO_TEXT_X
     call DrawText
     jr .helpNext
 .helpPair3:
     cp 44
     jr nz, .helpPair4
-    ld hl, HowToMineText
-    ld de, BG_MAP_ALT + HOW_TO_MINE_Y * BG_MAP_WIDTH + HOW_TO_TEXT_X
+    ld hl, HowToPuzzleNumbersText
+    ld de, BG_MAP_ALT + HOW_TO_PUZZLE_NUMBERS_Y * BG_MAP_WIDTH + HOW_TO_TEXT_X
     call DrawText
-    ld hl, HowToPuzzleSelectText
-    ld de, BG_MAP_ALT + HOW_TO_PUZZLE_SELECT_Y * BG_MAP_WIDTH + HOW_TO_TEXT_X
+    ld hl, HowToPuzzleNoGuessText
+    ld de, BG_MAP_ALT + HOW_TO_PUZZLE_NO_GUESS_Y * BG_MAP_WIDTH + HOW_TO_TEXT_X
     call DrawText
-    ld hl, HowToAroundText
-    ld de, BG_MAP_ALT + HOW_TO_AROUND_Y * BG_MAP_WIDTH + HOW_TO_TEXT_X
+    ld hl, HowToRuleText
+    ld de, BG_MAP_ALT + HOW_TO_RULE_Y * BG_MAP_WIDTH + HOW_TO_TEXT_X
     call DrawText
     jr .helpNext
 .helpPair4:
     cp 45
     jr nz, .helpPair5
-    ld hl, HowToPuzzleSameText
-    ld de, BG_MAP_ALT + HOW_TO_PUZZLE_SAME_Y * BG_MAP_WIDTH + HOW_TO_TEXT_X
+    ld hl, HowToAroundText
+    ld de, BG_MAP_ALT + HOW_TO_AROUND_Y * BG_MAP_WIDTH + HOW_TO_TEXT_X
+    call DrawText
+    ld hl, HowToMineText
+    ld de, BG_MAP_ALT + HOW_TO_MINE_Y * BG_MAP_WIDTH + HOW_TO_TEXT_X
     call DrawText
     ld hl, HowToMoveText
     ld de, BG_MAP_ALT + HOW_TO_MOVE_Y * BG_MAP_WIDTH + HOW_TO_TEXT_X
-    call DrawText
-    ld hl, HowToOpenText
-    ld de, BG_MAP_ALT + HOW_TO_OPEN_Y * BG_MAP_WIDTH + HOW_TO_TEXT_X
     call DrawText
     jr .helpNext
 .helpPair5:
     cp 46
     jr nz, .helpPair6
+    ld hl, HowToOpenText
+    ld de, BG_MAP_ALT + HOW_TO_OPEN_Y * BG_MAP_WIDTH + HOW_TO_TEXT_X
+    call DrawText
     ld hl, HowToFlagText
     ld de, BG_MAP_ALT + HOW_TO_FLAG_Y * BG_MAP_WIDTH + HOW_TO_TEXT_X
-    call DrawText
-    ld hl, HowToPuzzleNoGuessText
-    ld de, BG_MAP_ALT + HOW_TO_PUZZLE_NO_GUESS_Y * BG_MAP_WIDTH + HOW_TO_TEXT_X
     call DrawText
     ld hl, HowToStartText
     ld de, BG_MAP_ALT + HOW_TO_START_Y * BG_MAP_WIDTH + HOW_TO_TEXT_X
@@ -661,26 +664,32 @@ DrawHowToPlayScreenAlt:
     ld hl, HowToRandomDetailText
     ld de, BG_MAP_ALT + HOW_TO_RANDOM_DETAIL_Y * BG_MAP_WIDTH + HOW_TO_TEXT_X
     call DrawText
-    ld hl, HowToRuleText
-    ld de, BG_MAP_ALT + HOW_TO_RULE_Y * BG_MAP_WIDTH + HOW_TO_TEXT_X
+    ld hl, HowToRandomBoardText
+    ld de, BG_MAP_ALT + HOW_TO_RANDOM_BOARD_Y * BG_MAP_WIDTH + HOW_TO_TEXT_X
     call DrawText
     ld hl, HowToPuzzleText
     ld de, BG_MAP_ALT + HOW_TO_PUZZLE_Y * BG_MAP_WIDTH + HOW_TO_TEXT_X
     call DrawText
-    ld hl, HowToPuzzleNumbersText
+    ld hl, HowToPuzzleSelectText
     ld de, BG_MAP_ALT + HOW_TO_NUMBER_Y * BG_MAP_WIDTH + HOW_TO_TEXT_X
+    call DrawText
+    ld hl, HowToPuzzleSameText
+    ld de, BG_MAP_ALT + HOW_TO_PUZZLE_SAME_Y * BG_MAP_WIDTH + HOW_TO_TEXT_X
+    call DrawText
+    ld hl, HowToPuzzleNumbersText
+    ld de, BG_MAP_ALT + HOW_TO_PUZZLE_NUMBERS_Y * BG_MAP_WIDTH + HOW_TO_TEXT_X
+    call DrawText
+    ld hl, HowToPuzzleNoGuessText
+    ld de, BG_MAP_ALT + HOW_TO_PUZZLE_NO_GUESS_Y * BG_MAP_WIDTH + HOW_TO_TEXT_X
+    call DrawText
+    ld hl, HowToRuleText
+    ld de, BG_MAP_ALT + HOW_TO_RULE_Y * BG_MAP_WIDTH + HOW_TO_TEXT_X
     call DrawText
     ld hl, HowToAroundText
     ld de, BG_MAP_ALT + HOW_TO_AROUND_Y * BG_MAP_WIDTH + HOW_TO_TEXT_X
     call DrawText
-    ld hl, HowToPuzzleSelectText
-    ld de, BG_MAP_ALT + HOW_TO_PUZZLE_SELECT_Y * BG_MAP_WIDTH + HOW_TO_TEXT_X
-    call DrawText
     ld hl, HowToMineText
     ld de, BG_MAP_ALT + HOW_TO_MINE_Y * BG_MAP_WIDTH + HOW_TO_TEXT_X
-    call DrawText
-    ld hl, HowToPuzzleSameText
-    ld de, BG_MAP_ALT + HOW_TO_PUZZLE_SAME_Y * BG_MAP_WIDTH + HOW_TO_TEXT_X
     call DrawText
     ld hl, HowToMoveText
     ld de, BG_MAP_ALT + HOW_TO_MOVE_Y * BG_MAP_WIDTH + HOW_TO_TEXT_X
@@ -690,9 +699,6 @@ DrawHowToPlayScreenAlt:
     call DrawText
     ld hl, HowToFlagText
     ld de, BG_MAP_ALT + HOW_TO_FLAG_Y * BG_MAP_WIDTH + HOW_TO_TEXT_X
-    call DrawText
-    ld hl, HowToPuzzleNoGuessText
-    ld de, BG_MAP_ALT + HOW_TO_PUZZLE_NO_GUESS_Y * BG_MAP_WIDTH + HOW_TO_TEXT_X
     call DrawText
     ld hl, HowToStartText
     ld de, BG_MAP_ALT + HOW_TO_START_Y * BG_MAP_WIDTH + HOW_TO_TEXT_X
@@ -1251,10 +1257,19 @@ HowToRandomText:
 HowToRandomDetailText:
     db TILE_LETTER_A + 'C' - 'A', TILE_LETTER_A + 'H' - 'A'
     db TILE_LETTER_A + 'O' - 'A', TILE_LETTER_A + 'O' - 'A', TILE_LETTER_A + 'S' - 'A'
-    db TILE_BLANK, TILE_LETTER_A + 'D' - 'A', TILE_LETTER_A + 'I' - 'A'
+    db TILE_LETTER_A + 'E' - 'A', TILE_BLANK, TILE_LETTER_A + 'D' - 'A'
+    db TILE_LETTER_A + 'I' - 'A'
     db TILE_LETTER_A + 'F' - 'A', TILE_LETTER_A + 'F' - 'A', TILE_LETTER_A + 'I' - 'A'
     db TILE_LETTER_A + 'C' - 'A', TILE_LETTER_A + 'U' - 'A', TILE_LETTER_A + 'L' - 'A'
     db TILE_LETTER_A + 'T' - 'A', TILE_LETTER_A + 'Y' - 'A', $FF
+HowToRandomBoardText:
+    db TILE_LETTER_A + 'N' - 'A', TILE_LETTER_A + 'E' - 'A'
+    db TILE_LETTER_A + 'W' - 'A', TILE_BLANK, TILE_LETTER_A + 'B' - 'A'
+    db TILE_LETTER_A + 'O' - 'A', TILE_LETTER_A + 'A' - 'A', TILE_LETTER_A + 'R' - 'A'
+    db TILE_LETTER_A + 'D' - 'A', TILE_BLANK, TILE_LETTER_A + 'E' - 'A'
+    db TILE_LETTER_A + 'A' - 'A', TILE_LETTER_A + 'C' - 'A', TILE_LETTER_A + 'H' - 'A'
+    db TILE_BLANK, TILE_LETTER_A + 'G' - 'A', TILE_LETTER_A + 'A' - 'A'
+    db TILE_LETTER_A + 'M' - 'A', TILE_LETTER_A + 'E' - 'A', $FF
 HowToPuzzleText:
     db TILE_LETTER_A + 'P' - 'A', TILE_LETTER_U, TILE_LETTER_Z, TILE_LETTER_Z
     db TILE_LETTER_A + 'L' - 'A', TILE_LETTER_A + 'E' - 'A', TILE_BLANK
