@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 from pathlib import Path
+import subprocess
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -25,12 +26,28 @@ def parse():
 def main():
     pages = parse()
     chars = "".join(dict.fromkeys("".join("".join(page) for page in pages)))
-    if len(chars) != 70:
-        raise ValueError(f"unexpected help glyph count: {len(chars)} (update graphics.inc intentionally)")
-    font = ImageFont.truetype(str(FONT), 8)
+    if len(chars) > 110:
+        raise ValueError(f"help glyph count exceeds VRAM budget: {len(chars)} > 110")
+    charset = subprocess.check_output(
+        ["fc-query", "--format=%{charset}", str(FONT)], text=True
+    ).strip()
+    cmap = set()
+    for token in charset.split():
+        bounds = [int(part, 16) for part in token.split("-")]
+        cmap.update(range(bounds[0], bounds[-1] + 1))
     for ch in chars:
-        if ch != " " and not font.getmask(ch).getbbox():
-            raise ValueError(f"font has no glyph for {ch!r}")
+        if ch != " " and ord(ch) not in cmap:
+            raise ValueError(f"font cmap has no glyph for {ch!r}")
+    font = ImageFont.truetype(str(FONT), 8)
+    rendered = {}
+    for ch in chars:
+        if ch != " ":
+            mask = font.getmask(ch)
+            if not mask.getbbox():
+                raise ValueError(f"font has empty glyph for {ch!r}")
+            rendered[ch] = bytes(mask)
+    if rendered.get("あ") == rendered.get("ん"):
+        raise ValueError("distinct Japanese glyphs rendered identically")
     palette = [0xE0, 0xF8, 0xD0, 0x88, 0xC0, 0x70, 0x34, 0x68, 0x56, 0x08, 0x18, 0x20] + [0] * 756
     image = Image.new("P", (len(chars) * 8, 8), 0)
     image.putpalette(palette)

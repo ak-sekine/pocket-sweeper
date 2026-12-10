@@ -100,6 +100,9 @@ DrawJapaneseHelpPage:
     call DrawText
     ld hl, HelpPage1Line9
     ld de, BG_MAP_ALT + 16 * BG_MAP_WIDTH + 1
+    call DrawText
+    ld hl, HelpPage1Line10
+    ld de, BG_MAP_ALT + 17 * BG_MAP_WIDTH + 1
     jp DrawText
 .page2:
     ld hl, HelpPage2Line1
@@ -122,6 +125,9 @@ DrawJapaneseHelpPage:
     call DrawText
     ld hl, HelpPage2Line7
     ld de, BG_MAP_ALT + 16 * BG_MAP_WIDTH + 1
+    call DrawText
+    ld hl, HelpPage2Line8
+    ld de, BG_MAP_ALT + 17 * BG_MAP_WIDTH + 1
     jp DrawText
 .page3:
     ld hl, HelpPage3Line1
@@ -144,11 +150,10 @@ DrawJapaneseHelpPage:
     call DrawText
     ld hl, HelpPage3Line7
     ld de, BG_MAP_ALT + 16 * BG_MAP_WIDTH + 1
+    call DrawText
+    ld hl, HelpPage3Line8
+    ld de, BG_MAP_ALT + 17 * BG_MAP_WIDTH + 1
     jp DrawText
-    ldh a, [rLCDC]
-    or LCDCF_BG9C00
-    ldh [rLCDC], a
-    ret
 
 Graphics_ShowTitleMap::
     call ClearOAM

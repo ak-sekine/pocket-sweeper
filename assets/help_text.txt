@@ -7,7 +7,8 @@ PUZZLE MODE
 ばんごうを えらびます
 おなじばんごうは おなじはいち
 すうじを てがかりに とけます
-LEFT RIGHT B BACK
+← →:ページ
+B:もどる
 
 [page2]
 HOW TO PLAY 2/3
@@ -16,13 +17,15 @@ HOW TO PLAY 2/3
 ばくだんを ひらかない
 まわりの すうじを てがかりに
 ばくだんの いちを みつける
-LEFT RIGHT B BACK
+← →:ページ
+B:もどる
 
 [page3]
 HOW TO PLAY 3/3
 そうさ
-ARROWS: うごかす
-A: ますを ひらく
-B: ばくだんを しるし
-START: はじめる
-LEFT RIGHT B BACK
+十字キー:カーソルをうごかす
+A:ますをひらく
+B:はたをつける はずす
+START:ポーズ
+B:タイトルへもどる
+← →:ページ

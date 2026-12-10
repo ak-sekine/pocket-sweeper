@@ -181,6 +181,16 @@ jobs:
             echo "::error::$summary"
             exit 1
           fi
+      - name: Run Issue 51 Japanese help browser smoke tests
+        env:
+          POCKET_SWEEPER_WEB_URL: http://127.0.0.1:4173/pocket-sweeper/
+        run: |
+          set -euo pipefail
+          if ! python3 -m unittest tests.issue51_browser_smoke 2>&1 | tee issue51-browser-tests.log; then
+            summary=$(tail -120 issue51-browser-tests.log | tr '\n' ' ' | cut -c1-6000)
+            echo "::error::$summary"
+            exit 1
+          fi
       - name: Run Issue 25 all-puzzles DMG runtime verification
         run: |
           set -euo pipefail

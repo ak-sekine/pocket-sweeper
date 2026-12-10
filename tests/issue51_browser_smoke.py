@@ -41,6 +41,14 @@ class Issue51HowToPlayBrowserSmoke(unittest.TestCase):
                     return x[1].every((v,i)=> (e.module._emulator_read_mem(e.e,x[0]+i)&255)===v);
                 }""", arg=[address, values])
 
+            def vram_tile_matches(tile):
+                expected = list((Path(__file__).parents[1] / "obj" / "help_font.2bpp").read_bytes()[(tile - 138) * 16:(tile - 138) * 16 + 16])
+                page.wait_for_function("""(x) => {
+                    const e=window.eval('emulator');
+                    if ((e.module._emulator_read_mem(e.e,0xff41)&3)!==1) return false;
+                    return x[1].every((v,i)=> (e.module._emulator_read_mem(e.e,0x8000+x[0]*16+i)&255)===v);
+                }""", arg=[tile, expected])
+
             def generated(label):
                 text = (Path(__file__).parents[1] / "obj" / "help_text.inc").read_text()
                 line = next(x for x in text.splitlines() if x.startswith(label + ":"))
@@ -54,6 +62,7 @@ class Issue51HowToPlayBrowserSmoke(unittest.TestCase):
             help = 0x9C00
             vram(help + 1 * 32 + 2, generated("HelpPage1Line1"))
             vram(help + 4 * 32 + 1, generated("HelpPage1Line3"))
+            vram_tile_matches(generated("HelpPage1Line3")[0])
             tap("ArrowRight")
             wait_value("wGameHowToPage", 2)
             vram(help + 5 * 32, generated("HelpPage2Line3"))
