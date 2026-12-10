@@ -13,7 +13,8 @@ SYM_PATH = Path(os.environ.get("POCKET_SWEEPER_SYM", "obj/pocket-sweeper.sym"))
 def symbols():
     result = {}
     wanted = {"wBoard", "wMinesPlaced", "wGameDifficultySelect", "wGameCurrentDifficulty", "wGameDifficultyStageRow", "wGamePlayfieldStageRow", "wGamePauseStageRow", "wGamePauseSelection", "wGameTitleStageRow", "wGameTitleSelection", "wGameTitle", "wGameHowToPlay",
-              "wBoardWidth", "wBoardHeight", "wGameOver", "wGamePaused", "wCursorX", "wCursorY"}
+              "wBoardWidth", "wBoardHeight", "wGameOver", "wGamePaused", "wCursorX", "wCursorY",
+              "wGameDrawHead", "wGameDrawTail", "wBoardBgX", "wBoardBgY"}
     for line in SYM_PATH.read_text(encoding="utf-8").splitlines():
         match = re.match(r"^[0-9a-fA-F]{2}:([0-9a-fA-F]{4}) (\w+)$", line)
         if match and match.group(2) in wanted:
@@ -182,6 +183,77 @@ class Issue9BrowserSmoke(unittest.TestCase):
                             self.assertEqual(title_map[row * 32 + col], initial_title_map[row * 32 + col],
                                              f"returned title differs at {col},{row}")
                 context.close()
+            browser.close()
+
+    def test_random_game_over_reveals_mines_and_wrong_flags(self):
+        s = symbols()
+        with sync_playwright() as playwright:
+            browser = playwright.chromium.launch(headless=True)
+            page = browser.new_page(viewport={"width": 960, "height": 720})
+            page.goto(BASE_URL, wait_until="networkidle", timeout=30_000)
+            page.wait_for_function("window.__pocketSweeperStartup && ['started', 'waiting-for-user'].includes(window.__pocketSweeperStartup.state)")
+            if page.evaluate("window.__pocketSweeperStartup.state") == "waiting-for-user":
+                page.locator("#mainCanvas").click(position={"x": 80, "y": 72})
+                page.wait_for_function("window.__pocketSweeperStartup.state === 'started'")
+
+            def read(a):
+                return page.evaluate("(a) => { const e=window.eval('emulator'); return e.module._emulator_read_mem(e.e,a)&255; }", a)
+
+            def tap(key):
+                page.keyboard.down(key)
+                page.wait_for_timeout(80)
+                page.keyboard.up(key)
+                page.wait_for_timeout(80)
+
+            def wait_value(name, value):
+                page.wait_for_function("(x) => { const e=window.eval('emulator'); return (e.module._emulator_read_mem(e.e,x[0])&255)===x[1]; }", arg=[s[name], value])
+
+            def move_to(x, y):
+                for _ in range(x - read(s["wCursorX"])): tap("ArrowRight")
+                for _ in range(read(s["wCursorX"]) - x): tap("ArrowLeft")
+                for _ in range(y - read(s["wCursorY"])): tap("ArrowDown")
+                for _ in range(read(s["wCursorY"]) - y): tap("ArrowUp")
+
+            def read_board():
+                count = read(s["wBoardWidth"]) * read(s["wBoardHeight"])
+                return page.evaluate("(args) => { const e=window.eval('emulator'); return Array.from({length:args[1]},(_,i)=>e.module._emulator_read_mem(e.e,args[0]+i)&255); }", [s["wBoard"], count])
+
+            def read_visible():
+                return page.wait_for_function("""(s) => {
+                    const e=window.eval('emulator'); const read=a=>e.module._emulator_read_mem(e.e,a)&255;
+                    if ((read(0xff41)&3)!==1 || read(s.head)!==read(s.tail)) return false;
+                    const base=(read(0xff40)&8)?0x9c00:0x9800, x=read(s.bgx), y=read(s.bgy);
+                    return Array.from({length:s.width*s.height},(_,i)=>read(base+(y+Math.floor(i/s.width))*32+x+i%s.width));
+                }""", arg={"head":s["wGameDrawHead"],"tail":s["wGameDrawTail"],"bgx":s["wBoardBgX"],"bgy":s["wBoardBgY"],"width":read(s["wBoardWidth"]),"height":read(s["wBoardHeight"])}).json_value()
+
+            wait_value("wGameTitleStageRow", 255)
+            wait_value("wGameTitleSelection", 0)
+            tap("x")
+            wait_value("wGameDifficultySelect", 1)
+            wait_value("wGameDifficultyStageRow", 18)
+            tap("x")
+            wait_value("wGameDifficultySelect", 0)
+            wait_value("wGamePlayfieldStageRow", 255)
+            move_to(4, 4)
+            tap("x")
+            wait_value("wMinesPlaced", 1)
+            board = read_board()
+            width, height = read(s["wBoardWidth"]), read(s["wBoardHeight"])
+            mines = [(i % width, i // width) for i, cell in enumerate(board) if cell & 0x10]
+            safe_closed = [(i % width, i // width) for i, cell in enumerate(board) if not (cell & 0x10 or cell & 0x20)]
+            self.assertGreaterEqual(len(mines), 3)
+            self.assertTrue(safe_closed)
+            triggered, correct_flag, wrong_flag = mines[0], mines[1], safe_closed[0]
+            move_to(*wrong_flag); tap("z")
+            move_to(*correct_flag); tap("z")
+            move_to(*triggered); tap("x")
+            wait_value("wGameOver", 1)
+            visible = read_visible()
+            self.assertEqual(visible[triggered[1] * width + triggered[0]], 12)
+            for x, y in mines[1:]:
+                self.assertEqual(visible[y * width + x], 11, "random loss no longer reveals an untriggered mine")
+            self.assertEqual(visible[wrong_flag[1] * width + wrong_flag[0]], 13,
+                             "random loss no longer marks a wrong flag")
             browser.close()
 
 

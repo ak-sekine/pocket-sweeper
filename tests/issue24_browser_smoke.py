@@ -197,6 +197,7 @@ class Issue24BrowserSmoke(unittest.TestCase):
                     wait_value("wGamePaused", 0)
                     wait_value("wGamePlayfieldStageRow", 255)
                     self.assertEqual(read(s["wPuzzleLastStarted"]), 1)
+                    initial_tiles = read_board_tiles(deck[1])
                     # Keep both a wrong flag and a correct flag, then open a
                     # different mine through normal input.
                     mine_x, mine_y = deck[1]["mines"][0]
@@ -220,14 +221,16 @@ class Issue24BrowserSmoke(unittest.TestCase):
                         if index not in {triggered, correct_flag, wrong_flag}:
                             self.assertNotIn(cell, {11, 12, 13},
                                              "unrelated loss tile was revealed")
+                            self.assertEqual(cell, initial_tiles[index],
+                                             "unrelated puzzle tile changed on loss")
                     # A retries the same puzzle and restores its initial
                     # state, including removal of both manual flags.
                     tap("x")
                     wait_value("wGameOver", 0)
                     wait_value("wGamePlayfieldStageRow", 255)
                     retry_tiles = read_board_tiles(deck[1])
-                    self.assertEqual(retry_tiles[wrong_flag], 0)
-                    self.assertEqual(retry_tiles[correct_flag], 0)
+                    self.assertEqual(retry_tiles, initial_tiles,
+                                     "puzzle retry did not restore the complete initial board")
                     for _ in range(mine_x): tap("ArrowRight")
                     for _ in range(mine_y): tap("ArrowDown")
                     tap("x")
