@@ -164,6 +164,8 @@ wGamePreviousTitleSelection::
     ds 1
 wGameHowToPlay::
     ds 1
+wGameHowToPage::
+    ds 1
 wPuzzleMode::
     ds 1
 wPuzzleSelect::
@@ -587,16 +589,19 @@ Game_HandleInput::
     ld a, [wGameHowToPlay]
     and PAD_LEFT
     jr z, .howToRight
+    ld a, [wGameHowToPage]
     cp 1
     ret z
     dec a
     jr .howToPageChanged
 .howToRight:
+    ld a, [wGameHowToPage]
     cp 3
     ret z
     inc a
 .howToPageChanged:
     ld [wGameHowToPlay], a
+    ld [wGameHowToPage], a
     ld a, 1
     ld [wGameTitleDrawPending], a
     ret

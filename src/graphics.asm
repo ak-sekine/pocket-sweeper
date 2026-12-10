@@ -65,7 +65,7 @@ Graphics_DrawHowToPlayScreen::
     ret
 
 DrawJapaneseHelpPage:
-    ld a, [wGameHowToPlay]
+    ld a, [wGameHowToPage]
     cp 2
     jr z, .page2
     cp 3
@@ -636,6 +636,11 @@ LoadGameTiles:
     ld hl, FontTiles
     ld de, $8000 + TILE_DIGIT_0 * TILE_BYTES
     ld bc, FONT_UI_TILE_COUNT * TILE_BYTES
+    call CopyBytes
+
+    ld hl, FontTiles + 65 * TILE_BYTES
+    ld de, $8000 + TILE_JP_HIRAGANA * TILE_BYTES
+    ld bc, 46 * TILE_BYTES
     call CopyBytes
 
     ; Cursor Sprite tiles are stored after the contiguous UI font tiles.
