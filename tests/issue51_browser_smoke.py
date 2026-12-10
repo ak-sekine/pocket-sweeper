@@ -56,6 +56,8 @@ class Issue51HowToPlayBrowserSmoke(unittest.TestCase):
                 return [14 if value == "TILE_BLANK" else int(value) for value in values]
 
             wait_value("wGameTitleStageRow", 255)
+            wait_value("wGameTitle", 1)
+            wait_value("wGameTitleSelection", 0)
             tap("ArrowDown"); tap("ArrowDown"); tap("x")
             wait_value("wGameHowToPlay", 1)
             wait_value("wGameHowToPage", 1)
