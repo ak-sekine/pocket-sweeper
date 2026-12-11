@@ -124,6 +124,7 @@ class Issue51HowToPlayBrowserSmoke(unittest.TestCase):
             wait("wGameHowToPage", 4)
             tap("ArrowLeft")
             wait("wGameHowToPage", 3)
+            wait("wGameHowToStageRow", 255)
             tap("z")
             wait("wGameHowToPlay", 0)
             wait("wGameTitleFromHowToStageRow", 255)
