@@ -47,7 +47,12 @@ class Issue51HowToPlayBrowserSmoke(unittest.TestCase):
                 page.wait_for_function("(a) => { const e=window.eval('emulator'); return (e.module._emulator_read_mem(e.e,a)&255)===0; }", arg=s["wJoyCurrent"])
 
             def map_bytes(base, row, col, count):
-                return page.evaluate("(x) => { const e=window.eval('emulator'); return Array.from({length:x[2]}, (_,i)=>e.module._emulator_read_mem(e.e,x[0]+x[1]*32+x[3]+i)&255); }", [base, row, count, col])
+                return page.wait_for_function("""(x) => {
+                    const e=window.eval('emulator');
+                    const read = a => e.module._emulator_read_mem(e.e,a)&255;
+                    if ((read(0xff41)&3)!==1) return false;
+                    return Array.from({length:x[2]}, (_,i)=>read(x[0]+x[1]*32+x[3]+i));
+                }""", [base, row, count, col]).json_value()
 
             def active_map():
                 return 0x9C00 if read(0xFF40) & 8 else 0x9800
