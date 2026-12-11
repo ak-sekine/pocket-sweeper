@@ -49,7 +49,7 @@ class HowToPlayTests(unittest.TestCase):
         self.assertNotIn("ld a, 1\n    ld [wGamePreviousTitleSelection]", returned)
 
     def test_spec_records_menu_and_controls(self):
-        for phrase in ("START GAME", "HOW TO PLAY", "RANDOM MODE", "PUZZLE MODE", "CHOOSE DIFFICULTY", "USE THE NUMBERS", "Bボタンでタイトルへ戻る", "周囲8マス"):
+        for phrase in ("START GAME", "HOW TO PLAY", "RANDOM MODE", "PUZZLE MODE", "ゲームオーバー", "固定フッター", "周囲8マス"):
             self.assertIn(phrase, self.spec)
 
     def test_help_rows_do_not_overlap(self):
