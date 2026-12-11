@@ -32,12 +32,11 @@ ASCII_TILES = {
     ":": "TILE_COLON",
 }
 MENU_TEXT = {
-    "PauseMenuHeading": ("ポーズ", 15),
     "PauseResumeText": ("つづける", 14),
     "PauseRestartText": ("やりなおす", 14),
     "PauseBackToTitleText": ("タイトルへ", 14),
-    "PuzzleSelectHelpLine1": ("うえ した: 1ずつ", 19),
-    "PuzzleSelectHelpLine2": ("ひだり みぎ: 10ずつ", 19),
+    "PuzzleSelectHelpLine1": ("↑↓:ばんごうを　1ずつ　かえる", 19),
+    "PuzzleSelectHelpLine2": ("←→:ばんごうを　10ずつ　かえる", 19),
     "PuzzleSelectHelpLine3": ("A:はじめる B:もどる", 19),
 }
 VOICED = "がぎぐげござじずぜぞだぢづでどばびぶべぼぱぴぷぺぽ"
@@ -69,7 +68,7 @@ def visual_line(line):
 
 
 def expression(char):
-    if char == " ":
+    if char in (" ", "\u3000"):
         return "TILE_BLANK"
     if char in ASCII_TILES:
         return ASCII_TILES[char]

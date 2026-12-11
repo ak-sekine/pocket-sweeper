@@ -643,12 +643,17 @@ Graphics_StagePause::
     ret
 .stageFrameLower:
     cp 19
-    jr nz, .stageHeading
+    jr nz, .stageMenuText
     call Game_DrawPauseFrameLowerAlt
+IF DEF(POCKET_SWEEPER_EN)
     ld a, 20
+ELSE
+    ld a, 21
+ENDC
     ld [wGamePauseStageRow], a
     ret
-.stageHeading:
+.stageMenuText:
+IF DEF(POCKET_SWEEPER_EN)
     cp 20
     jr nz, .stageResume
     call Game_DrawPauseHeadingAlt
@@ -656,6 +661,7 @@ Graphics_StagePause::
     ld [wGamePauseStageRow], a
     ret
 .stageResume:
+ENDC
     cp 21
     jr nz, .stageRestart
     call Game_DrawPauseResumeAlt

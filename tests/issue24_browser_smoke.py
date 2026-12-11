@@ -164,6 +164,12 @@ class Issue24BrowserSmoke(unittest.TestCase):
                 wait_vram_values(0x9C00 + row * 32 + 1, generated(label))
                 wait_vram_values(0x9C00 + (row - 1) * 32 + 1, generated(label + "Marks"))
             selector_cursor = (read(s["wCursorX"]), read(s["wCursorY"]))
+            for key, number in (("ArrowUp", 2), ("ArrowDown", 1),
+                                ("ArrowRight", 11), ("ArrowLeft", 1)):
+                tap(key)
+                wait_value("wPuzzleNumber", number)
+                wait_vram_values(0x9C00 + 7 * 32 + 7,
+                                 [21 + int(digit) for digit in f"{number:03}"])
             oam_hidden = page.wait_for_function("""() => {
                 const e=window.eval('emulator'); const read=a => e.module._emulator_read_mem(e.e,a)&255;
                 if ((read(0xff41)&3)!==1) return false;
@@ -222,14 +228,14 @@ class Issue24BrowserSmoke(unittest.TestCase):
                     wait_vram_values(pause_map + 4 * 32 + 1, [15] + [19] * 17 + [16])
                     wait_vram_values(pause_map + 13 * 32 + 1, [17] + [19] * 17 + [18])
                     interiors = {row: [20] + [14] * 17 + [20] for row in range(5, 13)}
-                    for label, row in (("PauseMenuHeading", 6), ("PauseResumeText", 8),
-                                      ("PauseRestartText", 10), ("PauseBackToTitleText", 12)):
+                    # The former heading and its marks must stay blank.
+                    for label, row in (("PauseResumeText", 8), ("PauseRestartText", 10),
+                                      ("PauseBackToTitleText", 12)):
                         expected = generated(label)
                         self.assertTrue(all(tile >= 138 for tile in expected), label)
                         interiors[row][4:4 + len(expected)] = expected
-                    for label, row in (("PauseMenuHeading", 6), ("PauseResumeText", 8)):
-                        marks = generated(label + "Marks")
-                        interiors[row - 1][4:4 + len(marks)] = marks
+                    marks = generated("PauseResumeTextMarks")
+                    interiors[7][4:4 + len(marks)] = marks
                     interiors[8][2] = 59
                     for row, expected in interiors.items():
                         wait_vram_values(pause_map + row * 32 + 1, expected)

@@ -29,7 +29,9 @@ DEF PAUSE_MENU_X       EQU 1
 DEF PAUSE_MENU_Y       EQU 4
 DEF PAUSE_MENU_WIDTH   EQU 19
 DEF PAUSE_MENU_HEIGHT  EQU 10
+IF DEF(POCKET_SWEEPER_EN)
 DEF PAUSE_HEADING_ROW  EQU 2
+ENDC
 DEF PAUSE_RESUME_ROW   EQU 4
 DEF PAUSE_RESTART_ROW  EQU 6
 DEF PAUSE_TITLE_ROW    EQU 8
@@ -1792,18 +1794,22 @@ Game_UpdateTimeDisplay:
 
 Game_DrawPauseMenu:
     call Game_DrawPauseFrame
+IF DEF(POCKET_SWEEPER_EN)
     ld de, BG_MAP + (PAUSE_MENU_Y + PAUSE_HEADING_ROW) * BG_MAP_WIDTH + PAUSE_MENU_X + 4
     call .Heading
+ENDC
     ld de, BG_MAP + (PAUSE_MENU_Y + PAUSE_RESUME_ROW) * BG_MAP_WIDTH + PAUSE_MENU_X + 2
     call .Resume
     ld de, BG_MAP + (PAUSE_MENU_Y + PAUSE_RESTART_ROW) * BG_MAP_WIDTH + PAUSE_MENU_X + 2
     call .Restart
     ld de, BG_MAP + (PAUSE_MENU_Y + PAUSE_TITLE_ROW) * BG_MAP_WIDTH + PAUSE_MENU_X + 2
     jp .Title
+IF DEF(POCKET_SWEEPER_EN)
 .Heading:
     ld hl, PauseMenuHeadingMarks
     ld bc, PauseMenuHeading
     jp DrawMenuTextWithMarks
+ENDC
 .Resume:
     ld c, PAUSE_MENU_RESUME
     call Game_DrawPauseMenuItemMarker
@@ -1826,14 +1832,18 @@ Game_DrawPauseMenu:
 Game_DrawPauseMenuAlt::
     call Game_DrawPauseFrameAlt
     call Game_DrawPauseFrameLowerAlt
+IF DEF(POCKET_SWEEPER_EN)
     call Game_DrawPauseHeadingAlt
+ENDC
     call Game_DrawPauseResumeAlt
     call Game_DrawPauseRestartAlt
     jp Game_DrawPauseTitleAlt
 
+IF DEF(POCKET_SWEEPER_EN)
 Game_DrawPauseHeadingAlt::
     ld de, BG_MAP_ALT + (PAUSE_MENU_Y + PAUSE_HEADING_ROW) * BG_MAP_WIDTH + PAUSE_MENU_X + 4
     jp Game_DrawPauseMenu.Heading
+ENDC
 
 Game_DrawPauseResumeAlt::
     ld de, BG_MAP_ALT + (PAUSE_MENU_Y + PAUSE_RESUME_ROW) * BG_MAP_WIDTH + PAUSE_MENU_X + 2
