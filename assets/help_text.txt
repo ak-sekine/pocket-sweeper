@@ -1,5 +1,5 @@
 [page1]
-HOW TO PLAY 1/4
+HOW TO PLAY 1/5
 ルール
 じらいを ひらくと まけ
 あんぜんな ますを
@@ -10,7 +10,7 @@ HOW TO PLAY 1/4
 B:もどる
 
 [page2]
-HOW TO PLAY 2/4
+HOW TO PLAY 2/5
 ルール
 すうじは まわり8ますの
 じらいの かず
@@ -20,7 +20,7 @@ HOW TO PLAY 2/4
 B:もどる
 
 [page3]
-HOW TO PLAY 3/4
+HOW TO PLAY 3/5
 そうさ
 十字キー:カーソルをうごかす
 A:ますをひらく
@@ -30,21 +30,27 @@ B:せつめいは もどる
 ← →:ページ
 
 [page4]
-HOW TO PLAY 4/4
+HOW TO PLAY 4/5
 モード
-@row4
+@row5
 RANDOM MODE
-@row6
+@row7
 まいかい ちがう はいちです
-@row8
-PUZZLE MODE
-@row10
-ばんごうを えらびます
-@row12
-おなじ ばんごうは おなじはいち
-@row14
-すうじを てがかりに とけます
-@row16
+@row9
 ← →:ページ
-@row17
+B:かえる
+
+[page5]
+HOW TO PLAY 5/5
+モード
+@row5
+PUZZLE MODE
+@row7
+ばんごうを えらびます
+@row9
+おなじ ばんごうは おなじはいち
+@row11
+すうじを てがかりに とけます
+@row13
+← →:ページ
 B:かえる

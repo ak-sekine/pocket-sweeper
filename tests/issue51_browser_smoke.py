@@ -58,7 +58,7 @@ class Issue51HowToPlayBrowserSmoke(unittest.TestCase):
                 return 0x9C00 if read(0xFF40) & 8 else 0x9800
 
             def assert_header(base, page_number):
-                expected = [39, 46, 54, 14, 51, 46, 14, 47, 43, 32, 56, 14, 21 + page_number, 138, 21 + 4]
+                expected = [39, 46, 54, 14, 51, 46, 14, 47, 43, 32, 56, 14, 21 + page_number, 138, 26]
                 self.assertEqual(map_bytes(base, 1, 1, len(expected)), expected)
 
             def scan_map(tile):
@@ -112,7 +112,7 @@ class Issue51HowToPlayBrowserSmoke(unittest.TestCase):
                         expected_row.append(1 + nearby)
                 expected_diagram.append(expected_row)
             for row, expected in enumerate(expected_diagram):
-                self.assertEqual(map_bytes(help, 9 + row, 8, 3), expected)
+                self.assertEqual(map_bytes(help, 11 + row, 8, 3), expected)
 
             tap("ArrowRight")
             wait("wGameHowToPage", 3)
@@ -129,9 +129,14 @@ class Issue51HowToPlayBrowserSmoke(unittest.TestCase):
             help = active_map()
             assert_header(help, 4)
             tap("ArrowRight")
-            wait("wGameHowToPage", 4)
+            wait("wGameHowToPage", 5)
+            wait("wGameHowToStageRow", 255)
+            help = active_map()
+            assert_header(help, 5)
+            tap("ArrowRight")
+            wait("wGameHowToPage", 5)
             tap("ArrowLeft")
-            wait("wGameHowToPage", 3)
+            wait("wGameHowToPage", 4)
             wait("wGameHowToStageRow", 255)
             tap("z")
             wait("wGameHowToPlay", 0)

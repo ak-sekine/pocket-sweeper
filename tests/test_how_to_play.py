@@ -53,7 +53,7 @@ class HowToPlayTests(unittest.TestCase):
     def test_help_rows_do_not_overlap(self):
         help_text = (ROOT / "assets" / "help_text.txt").read_text(encoding="utf-8")
         pages = help_text.split("[page")[1:]
-        self.assertEqual(len(pages), 4)
+        self.assertEqual(len(pages), 5)
         self.assertTrue(all(len([line for line in page.splitlines() if line and not line.startswith("@")]) <= 12 for page in pages))
 
     def test_help_marks_are_lower_in_the_shared_tile(self):
@@ -62,10 +62,18 @@ class HowToPlayTests(unittest.TestCase):
         for name, bitmap in ((name, value[1]) for name, value in MARKS.items()):
             lit_rows = [row for row, bits in enumerate(bitmap) if bits]
             self.assertGreaterEqual(min(lit_rows), 4, name)
-            self.assertLessEqual(max(lit_rows), 6, name)
+            self.assertEqual(max(lit_rows), 7, name)
             lit_columns = [column for bits in bitmap for column in range(8) if bits & (0x80 >> column)]
             self.assertGreaterEqual(min(lit_columns), 3, name)
             self.assertGreaterEqual(max(lit_columns), 6, name)
+
+    def test_help_text_lines_have_a_blank_row(self):
+        generated = (ROOT / "obj" / "help_text.inc").read_text(encoding="utf-8")
+        for page in range(1, 6):
+            table = generated.split(f"HowToPage{page}StageTable:", 1)[1].split("\n\n", 1)[0]
+            entries = re.findall(r"dw (HelpPage\d+\w+)\n\s+db (\d+), \d+", table)
+            text_rows = [int(row) for label, row in entries if "Mark" not in label and "Diagram" not in label]
+            self.assertTrue(all(b - a >= 2 for a, b in zip(text_rows, text_rows[1:])), page)
 
     def test_help_glyphs_match_the_recorded_misaki_subset(self):
         from assets.misaki_help_glyphs import GLYPHS

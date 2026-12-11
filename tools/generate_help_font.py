@@ -18,8 +18,8 @@ MARKS = {
     # These tiles are staged one map row above the base kana.  Keep the
     # marks in the lower part of that tile so they read as the diacritic of
     # the kana below, rather than as punctuation on the preceding line.
-    "\u3099": ("HELP_DAKUTEN_TILE", (0x00, 0x00, 0x00, 0x00, 0x12, 0x09, 0x00, 0x00)),
-    "\u309a": ("HELP_HANDAKUTEN_TILE", (0x00, 0x00, 0x00, 0x00, 0x0c, 0x12, 0x0c, 0x00)),
+    "\u3099": ("HELP_DAKUTEN_TILE", (0x00, 0x00, 0x00, 0x00, 0x12, 0x00, 0x00, 0x09)),
+    "\u309a": ("HELP_HANDAKUTEN_TILE", (0x00, 0x00, 0x00, 0x00, 0x0c, 0x12, 0x00, 0x0c)),
 }
 DIAGRAM = [
     (["TILE_OPEN_0 + 1", "TILE_MINE", "TILE_OPEN_0 + 1"], 9, 8),
@@ -71,13 +71,17 @@ def main():
     records, chars = [], []
     for page_number, page in enumerate(pages, 1):
         page_records, row = [], 1
+        last_text_row = None
         for source in page:
             if source.startswith("@row"):
                 row = int(source[4:])
                 continue
             if source == "@diagram":
-                page_records.extend((f"HelpPage{page_number}Diagram{i}", values, r, c, []) for i, (values, r, c) in enumerate(DIAGRAM, 1))
-                row = 12
+                # Keep the three diagram rows packed, but leave the same
+                # one-row rhythm for the preceding text and following help.
+                page_records.extend((f"HelpPage{page_number}Diagram{i}", values, r + 2, c, []) for i, (values, r, c) in enumerate(DIAGRAM, 1))
+                row = 14
+                last_text_row = None
                 continue
             cells, marks = visual_line(source)
             if len(cells) > 20:
@@ -93,6 +97,8 @@ def main():
                 row += 1
             if row > 17:
                 raise ValueError(f"line or mark does not fit 18-row DMG screen: row {row}: {source}")
+            if last_text_row is not None and row - last_text_row < 2:
+                raise ValueError(f"text lines must have one blank tile row: page {page_number}, row {row}: {source}")
             for char in cells:
                 if expression(char) is None:
                     if char not in GLYPHS or char in VOICED:
@@ -101,7 +107,8 @@ def main():
                         chars.append(char)
             label = f"HelpPage{page_number}Line{len(page_records) + 1}"
             page_records.append((label, cells, row, 1, marks))
-            row += 2 if marks else 1
+            last_text_row = row
+            row += 2
         occupied = set()
         for _, values, r, c, _ in page_records:
             for cell in ((r, column) for column in range(c, c + len(values))):

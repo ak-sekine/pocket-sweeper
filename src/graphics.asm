@@ -291,6 +291,8 @@ Graphics_StageHowToPlay::
     jr z, .page3
     cp 4
     jr z, .page4
+    cp 5
+    jr z, .page5
     ld hl, HowToPage1StageTable
     ld a, HELP_PAGE1_STAGE_COUNT
     jr .lineFromTable
@@ -305,6 +307,10 @@ Graphics_StageHowToPlay::
 .page4:
     ld hl, HowToPage4StageTable
     ld a, HELP_PAGE4_STAGE_COUNT
+    jr .lineFromTable
+.page5:
+    ld hl, HowToPage5StageTable
+    ld a, HELP_PAGE5_STAGE_COUNT
 .lineFromTable:
     ld b, a
     ld a, [wGameHowToStageRow]
@@ -391,6 +397,8 @@ DrawJapaneseHelpPage:
     jr z, .page3
     cp 4
     jr z, .page4
+    cp 5
+    jr z, .page5
 .page1:
     ld hl, HowToPage1StageTable
     ld b, HELP_PAGE1_STAGE_COUNT
@@ -398,6 +406,10 @@ DrawJapaneseHelpPage:
 .page4:
     ld hl, HowToPage4StageTable
     ld b, HELP_PAGE4_STAGE_COUNT
+    jr .draw
+.page5:
+    ld hl, HowToPage5StageTable
+    ld b, HELP_PAGE5_STAGE_COUNT
     jr .draw
 .page3:
     ld hl, HowToPage3StageTable

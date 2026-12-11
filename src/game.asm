@@ -627,7 +627,7 @@ Game_HandleInput::
     jr .howToPageChanged
 .howToRight:
     ld a, [wGameHowToPage]
-    cp 4
+    cp 5
     ret z
     inc a
 .howToPageChanged:
