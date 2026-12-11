@@ -58,7 +58,7 @@ class Issue51HowToPlayBrowserSmoke(unittest.TestCase):
                 return 0x9C00 if read(0xFF40) & 8 else 0x9800
 
             def assert_header(base, page_number):
-                expected = [39, 46, 54, 14, 51, 46, 14, 47, 43, 32, 56, 21 + page_number, 138, 21 + 4]
+                expected = [39, 46, 54, 14, 51, 46, 14, 47, 43, 32, 56, 14, 21 + page_number, 138, 21 + 4]
                 self.assertEqual(map_bytes(base, 1, 1, len(expected)), expected)
 
             def scan_map(tile):
