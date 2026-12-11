@@ -109,6 +109,12 @@ class Issue24BrowserSmoke(unittest.TestCase):
             def wait_value(name, value):
                 page.wait_for_function("(x) => { const e=window.eval('emulator'); return (e.module._emulator_read_mem(e.e,x[0])&255)===x[1]; }", arg=[s[name], value])
 
+            def generated(label):
+                text = (ROOT / "obj" / "help_text.inc").read_text(encoding="utf-8")
+                line = next(x for x in text.splitlines() if x.startswith(label + ":"))
+                values = line.split("db ", 1)[1].split(", $FF", 1)[0].split(", ")
+                return [14 if value == "TILE_BLANK" else int(value) for value in values]
+
             wait_value("wGameTitleStageRow", 255)
             wait_value("wGameTitle", 1)
             wait_value("wGameTitleSelection", 0)
@@ -123,16 +129,19 @@ class Issue24BrowserSmoke(unittest.TestCase):
             tap("x")
             wait_value("wGameHowToPlay", 1)
             help_map = 0x9C00
-            wait_vram_values(help_map + 1 * 32 + 2, [138, 139, 140, 14, 142, 139, 14, 143, 144, 145, 146, 14, 147, 148, 149])
-            wait_vram_values(help_map + 4 * 32 + 1, [155, 156, 157, 158, 159, 14, 160, 161, 162, 163, 164])
-            wait_vram_values(help_map + 9 * 32 + 1, [175, 155, 176, 173, 156, 174, 168, 169, 14, 175, 155, 176, 169, 157, 166])
+            wait_value("wGameHowToStageRow", 255)
+            wait_vram_values(help_map + 1 * 32 + 2, generated("HelpPage1Line1"))
+            wait_vram_values(help_map + 4 * 32 + 1, generated("HelpPage1Line3"))
+            wait_vram_values(help_map + 9 * 32 + 1, generated("HelpPage1Line8"))
             tap("z")
+            wait_value("wGameHowToPlay", 0)
+            wait_value("wGameTitleFromHowToStageRow", 255)
             wait_value("wGameTitle", 1)
             wait_value("wGameTitleSelection", 0)
             returned_title_map = 0x9C00 if (read(0xFF40) & 0x08) else 0x9800
-            wait_vram_values(returned_title_map + 10 * 32 + 2, [59])
-            wait_vram_values(returned_title_map + 12 * 32 + 2, [14])
-            wait_vram_values(returned_title_map + 14 * 32 + 2, [14])
+            self.assertEqual(returned_title_map, 0x9800)
+            for row in (10, 12, 14):
+                wait_vram_values(returned_title_map + row * 32 + 2, [59])
             tap("ArrowDown")
             wait_value("wGameTitleSelection", 1)
             tap("x")
