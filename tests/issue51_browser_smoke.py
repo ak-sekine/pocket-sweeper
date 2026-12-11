@@ -62,7 +62,14 @@ class Issue51HowToPlayBrowserSmoke(unittest.TestCase):
                 return scan_map_base(base, tile)
 
             def scan_map_base(base, tile):
-                return page.evaluate("(x) => { const e=window.eval('emulator'); const out=[]; for(let r=0;r<18;r++) for(let c=0;c<20;c++) if((e.module._emulator_read_mem(e.e,x[0]+r*32+c)&255)===x[1]) out.push([r,c]); return out; }", [base, tile])
+                return page.wait_for_function("""(x) => {
+                    const e=window.eval('emulator');
+                    const read = a => e.module._emulator_read_mem(e.e,a)&255;
+                    if ((read(0xff41)&3)!==1) return false;
+                    const out=[];
+                    for(let r=0;r<18;r++) for(let c=0;c<20;c++) if(read(x[0]+r*32+c)===x[1]) out.push([r,c]);
+                    return out;
+                }""", arg=[base, tile]).json_value()
 
             def assert_marks_above_kana(tile):
                 for row, col in scan_map(tile):
