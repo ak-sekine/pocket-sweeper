@@ -140,8 +140,9 @@ class Issue24BrowserSmoke(unittest.TestCase):
             wait_value("wGameTitleSelection", 0)
             returned_title_map = 0x9C00 if (read(0xFF40) & 0x08) else 0x9800
             self.assertEqual(returned_title_map, 0x9800)
-            for row in (10, 12, 14):
-                wait_vram_values(returned_title_map + row * 32 + 2, [59])
+            wait_vram_values(returned_title_map + 10 * 32 + 2, [59])
+            wait_vram_values(returned_title_map + 12 * 32 + 2, [14])
+            wait_vram_values(returned_title_map + 14 * 32 + 2, [14])
             tap("ArrowDown")
             wait_value("wGameTitleSelection", 1)
             tap("x")
