@@ -49,7 +49,8 @@ class Issue51HowToPlayBrowserSmoke(unittest.TestCase):
                     addresses = {key: s[key] for key in (
                         "wJoyCurrent", "wJoyPressed", "wGameTitle", "wGameTitleSelection",
                         "wGameTitleStageRow", "wGameHowToPlay", "wGameHowToPage",
-                        "wGameHowToStageRow", "wGameTitleFromHowToStageRow") if key in s}
+                        "wGameHowToStageRow", "wGameTitleFromHowToStageRow",
+                        "wGamePaused", "wGamePauseStageRow", "wGamePauseSelection") if key in s}
                     state = page.evaluate("""(addresses) => {
                         const e = window.eval('emulator');
                         const read = a => e.module._emulator_read_mem(e.e, a) & 255;
@@ -172,6 +173,7 @@ class Issue51HowToPlayBrowserSmoke(unittest.TestCase):
             wait_value("wGamePlayfieldStageRow", 255)
             tap("Enter")
             wait_value("wGamePaused", 1)
+            wait_value("wGamePauseStageRow", 255)
             tap("ArrowDown")
             wait_value("wGamePauseSelection", 1)
             tap("ArrowDown")
