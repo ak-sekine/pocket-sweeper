@@ -56,6 +56,25 @@ class HowToPlayTests(unittest.TestCase):
         self.assertEqual(len(pages), 4)
         self.assertTrue(all(len([line for line in page.splitlines() if line and not line.startswith("@")]) <= 12 for page in pages))
 
+    def test_help_marks_are_lower_in_the_shared_tile(self):
+        from tools.generate_help_font import MARKS
+
+        for name, bitmap in ((name, value[1]) for name, value in MARKS.items()):
+            lit_rows = [row for row, bits in enumerate(bitmap) if bits]
+            self.assertGreaterEqual(min(lit_rows), 4, name)
+            self.assertLessEqual(max(lit_rows), 6, name)
+
+    def test_help_glyphs_match_the_recorded_misaki_subset(self):
+        from assets.misaki_help_glyphs import GLYPHS
+
+        expected = {
+            "こ": (0x00, 0x7c, 0x00, 0x00, 0x40, 0x80, 0x7e, 0x00),
+            "せ": (0x44, 0x44, 0xfe, 0x44, 0x4c, 0x40, 0x3c, 0x00),
+            "ふ": (0x30, 0x08, 0x10, 0x10, 0x4c, 0x4a, 0xb2, 0x00),
+        }
+        for char, bitmap in expected.items():
+            self.assertEqual(GLYPHS[char], bitmap)
+
     def test_help_is_prepared_in_the_alternate_bg_map(self):
         hardware = (ROOT / "include" / "hardware.inc").read_text(encoding="utf-8")
         self.assertIn("DEF BG_MAP_ALT        EQU $9C00", (ROOT / "include" / "graphics.inc").read_text())

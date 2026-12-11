@@ -15,8 +15,11 @@ INC = ROOT / "obj" / "help_text.inc"
 BASE_TILE = 138
 MAX_TILES = 118
 MARKS = {
-    "\u3099": ("HELP_DAKUTEN_TILE", (0x00, 0x48, 0x24, 0x00, 0x00, 0x00, 0x00, 0x00)),
-    "\u309a": ("HELP_HANDAKUTEN_TILE", (0x00, 0x30, 0x48, 0x30, 0x00, 0x00, 0x00, 0x00)),
+    # These tiles are staged one map row above the base kana.  Keep the
+    # marks in the lower part of that tile so they read as the diacritic of
+    # the kana below, rather than as punctuation on the preceding line.
+    "\u3099": ("HELP_DAKUTEN_TILE", (0x00, 0x00, 0x00, 0x00, 0x48, 0x24, 0x00, 0x00)),
+    "\u309a": ("HELP_HANDAKUTEN_TILE", (0x00, 0x00, 0x00, 0x00, 0x30, 0x48, 0x30, 0x00)),
 }
 DIAGRAM = [
     (["TILE_OPEN_0 + 1", "TILE_MINE", "TILE_OPEN_0 + 1"], 9, 8),
