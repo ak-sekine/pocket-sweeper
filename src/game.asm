@@ -912,9 +912,7 @@ Game_RestartFromPause:
 Game_RestartPuzzleFromPause:
     call Sound_StopBgm
     call Game_StartPuzzle
-    ; Keep the explicit BGM-before-SFX ordering contract for this distinct
-    ; fixed-puzzle restart path as well.
-    call Sound_PlayTestBgm
+    ; Game_StartPuzzle already starts the BGM before this decision sound.
     ld a, SFX_DECISION
     call Sound_PlaySfx
     ret

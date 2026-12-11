@@ -51,6 +51,16 @@ class Issue40RuntimeSfxTests(unittest.TestCase):
             section = self.game.split(label, 1)[1].split("\nGame_", 1)[0]
             self.assertLess(section.index(f"call {bgm}"), section.index("ld a, SFX_DECISION"))
 
+    def test_fixed_puzzle_restart_starts_bgm_once_before_decision_sfx(self):
+        restart = self.game.split("Game_RestartPuzzleFromPause:", 1)[1].split("\nGame_", 1)[0]
+        start = self.game.split("Game_StartPuzzle:", 1)[1].split("\nGame_", 1)[0]
+        self.assertEqual(start.count("call Sound_PlayTestBgm"), 1)
+        self.assertEqual(restart.count("call Game_StartPuzzle"), 1)
+        self.assertNotIn("call Sound_PlayTestBgm", restart)
+        self.assertLess(restart.index("call Sound_StopBgm"), restart.index("call Game_StartPuzzle"))
+        self.assertLess(restart.index("call Game_StartPuzzle"), restart.index("ld a, SFX_DECISION"))
+        self.assertLess(restart.index("ld a, SFX_DECISION"), restart.index("call Sound_PlaySfx"))
+
     def test_ended_start_does_not_preplay_decision_sfx(self):
         ended = self.game.split(".checkEnded:", 1)[1].split(".handlePlaying:", 1)[0]
         self.assertNotIn("SFX_DECISION", ended)
