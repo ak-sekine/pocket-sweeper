@@ -59,10 +59,16 @@ class HowToPlayTests(unittest.TestCase):
     def test_help_marks_are_lower_in_the_shared_tile(self):
         from tools.generate_help_font import MARKS
 
+        expected = {
+            "\u3099": (0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x12, 0x09),
+            "\u309a": (0x00, 0x00, 0x00, 0x00, 0x00, 0x0c, 0x12, 0x0c),
+        }
         for name, bitmap in ((name, value[1]) for name, value in MARKS.items()):
+            self.assertEqual(bitmap, expected[name])
             lit_rows = [row for row, bits in enumerate(bitmap) if bits]
             self.assertGreaterEqual(min(lit_rows), 4, name)
             self.assertEqual(max(lit_rows), 7, name)
+            self.assertEqual(list(range(min(lit_rows), max(lit_rows) + 1)), lit_rows, name)
             lit_columns = [column for bits in bitmap for column in range(8) if bits & (0x80 >> column)]
             self.assertGreaterEqual(min(lit_columns), 3, name)
             self.assertGreaterEqual(max(lit_columns), 6, name)

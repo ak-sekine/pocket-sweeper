@@ -18,8 +18,8 @@ MARKS = {
     # These tiles are staged one map row above the base kana.  Keep the
     # marks in the lower part of that tile so they read as the diacritic of
     # the kana below, rather than as punctuation on the preceding line.
-    "\u3099": ("HELP_DAKUTEN_TILE", (0x00, 0x00, 0x00, 0x00, 0x12, 0x00, 0x00, 0x09)),
-    "\u309a": ("HELP_HANDAKUTEN_TILE", (0x00, 0x00, 0x00, 0x00, 0x0c, 0x12, 0x00, 0x0c)),
+    "\u3099": ("HELP_DAKUTEN_TILE", (0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x12, 0x09)),
+    "\u309a": ("HELP_HANDAKUTEN_TILE", (0x00, 0x00, 0x00, 0x00, 0x00, 0x0c, 0x12, 0x0c)),
 }
 DIAGRAM = [
     (["TILE_OPEN_0 + 1", "TILE_MINE", "TILE_OPEN_0 + 1"], 9, 8),
