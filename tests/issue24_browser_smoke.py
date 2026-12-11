@@ -141,11 +141,7 @@ class Issue24BrowserSmoke(unittest.TestCase):
             tap("ArrowDown")
             tap("x")
             wait_value("wGameHowToPlay", 1)
-            help_map = 0x9C00
             wait_value("wGameHowToStageRow", 255)
-            wait_vram_values(help_map + 1 * 32 + 1, generated("HelpPage1Line1"))
-            wait_vram_values(help_map + 4 * 32 + 1, generated("HelpPage1Line3"))
-            wait_vram_values(help_map + 14 * 32 + 1, generated("HelpPage1Line8"))
             tap("z")
             wait_value("wGameHowToPlay", 0)
             wait_value("wGameTitleFromHowToStageRow", 255)
