@@ -26,9 +26,13 @@ ENDC
 DEF DEBUG_INITIAL_TIME_LOW EQU DEBUG_INITIAL_TIME_CLAMPED & $FF
 DEF DEBUG_INITIAL_TIME_HIGH EQU DEBUG_INITIAL_TIME_CLAMPED >> 8
 DEF PAUSE_MENU_X       EQU 1
-DEF PAUSE_MENU_Y       EQU 6
+DEF PAUSE_MENU_Y       EQU 4
 DEF PAUSE_MENU_WIDTH   EQU 19
-DEF PAUSE_MENU_HEIGHT  EQU 7
+DEF PAUSE_MENU_HEIGHT  EQU 10
+DEF PAUSE_HEADING_ROW  EQU 2
+DEF PAUSE_RESUME_ROW   EQU 4
+DEF PAUSE_RESTART_ROW  EQU 6
+DEF PAUSE_TITLE_ROW    EQU 8
 DEF PAUSE_MENU_RESUME  EQU 0
 DEF PAUSE_MENU_RESTART EQU 1
 DEF PAUSE_MENU_TITLE   EQU 2
@@ -1787,144 +1791,127 @@ Game_UpdateTimeDisplay:
     ret
 
 Game_DrawPauseMenu:
-    call Game_ClearPauseMenu
     call Game_DrawPauseFrame
-
-    ld de, BG_MAP + (PAUSE_MENU_Y + 1) * BG_MAP_WIDTH + PAUSE_MENU_X + 2
-    ld hl, PauseResumeText
+    ld de, BG_MAP + (PAUSE_MENU_Y + PAUSE_HEADING_ROW) * BG_MAP_WIDTH + PAUSE_MENU_X + 4
+    call .Heading
+    ld de, BG_MAP + (PAUSE_MENU_Y + PAUSE_RESUME_ROW) * BG_MAP_WIDTH + PAUSE_MENU_X + 2
+    call .Resume
+    ld de, BG_MAP + (PAUSE_MENU_Y + PAUSE_RESTART_ROW) * BG_MAP_WIDTH + PAUSE_MENU_X + 2
+    call .Restart
+    ld de, BG_MAP + (PAUSE_MENU_Y + PAUSE_TITLE_ROW) * BG_MAP_WIDTH + PAUSE_MENU_X + 2
+    jp .Title
+.Heading:
+    ld hl, PauseMenuHeadingMarks
+    ld bc, PauseMenuHeading
+    jp DrawMenuTextWithMarks
+.Resume:
     ld c, PAUSE_MENU_RESUME
-    call Game_DrawPauseMenuItem
-
-    ld de, BG_MAP + (PAUSE_MENU_Y + 3) * BG_MAP_WIDTH + PAUSE_MENU_X + 2
-    ld hl, PauseRestartText
+    call Game_DrawPauseMenuItemMarker
+    ld hl, PauseResumeTextMarks
+    ld bc, PauseResumeText
+    jp DrawMenuTextWithMarks
+.Restart:
     ld c, PAUSE_MENU_RESTART
-    call Game_DrawPauseMenuItem
-
-    ld de, BG_MAP + (PAUSE_MENU_Y + 5) * BG_MAP_WIDTH + PAUSE_MENU_X + 2
-    ld hl, PauseBackToTitleText
+    call Game_DrawPauseMenuItemMarker
+    ld hl, PauseRestartTextMarks
+    ld bc, PauseRestartText
+    jp DrawMenuTextWithMarks
+.Title:
     ld c, PAUSE_MENU_TITLE
-    jp Game_DrawPauseMenuItem
+    call Game_DrawPauseMenuItemMarker
+    ld hl, PauseBackToTitleTextMarks
+    ld bc, PauseBackToTitleText
+    jp DrawMenuTextWithMarks
 
 Game_DrawPauseMenuAlt::
-    call Game_ClearPauseMenuAlt
     call Game_DrawPauseFrameAlt
-    ld de, BG_MAP_ALT + (PAUSE_MENU_Y + 1) * BG_MAP_WIDTH + PAUSE_MENU_X + 2
-    ld hl, PauseResumeText
-    ld c, PAUSE_MENU_RESUME
-    call Game_DrawPauseMenuItem
-    ld de, BG_MAP_ALT + (PAUSE_MENU_Y + 3) * BG_MAP_WIDTH + PAUSE_MENU_X + 2
-    ld hl, PauseRestartText
-    ld c, PAUSE_MENU_RESTART
-    call Game_DrawPauseMenuItem
-    ld de, BG_MAP_ALT + (PAUSE_MENU_Y + 5) * BG_MAP_WIDTH + PAUSE_MENU_X + 2
-    ld hl, PauseBackToTitleText
-    ld c, PAUSE_MENU_TITLE
-    jp Game_DrawPauseMenuItem
+    call Game_DrawPauseFrameLowerAlt
+    call Game_DrawPauseHeadingAlt
+    call Game_DrawPauseResumeAlt
+    call Game_DrawPauseRestartAlt
+    jp Game_DrawPauseTitleAlt
+
+Game_DrawPauseHeadingAlt::
+    ld de, BG_MAP_ALT + (PAUSE_MENU_Y + PAUSE_HEADING_ROW) * BG_MAP_WIDTH + PAUSE_MENU_X + 4
+    jp Game_DrawPauseMenu.Heading
+
+Game_DrawPauseResumeAlt::
+    ld de, BG_MAP_ALT + (PAUSE_MENU_Y + PAUSE_RESUME_ROW) * BG_MAP_WIDTH + PAUSE_MENU_X + 2
+    jp Game_DrawPauseMenu.Resume
+
+Game_DrawPauseRestartAlt::
+    ld de, BG_MAP_ALT + (PAUSE_MENU_Y + PAUSE_RESTART_ROW) * BG_MAP_WIDTH + PAUSE_MENU_X + 2
+    jp Game_DrawPauseMenu.Restart
+
+Game_DrawPauseTitleAlt::
+    ld de, BG_MAP_ALT + (PAUSE_MENU_Y + PAUSE_TITLE_ROW) * BG_MAP_WIDTH + PAUSE_MENU_X + 2
+    jp Game_DrawPauseMenu.Title
 
 Game_DrawPauseFrameAlt::
     ld hl, BG_MAP_ALT + PAUSE_MENU_Y * BG_MAP_WIDTH + PAUSE_MENU_X
-    ld a, TILE_PAUSE_TOP_LEFT
-    ld [hli], a
-    ld b, PAUSE_MENU_WIDTH - 2
-    ld a, TILE_PAUSE_HORIZONTAL
-.topAlt:
-    ld [hli], a
-    dec b
-    jr nz, .topAlt
-    ld a, TILE_PAUSE_TOP_RIGHT
-    ld [hl], a
-    ld hl, BG_MAP_ALT + (PAUSE_MENU_Y + 1) * BG_MAP_WIDTH + PAUSE_MENU_X
+    ld d, TILE_PAUSE_TOP_LEFT
+    ld e, TILE_PAUSE_TOP_RIGHT
+    call Game_DrawPauseHorizontalBorder
+    ld hl, BG_MAP_ALT + (PAUSE_MENU_Y + PAUSE_RESUME_ROW) * BG_MAP_WIDTH + PAUSE_MENU_X
     call Game_DrawPauseFrameMiddleRow
     ld hl, BG_MAP_ALT + (PAUSE_MENU_Y + 2) * BG_MAP_WIDTH + PAUSE_MENU_X
     call Game_DrawPauseFrameMiddleRow
-    ld hl, BG_MAP_ALT + (PAUSE_MENU_Y + 3) * BG_MAP_WIDTH + PAUSE_MENU_X
+    ld hl, BG_MAP_ALT + (PAUSE_MENU_Y + PAUSE_RESTART_ROW) * BG_MAP_WIDTH + PAUSE_MENU_X
     call Game_DrawPauseFrameMiddleRow
     ld hl, BG_MAP_ALT + (PAUSE_MENU_Y + 4) * BG_MAP_WIDTH + PAUSE_MENU_X
     call Game_DrawPauseFrameMiddleRow
-    ld hl, BG_MAP_ALT + (PAUSE_MENU_Y + 5) * BG_MAP_WIDTH + PAUSE_MENU_X
+    ret
+
+Game_DrawPauseFrameLowerAlt::
+    ld hl, BG_MAP_ALT + (PAUSE_MENU_Y + PAUSE_TITLE_ROW) * BG_MAP_WIDTH + PAUSE_MENU_X
+    call Game_DrawPauseFrameMiddleRow
+    ld hl, BG_MAP_ALT + (PAUSE_MENU_Y + 6) * BG_MAP_WIDTH + PAUSE_MENU_X
+    call Game_DrawPauseFrameMiddleRow
+    ld hl, BG_MAP_ALT + (PAUSE_MENU_Y + 7) * BG_MAP_WIDTH + PAUSE_MENU_X
+    call Game_DrawPauseFrameMiddleRow
+    ld hl, BG_MAP_ALT + (PAUSE_MENU_Y + 8) * BG_MAP_WIDTH + PAUSE_MENU_X
     call Game_DrawPauseFrameMiddleRow
     ld hl, BG_MAP_ALT + (PAUSE_MENU_Y + PAUSE_MENU_HEIGHT - 1) * BG_MAP_WIDTH + PAUSE_MENU_X
-    ld a, TILE_PAUSE_BOTTOM_LEFT
-    ld [hli], a
-    ld b, PAUSE_MENU_WIDTH - 2
-    ld a, TILE_PAUSE_HORIZONTAL
-.bottomAlt:
-    ld [hli], a
-    dec b
-    jr nz, .bottomAlt
-    ld a, TILE_PAUSE_BOTTOM_RIGHT
-    ld [hl], a
-    ret
-
-Game_ClearPauseMenuAlt::
-    ld hl, BG_MAP_ALT + PAUSE_MENU_Y * BG_MAP_WIDTH + PAUSE_MENU_X
-    ld b, PAUSE_MENU_HEIGHT
-.clearAltRow:
-    ld c, PAUSE_MENU_WIDTH
-    ld a, TILE_BLANK
-.clearAltColumn:
-    ld [hli], a
-    dec c
-    jr nz, .clearAltColumn
-    ld de, BG_MAP_WIDTH - PAUSE_MENU_WIDTH
-    add hl, de
-    dec b
-    jr nz, .clearAltRow
-    ret
-
-Game_DrawPauseResumeAlt::
-    ld de, BG_MAP_ALT + (PAUSE_MENU_Y + 1) * BG_MAP_WIDTH + PAUSE_MENU_X + 2
-    ld hl, PauseResumeText
-    ld c, PAUSE_MENU_RESUME
-    jp Game_DrawPauseMenuItem
-
-Game_DrawPauseRestartAlt::
-    ld de, BG_MAP_ALT + (PAUSE_MENU_Y + 3) * BG_MAP_WIDTH + PAUSE_MENU_X + 2
-    ld hl, PauseRestartText
-    ld c, PAUSE_MENU_RESTART
-    jp Game_DrawPauseMenuItem
-
-Game_DrawPauseTitleAlt::
-    ld de, BG_MAP_ALT + (PAUSE_MENU_Y + 5) * BG_MAP_WIDTH + PAUSE_MENU_X + 2
-    ld hl, PauseBackToTitleText
-    ld c, PAUSE_MENU_TITLE
-    jp Game_DrawPauseMenuItem
+    ld d, TILE_PAUSE_BOTTOM_LEFT
+    ld e, TILE_PAUSE_BOTTOM_RIGHT
+    jp Game_DrawPauseHorizontalBorder
 
 Game_DrawPauseFrame:
     ld hl, BG_MAP + PAUSE_MENU_Y * BG_MAP_WIDTH + PAUSE_MENU_X
-    ld a, TILE_PAUSE_TOP_LEFT
-    ld [hli], a
-    ld b, PAUSE_MENU_WIDTH - 2
-    ld a, TILE_PAUSE_HORIZONTAL
-.topRow:
-    ld [hli], a
-    dec b
-    jr nz, .topRow
-    ld a, TILE_PAUSE_TOP_RIGHT
-    ld [hl], a
-
-    ld hl, BG_MAP + (PAUSE_MENU_Y + 1) * BG_MAP_WIDTH + PAUSE_MENU_X
+    ld d, TILE_PAUSE_TOP_LEFT
+    ld e, TILE_PAUSE_TOP_RIGHT
+    call Game_DrawPauseHorizontalBorder
+    ld hl, BG_MAP + (PAUSE_MENU_Y + PAUSE_RESUME_ROW) * BG_MAP_WIDTH + PAUSE_MENU_X
     call Game_DrawPauseFrameMiddleRow
     ld hl, BG_MAP + (PAUSE_MENU_Y + 2) * BG_MAP_WIDTH + PAUSE_MENU_X
     call Game_DrawPauseFrameMiddleRow
-    ld hl, BG_MAP + (PAUSE_MENU_Y + 3) * BG_MAP_WIDTH + PAUSE_MENU_X
+    ld hl, BG_MAP + (PAUSE_MENU_Y + PAUSE_RESTART_ROW) * BG_MAP_WIDTH + PAUSE_MENU_X
     call Game_DrawPauseFrameMiddleRow
     ld hl, BG_MAP + (PAUSE_MENU_Y + 4) * BG_MAP_WIDTH + PAUSE_MENU_X
     call Game_DrawPauseFrameMiddleRow
-    ld hl, BG_MAP + (PAUSE_MENU_Y + 5) * BG_MAP_WIDTH + PAUSE_MENU_X
+    ld hl, BG_MAP + (PAUSE_MENU_Y + PAUSE_TITLE_ROW) * BG_MAP_WIDTH + PAUSE_MENU_X
     call Game_DrawPauseFrameMiddleRow
-
+    ld hl, BG_MAP + (PAUSE_MENU_Y + 6) * BG_MAP_WIDTH + PAUSE_MENU_X
+    call Game_DrawPauseFrameMiddleRow
+    ld hl, BG_MAP + (PAUSE_MENU_Y + 7) * BG_MAP_WIDTH + PAUSE_MENU_X
+    call Game_DrawPauseFrameMiddleRow
+    ld hl, BG_MAP + (PAUSE_MENU_Y + 8) * BG_MAP_WIDTH + PAUSE_MENU_X
+    call Game_DrawPauseFrameMiddleRow
     ld hl, BG_MAP + (PAUSE_MENU_Y + PAUSE_MENU_HEIGHT - 1) * BG_MAP_WIDTH + PAUSE_MENU_X
-    ld a, TILE_PAUSE_BOTTOM_LEFT
+    ld d, TILE_PAUSE_BOTTOM_LEFT
+    ld e, TILE_PAUSE_BOTTOM_RIGHT
+    jp Game_DrawPauseHorizontalBorder
+
+Game_DrawPauseHorizontalBorder:
+    ld a, d
     ld [hli], a
     ld b, PAUSE_MENU_WIDTH - 2
     ld a, TILE_PAUSE_HORIZONTAL
-.bottomRow:
+.fill:
     ld [hli], a
     dec b
-    jr nz, .bottomRow
-    ld a, TILE_PAUSE_BOTTOM_RIGHT
-    ld [hl], a
+    jr nz, .fill
+    ld [hl], e
     ret
 
 Game_DrawPauseFrameMiddleRow:
@@ -1940,7 +1927,7 @@ Game_DrawPauseFrameMiddleRow:
     ld [hl], a
     ret
 
-Game_DrawPauseMenuItem:
+Game_DrawPauseMenuItemMarker:
     ld a, [wGamePauseSelection]
     cp c
     ld a, TILE_BLANK
@@ -1952,13 +1939,7 @@ Game_DrawPauseMenuItem:
     ld a, TILE_BLANK
     ld [de], a
     inc de
-.textLoop:
-    ld a, [hli]
-    cp $FF
-    ret z
-    ld [de], a
-    inc de
-    jr .textLoop
+    ret
 
 Game_UpdatePauseMenuCursor:
     ld a, [wGamePreviousPauseSelection]
@@ -1977,25 +1958,25 @@ Game_GetPauseMenuCursorAddress:
     jr z, .restart
     cp PAUSE_MENU_TITLE
     jr z, .title
-    ld hl, BG_MAP + (PAUSE_MENU_Y + 1) * BG_MAP_WIDTH + PAUSE_MENU_X + 2
+    ld hl, BG_MAP + (PAUSE_MENU_Y + PAUSE_RESUME_ROW) * BG_MAP_WIDTH + PAUSE_MENU_X + 2
     ldh a, [rLCDC]
     bit 3, a
     ret z
-    ld hl, BG_MAP_ALT + (PAUSE_MENU_Y + 1) * BG_MAP_WIDTH + PAUSE_MENU_X + 2
+    ld hl, BG_MAP_ALT + (PAUSE_MENU_Y + PAUSE_RESUME_ROW) * BG_MAP_WIDTH + PAUSE_MENU_X + 2
     ret
 .restart:
-    ld hl, BG_MAP + (PAUSE_MENU_Y + 3) * BG_MAP_WIDTH + PAUSE_MENU_X + 2
+    ld hl, BG_MAP + (PAUSE_MENU_Y + PAUSE_RESTART_ROW) * BG_MAP_WIDTH + PAUSE_MENU_X + 2
     ldh a, [rLCDC]
     bit 3, a
     ret z
-    ld hl, BG_MAP_ALT + (PAUSE_MENU_Y + 3) * BG_MAP_WIDTH + PAUSE_MENU_X + 2
+    ld hl, BG_MAP_ALT + (PAUSE_MENU_Y + PAUSE_RESTART_ROW) * BG_MAP_WIDTH + PAUSE_MENU_X + 2
     ret
 .title:
-    ld hl, BG_MAP + (PAUSE_MENU_Y + 5) * BG_MAP_WIDTH + PAUSE_MENU_X + 2
+    ld hl, BG_MAP + (PAUSE_MENU_Y + PAUSE_TITLE_ROW) * BG_MAP_WIDTH + PAUSE_MENU_X + 2
     ldh a, [rLCDC]
     bit 3, a
     ret z
-    ld hl, BG_MAP_ALT + (PAUSE_MENU_Y + 5) * BG_MAP_WIDTH + PAUSE_MENU_X + 2
+    ld hl, BG_MAP_ALT + (PAUSE_MENU_Y + PAUSE_TITLE_ROW) * BG_MAP_WIDTH + PAUSE_MENU_X + 2
     ret
 
 Game_UpdateDifficultySelectCursor:
@@ -2143,17 +2124,23 @@ ClearText:
     db TILE_LETTER_A + 'A' - 'A'
     db TILE_LETTER_A + 'R' - 'A'
 
+IF DEF(POCKET_SWEEPER_EN)
+PauseMenuHeadingMarks: db $FF
+PauseMenuHeading: db TILE_LETTER_A + 'P' - 'A', TILE_LETTER_A, TILE_LETTER_U, TILE_LETTER_A + 'S' - 'A', TILE_LETTER_A + 'E' - 'A', $FF
+PauseResumeTextMarks: db $FF
 PauseResumeText:
     db TILE_LETTER_A + 'R' - 'A', TILE_LETTER_A + 'E' - 'A'
     db TILE_LETTER_A + 'S' - 'A', TILE_LETTER_U
     db TILE_LETTER_A + 'M' - 'A', TILE_LETTER_A + 'E' - 'A', $FF
 
+PauseRestartTextMarks: db $FF
 PauseRestartText:
     db TILE_LETTER_A + 'R' - 'A', TILE_LETTER_A + 'E' - 'A'
     db TILE_LETTER_A + 'S' - 'A', TILE_LETTER_A + 'T' - 'A'
     db TILE_LETTER_A + 'A' - 'A', TILE_LETTER_A + 'R' - 'A'
     db TILE_LETTER_A + 'T' - 'A', $FF
 
+PauseBackToTitleTextMarks: db $FF
 PauseBackToTitleText:
     db TILE_LETTER_A + 'B' - 'A', TILE_LETTER_A + 'A' - 'A'
     db TILE_LETTER_A + 'C' - 'A', TILE_LETTER_A + 'K' - 'A'
@@ -2163,6 +2150,8 @@ PauseBackToTitleText:
     db TILE_LETTER_A + 'T' - 'A', TILE_LETTER_A + 'I' - 'A'
     db TILE_LETTER_A + 'T' - 'A', TILE_LETTER_A + 'L' - 'A'
     db TILE_LETTER_A + 'E' - 'A', $FF
+
+ENDC
 
 Game_InitOpenQueue:
     xor a

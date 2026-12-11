@@ -31,6 +31,15 @@ ASCII_TILES = {
     **{str(i): f"TILE_DIGIT_0 + {i}" for i in range(10)},
     ":": "TILE_COLON",
 }
+MENU_TEXT = {
+    "PauseMenuHeading": ("ポーズ", 15),
+    "PauseResumeText": ("つづける", 14),
+    "PauseRestartText": ("やりなおす", 14),
+    "PauseBackToTitleText": ("タイトルへ", 14),
+    "PuzzleSelectHelpLine1": ("うえ した: 1ずつ", 19),
+    "PuzzleSelectHelpLine2": ("ひだり みぎ: 10ずつ", 19),
+    "PuzzleSelectHelpLine3": ("A:はじめる B:もどる", 19),
+}
 VOICED = "がぎぐげござじずぜぞだぢづでどばびぶべぼぱぴぷぺぽ"
 FOOTER = " ← →:ページ B:もどる"
 
@@ -139,7 +148,21 @@ def main():
                 mark_cells.add(cell)
         records.append(page_records)
 
-    if len(chars) + len(MARKS) > MAX_TILES:
+    menu_rows = {}
+    for label, (source, width) in MENU_TEXT.items():
+        cells, marks = visual_line(source)
+        if len(cells) > width:
+            raise ValueError(f"menu text exceeds its tile width: {source}")
+        for char in cells:
+            if expression(char) is None:
+                if char not in GLYPHS:
+                    raise ValueError(f"Misaki source has no glyph for {char!r}")
+                if char not in chars:
+                    chars.append(char)
+        menu_rows[label] = (cells, marks)
+
+    # Reserve $FF as the DrawText terminator, even if another glyph is added.
+    if len(chars) + len(MARKS) >= MAX_TILES:
         raise ValueError(f"help glyph count exceeds VRAM budget: {len(chars) + len(MARKS)} > {MAX_TILES}")
     all_chars = chars + list(MARKS)
     image = Image.new("P", (len(all_chars) * 8, 8), 0)
@@ -177,6 +200,14 @@ def main():
             lines.append(f"    dw {label}")
             lines.append(f"    db {row}, {col}")
         lines.append("")
+    lines.append("IF !DEF(POCKET_SWEEPER_EN)")
+    for label, (cells, marks) in menu_rows.items():
+        mark_map = dict(marks)
+        mark_row = [mark_map.get(i, "TILE_BLANK") for i in range(len(cells))] if marks else []
+        lines.append(f"{label}Marks:: db {', '.join(mark_row + ['$FF'])}")
+        values = [expression(char) or lookup[char] for char in cells]
+        lines.append(f"{label}:: db {', '.join(values + ['$FF'])}")
+    lines.append("ENDC")
     INC.write_text("\n".join(lines), encoding="utf-8")
 
 

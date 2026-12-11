@@ -636,33 +636,40 @@ Graphics_StagePause::
     ret
 .drawPause:
     cp 18
-    jr nz, .pauseFrame
-    call Game_ClearPauseMenuAlt
+    jr nz, .stageFrameLower
+    call Game_DrawPauseFrameAlt
     ld a, 19
     ld [wGamePauseStageRow], a
     ret
-.pauseFrame:
+.stageFrameLower:
     cp 19
-    jr nz, .pauseResume
-    call Game_DrawPauseFrameAlt
+    jr nz, .stageHeading
+    call Game_DrawPauseFrameLowerAlt
     ld a, 20
     ld [wGamePauseStageRow], a
     ret
-.pauseResume:
+.stageHeading:
     cp 20
-    jr nz, .pauseRestart
-    call Game_DrawPauseResumeAlt
+    jr nz, .stageResume
+    call Game_DrawPauseHeadingAlt
     ld a, 21
     ld [wGamePauseStageRow], a
     ret
-.pauseRestart:
+.stageResume:
     cp 21
-    jr nz, .pauseTitle
-    call Game_DrawPauseRestartAlt
+    jr nz, .stageRestart
+    call Game_DrawPauseResumeAlt
     ld a, 22
     ld [wGamePauseStageRow], a
     ret
-.pauseTitle:
+.stageRestart:
+    cp 22
+    jr nz, .stageTitle
+    call Game_DrawPauseRestartAlt
+    ld a, 23
+    ld [wGamePauseStageRow], a
+    ret
+.stageTitle:
     call Game_DrawPauseTitleAlt
     ldh a, [rLCDC]
     or LCDCF_BG9C00
@@ -1186,27 +1193,34 @@ Graphics_StagePuzzleSelect::
 .helpLine1:
     cp 20
     jr nz, .helpLine2
-    ld hl, PuzzleSelectHelpLine1
+    ld hl, PuzzleSelectHelpLine1Marks
+    ld bc, PuzzleSelectHelpLine1
     ld de, BG_MAP_ALT + 12 * BG_MAP_WIDTH + 1
-    call DrawText
+    call DrawMenuTextWithMarks
     ld a, 21
     ld [wPuzzleSelectStageRow], a
     ret
 .helpLine2:
     cp 21
     jr nz, .helpLine3
-    ld hl, PuzzleSelectHelpLine2
-    ld de, BG_MAP_ALT + 13 * BG_MAP_WIDTH
-    call DrawText
+    ld hl, PuzzleSelectHelpLine2Marks
+    ld bc, PuzzleSelectHelpLine2
+IF DEF(POCKET_SWEEPER_EN)
+    ld de, BG_MAP_ALT + 14 * BG_MAP_WIDTH
+ELSE
+    ld de, BG_MAP_ALT + 14 * BG_MAP_WIDTH + 1
+ENDC
+    call DrawMenuTextWithMarks
     ld a, 22
     ld [wPuzzleSelectStageRow], a
     ret
 .helpLine3:
     cp 22
     jr nz, .finish
-    ld hl, PuzzleSelectHelpLine3
-    ld de, BG_MAP_ALT + 14 * BG_MAP_WIDTH + 1
-    call DrawText
+    ld hl, PuzzleSelectHelpLine3Marks
+    ld bc, PuzzleSelectHelpLine3
+    ld de, BG_MAP_ALT + 16 * BG_MAP_WIDTH + 1
+    call DrawMenuTextWithMarks
     ldh a, [rLCDC]
     or LCDCF_BG9C00
     ldh [rLCDC], a
@@ -1273,6 +1287,22 @@ Graphics_DrawPuzzleResultGuide::
 DrawCopyrightText:
     ld hl, CopyrightText
     ld de, BG_MAP + TITLE_COPYRIGHT_Y * BG_MAP_WIDTH + TITLE_COPYRIGHT_X
+    jp DrawText
+
+; DE = base text destination, HL = optional mark row, BC = base text.
+; The mark uses its own tile one row above the base kana.
+DrawMenuTextWithMarks::
+    push bc
+    push de
+    ld a, e
+    sub BG_MAP_WIDTH
+    ld e, a
+    jr nc, .drawMarks
+    dec d
+.drawMarks:
+    call DrawText
+    pop de
+    pop hl
     jp DrawText
 
 DrawText:
@@ -1471,19 +1501,24 @@ PuzzleSelectTitleText:
 PuzzleNumberText:
     db TILE_LETTER_A + 'N' - 'A', TILE_LETTER_A + 'O' - 'A'
     db TILE_BLANK, $FF
+IF DEF(POCKET_SWEEPER_EN)
+PuzzleSelectHelpLine1Marks: db $FF
 PuzzleSelectHelpLine1:
     db TILE_LETTER_U, TILE_LETTER_A + 'P' - 'A', TILE_BLANK
     db TILE_LETTER_A + 'D' - 'A', TILE_LETTER_A + 'O' - 'A', TILE_LETTER_A + 'W' - 'A', TILE_LETTER_A + 'N' - 'A'
     db TILE_COLON, TILE_BLANK, TILE_DIGIT_0 + 1, TILE_BLANK
     db TILE_LETTER_A + 'S' - 'A', TILE_LETTER_A + 'T' - 'A', TILE_LETTER_A + 'E' - 'A', TILE_LETTER_A + 'P' - 'A', $FF
+PuzzleSelectHelpLine2Marks: db $FF
 PuzzleSelectHelpLine2:
     db TILE_LETTER_A + 'L' - 'A', TILE_LETTER_A + 'E' - 'A', TILE_LETTER_A + 'F' - 'A', TILE_LETTER_A + 'T' - 'A', TILE_BLANK
     db TILE_LETTER_A + 'R' - 'A', TILE_LETTER_A + 'I' - 'A', TILE_LETTER_A + 'G' - 'A', TILE_LETTER_A + 'H' - 'A', TILE_LETTER_A + 'T' - 'A'
     db TILE_COLON, TILE_BLANK, TILE_DIGIT_0 + 1, TILE_DIGIT_0, TILE_BLANK
     db TILE_LETTER_A + 'S' - 'A', TILE_LETTER_A + 'T' - 'A', TILE_LETTER_A + 'E' - 'A', TILE_LETTER_A + 'P' - 'A', TILE_LETTER_A + 'S' - 'A', $FF
+PuzzleSelectHelpLine3Marks: db $FF
 PuzzleSelectHelpLine3:
     db TILE_LETTER_A + 'A' - 'A', TILE_COLON, TILE_BLANK, TILE_LETTER_A + 'S' - 'A', TILE_LETTER_A + 'T' - 'A', TILE_LETTER_A + 'A' - 'A', TILE_LETTER_A + 'R' - 'A', TILE_LETTER_A + 'T' - 'A'
     db TILE_BLANK, TILE_LETTER_A + 'B' - 'A', TILE_COLON, TILE_BLANK, TILE_LETTER_A + 'B' - 'A', TILE_LETTER_A + 'A' - 'A', TILE_LETTER_A + 'C' - 'A', TILE_LETTER_A + 'K' - 'A', $FF
+ENDC
 PuzzleResultGuideText:
     db TILE_LETTER_A + 'A' - 'A', TILE_BLANK, TILE_LETTER_A + 'N' - 'A'
     db TILE_LETTER_A + 'E' - 'A', TILE_LETTER_X, TILE_LETTER_A + 'T' - 'A'

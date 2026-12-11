@@ -115,6 +115,8 @@ class Issue24BrowserSmoke(unittest.TestCase):
                 line = next(x for x in text.splitlines() if x.startswith(label + ":"))
                 values = line.split("db ", 1)[1].split(", $FF", 1)[0].split(", ")
                 def tile(value):
+                    if value in ("HELP_DAKUTEN_TILE", "HELP_HANDAKUTEN_TILE"):
+                        return int(re.search(fr"DEF {value} EQU (\d+)", text).group(1))
                     if value == "TILE_BLANK":
                         return 14
                     if value == "TILE_COLON":
@@ -157,9 +159,10 @@ class Issue24BrowserSmoke(unittest.TestCase):
             tap("x")
             wait_value("wPuzzleSelect", 1)
             wait_value("wPuzzleSelectStageRow", 255)
-            wait_vram_values(0x9C00 + 12 * 32 + 1, [52, 47, 14, 35, 46, 54, 45, 31, 14, 22, 14, 50, 51, 36, 47])
-            wait_vram_values(0x9C00 + 13 * 32, [43, 36, 37, 51, 14, 49, 40, 38, 39, 51, 31, 14, 22, 21, 14, 50, 51, 36, 47, 50])
-            wait_vram_values(0x9C00 + 14 * 32 + 1, [32, 31, 14, 50, 51, 32, 49, 51, 14, 33, 31, 14, 33, 32, 34, 42])
+            for line, row in enumerate((12, 14, 16), 1):
+                label = f"PuzzleSelectHelpLine{line}"
+                wait_vram_values(0x9C00 + row * 32 + 1, generated(label))
+                wait_vram_values(0x9C00 + (row - 1) * 32 + 1, generated(label + "Marks"))
             selector_cursor = (read(s["wCursorX"]), read(s["wCursorY"]))
             oam_hidden = page.wait_for_function("""() => {
                 const e=window.eval('emulator'); const read=a => e.module._emulator_read_mem(e.e,a)&255;
@@ -215,7 +218,20 @@ class Issue24BrowserSmoke(unittest.TestCase):
                     tap("Enter")
                     wait_value("wGamePaused", 1)
                     wait_value("wGamePauseStageRow", 255)
+                    pause_map = 0x9C00
+                    wait_vram_values(pause_map + 4 * 32 + 1, [15] + [19] * 17 + [16])
+                    wait_vram_values(pause_map + 13 * 32 + 1, [17] + [19] * 17 + [18])
+                    for label, row in (("PauseMenuHeading", 6), ("PauseResumeText", 8),
+                                      ("PauseRestartText", 10), ("PauseBackToTitleText", 12)):
+                        expected = generated(label)
+                        self.assertTrue(all(tile >= 138 for tile in expected), label)
+                        wait_vram_values(pause_map + row * 32 + 5, expected)
+                    for label, row in (("PauseMenuHeading", 6), ("PauseResumeText", 8)):
+                        wait_vram_values(pause_map + (row - 1) * 32 + 5, generated(label + "Marks"))
+                    wait_vram_values(pause_map + 8 * 32 + 3, [59])
                     tap("ArrowDown")
+                    wait_vram_values(pause_map + 8 * 32 + 3, [14])
+                    wait_vram_values(pause_map + 10 * 32 + 3, [59])
                     tap("x")
                     wait_value("wGamePaused", 0)
                     wait_value("wGamePlayfieldStageRow", 255)
