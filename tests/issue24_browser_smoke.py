@@ -4,6 +4,7 @@ import re
 import unittest
 from pathlib import Path
 
+from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
 from playwright.sync_api import sync_playwright
 
 
@@ -19,7 +20,7 @@ def symbols():
         "wGameOver", "wGameClear", "wGameElapsedSecondsLow", "wGameTitle",
         "wGameTitleSelection", "wGameTitleStageRow", "wGamePauseSelection", "wGameHowToPlay", "wGameHowToPage", "wGameHowToStageRow", "wGameTitleFromHowToStageRow",
         "wGamePlayfieldStageRow", "wGamePauseStageRow", "wGameDrawHead", "wGameDrawTail",
-        "wBoardBgX", "wBoardBgY", "wCursorX", "wCursorY",
+        "wBoardBgX", "wBoardBgY", "wCursorX", "wCursorY", "wJoyCurrent", "wJoyPressed",
     }
     found = {}
     for line in SYM_PATH.read_text(encoding="utf-8").splitlines():

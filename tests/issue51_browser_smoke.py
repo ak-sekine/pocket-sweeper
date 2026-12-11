@@ -3,6 +3,7 @@ from pathlib import Path
 import os
 import re
 
+from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
 from playwright.sync_api import sync_playwright
 
 from tests.issue24_browser_smoke import symbols
@@ -16,6 +17,9 @@ class Issue51HowToPlayBrowserSmoke(unittest.TestCase):
         with sync_playwright() as playwright:
             browser = playwright.chromium.launch(headless=True)
             page = browser.new_page(viewport={"width": 960, "height": 720})
+            console_messages = []
+            page.on("console", lambda message: console_messages.append(f"{message.type}: {message.text}"))
+            page.on("pageerror", lambda error: console_messages.append(f"pageerror: {error}"))
             page.goto(BASE_URL, wait_until="networkidle", timeout=30_000)
             page.wait_for_function("window.__pocketSweeperStartup && ['started', 'waiting-for-user'].includes(window.__pocketSweeperStartup.state)")
             if page.evaluate("window.__pocketSweeperStartup.state") == "waiting-for-user":
@@ -32,7 +36,26 @@ class Issue51HowToPlayBrowserSmoke(unittest.TestCase):
                 page.wait_for_timeout(100)
 
             def wait_value(name, value):
-                page.wait_for_function("(x) => { const e=window.eval('emulator'); return (e.module._emulator_read_mem(e.e,x[0])&255)===x[1]; }", arg=[s[name], value])
+                try:
+                    page.wait_for_function("(x) => { const e=window.eval('emulator'); return (e.module._emulator_read_mem(e.e,x[0])&255)===x[1]; }", arg=[s[name], value])
+                except PlaywrightTimeoutError as error:
+                    addresses = {key: s[key] for key in (
+                        "wJoyCurrent", "wJoyPressed", "wGameTitle", "wGameTitleSelection",
+                        "wGameTitleStageRow", "wGameHowToPlay", "wGameHowToPage",
+                        "wGameHowToStageRow", "wGameTitleFromHowToStageRow") if key in s}
+                    state = page.evaluate("""(addresses) => {
+                        const e = window.eval('emulator');
+                        const read = a => e.module._emulator_read_mem(e.e, a) & 255;
+                        const values = Object.fromEntries(Object.entries(addresses).map(([k, a]) => [k, read(a)]));
+                        return {values, lcdc: read(0xff40), stat: read(0xff41), active: document.activeElement && {
+                            tag: document.activeElement.tagName, id: document.activeElement.id,
+                            tabindex: document.activeElement.getAttribute('tabindex')
+                        }, startup: window.__pocketSweeperStartup};
+                    }""", addresses)
+                    raise AssertionError(
+                        f"timeout waiting for {name}={value}; state={state}; "
+                        f"console={console_messages[-20:]}"
+                    ) from error
 
             def vram(address, values):
                 page.wait_for_function("""(x) => {
