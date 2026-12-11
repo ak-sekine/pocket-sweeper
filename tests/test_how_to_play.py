@@ -63,6 +63,9 @@ class HowToPlayTests(unittest.TestCase):
             lit_rows = [row for row, bits in enumerate(bitmap) if bits]
             self.assertGreaterEqual(min(lit_rows), 4, name)
             self.assertLessEqual(max(lit_rows), 6, name)
+            lit_columns = [column for bits in bitmap for column in range(8) if bits & (0x80 >> column)]
+            self.assertGreaterEqual(min(lit_columns), 3, name)
+            self.assertGreaterEqual(max(lit_columns), 6, name)
 
     def test_help_glyphs_match_the_recorded_misaki_subset(self):
         from assets.misaki_help_glyphs import GLYPHS
