@@ -1,9 +1,10 @@
+import json
 import tempfile
 import unittest
 import re
 from pathlib import Path
 
-from tools import build_sound_test_rom
+from tools import build_sound_test_rom, json_to_test_bgm_asm
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -181,10 +182,13 @@ class BuildSoundTestRomTests(unittest.TestCase):
         self.assertNotIn("ld bc, 20 * 5", show_screen)
 
     def test_v1_full_and_range_keep_existing_noninteractive_generator(self) -> None:
-        v1 = ROOT / "src" / "bgm_test.asm"
-        v1_main = build_sound_test_rom.generate_main_asm(
-            v1, build_sound_test_rom.parse_song_label(v1), 1
-        )
+        data = json.loads((ROOT / "assets" / "bgm_test.json").read_text(encoding="utf-8"))
+        with tempfile.TemporaryDirectory() as directory:
+            v1 = Path(directory) / "bgm_test.asm"
+            v1.write_text(json_to_test_bgm_asm.render(data), encoding="utf-8")
+            v1_main = build_sound_test_rom.generate_main_asm(
+                v1, build_sound_test_rom.parse_song_label(v1), 1
+            )
         self.assertIn("call hUGE_init", v1_main)
         self.assertNotIn("call Sound_PlaySfx", v1_main)
 

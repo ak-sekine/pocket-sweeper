@@ -12,6 +12,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 
 import json_to_uge  # noqa: E402
 import json_to_huge_asm  # noqa: E402
+import json_to_test_bgm_asm  # noqa: E402
 
 
 class WorkflowCheckAssetTests(unittest.TestCase):
@@ -263,6 +264,9 @@ class VersionCompatibilityTests(unittest.TestCase):
                 if path.name in {"puzzles.json", "puzzles_difficulty_pilot.json"}:
                     continue  # Issue #23 uses the strict puzzle-data schema, not BGM v1.
                 data = json.loads(path.read_text(encoding="utf-8"))
+                if path.name == "bgm_test.json":
+                    self.assertIn("TestBgm::", json_to_test_bgm_asm.render(data))
+                    continue
                 if data["version"] != 1:
                     continue
                 json_to_uge.build_uge(data)
@@ -759,6 +763,9 @@ class PulseInstrumentValidationTests(unittest.TestCase):
                 if path.name in {"puzzles.json", "puzzles_difficulty_pilot.json"}:
                     continue  # Issue #23 uses the strict puzzle-data schema, not BGM v1.
                 data = json.loads(path.read_text(encoding="utf-8"))
+                if path.name == "bgm_test.json":
+                    self.assertIn("TestBgm::", json_to_test_bgm_asm.render(data))
+                    continue
                 json_to_uge.validate_header(data)
                 json_to_uge.validate_instruments(data)
 
