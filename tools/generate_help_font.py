@@ -20,8 +20,8 @@ MARKS = {
 }
 DIAGRAM = [
     (["TILE_OPEN_0 + 1", "TILE_MINE", "TILE_OPEN_0 + 1"], 8, 8),
-    (["TILE_OPEN_0 + 1", "TILE_OPEN_0 + 2", "TILE_OPEN_0 + 1"], 9, 8),
-    (["TILE_OPEN_0 + 1", "TILE_OPEN_0 + 1", "TILE_OPEN_0 + 1"], 10, 8),
+    (["TILE_OPEN_0 + 1", "TILE_OPEN_0 + 1", "TILE_OPEN_0 + 1"], 9, 8),
+    (["TILE_OPEN_0", "TILE_OPEN_0", "TILE_OPEN_0"], 10, 8),
 ]
 ASCII_TILES = {
     **{chr(ord("A") + i): f"TILE_LETTER_A + '{chr(ord('A') + i)}' - 'A'" for i in range(26)},
@@ -69,16 +69,26 @@ def main():
     for page_number, page in enumerate(pages, 1):
         page_records, row = [], 1
         for source in page:
+            if source.startswith("@row"):
+                row = int(source[4:])
+                continue
             if source == "@diagram":
                 page_records.extend((f"HelpPage{page_number}Diagram{i}", values, r, c, []) for i, (values, r, c) in enumerate(DIAGRAM, 1))
                 row = 11
                 continue
+            if source == "B:もどる" and row > 17:
+                row = 17
             cells, marks = visual_line(source)
             if len(cells) > 20:
                 raise ValueError(f"line exceeds 20 tiles: {source}")
+            if row < 1 or row > 17:
+                raise ValueError(f"line does not fit 18-row DMG screen: row {row}: {source}")
             if marks and row == 1:
                 raise ValueError(f"no row above voiced line: {source}")
-            if marks and page_records and page_records[-1][2] == row - 1:
+            while marks:
+                occupied_now = {(r, c) for _, values, r, c, _ in page_records for c in range(c, c + len(values))}
+                if not any((row - 1, 1 + mark_column) in occupied_now for mark_column, _ in marks):
+                    break
                 row += 1
             for char in cells:
                 if expression(char) is None:
@@ -90,10 +100,17 @@ def main():
             page_records.append((label, cells, row, 1, marks))
             row += 2 if marks else 1
         occupied = {(r, c) for _, values, r, c, _ in page_records for c in range(c, c + len(values))}
+        mark_cells = set()
         for _, _, r, c, marks in page_records:
             for mark_column, _ in marks:
                 if (r - 1, c + mark_column) in occupied:
-                    raise ValueError("dakuten would overwrite an earlier row")
+                    raise ValueError(f"dakuten would overwrite an earlier row on page {page_number}: row {r}, column {c + mark_column}")
+                if r - 1 < 0:
+                    raise ValueError("mark would be outside the DMG screen")
+                cell = (r - 1, c + mark_column)
+                if cell in mark_cells:
+                    raise ValueError("multiple marks would overlap")
+                mark_cells.add(cell)
         records.append(page_records)
 
     if len(chars) + len(MARKS) > MAX_TILES:

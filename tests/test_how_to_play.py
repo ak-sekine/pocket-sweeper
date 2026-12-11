@@ -54,7 +54,7 @@ class HowToPlayTests(unittest.TestCase):
         help_text = (ROOT / "assets" / "help_text.txt").read_text(encoding="utf-8")
         pages = help_text.split("[page")[1:]
         self.assertEqual(len(pages), 4)
-        self.assertTrue(all(len([line for line in page.splitlines() if line]) <= 12 for page in pages))
+        self.assertTrue(all(len([line for line in page.splitlines() if line and not line.startswith("@")]) <= 12 for page in pages))
 
     def test_help_is_prepared_in_the_alternate_bg_map(self):
         hardware = (ROOT / "include" / "hardware.inc").read_text(encoding="utf-8")
@@ -103,6 +103,8 @@ class HowToPlayTests(unittest.TestCase):
         self.assertNotIn("'が'", generated)
         self.assertNotIn("'ば'", generated)
         self.assertIn("TILE_LETTER_A + 'R' - 'A'", generated)
+        self.assertNotIn("db 19,", generated)
+        self.assertIn("HelpPage2Diagram1", generated)
 
 
 if __name__ == "__main__":

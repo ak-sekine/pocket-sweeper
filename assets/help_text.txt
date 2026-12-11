@@ -32,11 +32,19 @@ B:もどる
 [page4]
 HOW TO PLAY 4/4
 モード
+@row4
 RANDOM MODE
+@row6
 まいかい ちがう はいちです
+@row8
 PUZZLE MODE
+@row8
 ばんごうを えらびます
+@row10
 おなじ ばんごうは おなじはいち
+@row12
 すうじを てがかりに とけます
+@row14
 ← →:ページ
+@row16
 B:もどる

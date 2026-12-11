@@ -83,9 +83,19 @@ class Issue51HowToPlayBrowserSmoke(unittest.TestCase):
             wait("wGameHowToPage", 2)
             wait("wGameHowToStageRow", 255)
             help = active_map()
-            self.assertEqual(map_bytes(help, 8, 8, 3), [2, 11, 2])
-            self.assertEqual(map_bytes(help, 9, 8, 3), [2, 3, 2])
-            self.assertEqual(map_bytes(help, 10, 8, 3), [2, 2, 2])
+            mines = {(0, 1)}
+            expected_diagram = []
+            for row in range(3):
+                expected_row = []
+                for column in range(3):
+                    if (row, column) in mines:
+                        expected_row.append(11)
+                    else:
+                        nearby = sum((row + dr, column + dc) in mines for dr in (-1, 0, 1) for dc in (-1, 0, 1) if (dr, dc) != (0, 0))
+                        expected_row.append(1 + nearby)
+                expected_diagram.append(expected_row)
+            for row, expected in enumerate(expected_diagram):
+                self.assertEqual(map_bytes(help, 8 + row, 8, 3), expected)
 
             tap("ArrowRight")
             wait("wGameHowToPage", 3)
