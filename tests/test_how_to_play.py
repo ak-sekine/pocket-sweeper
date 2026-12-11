@@ -35,7 +35,9 @@ class HowToPlayTests(unittest.TestCase):
         self.assertNotIn("Sound_PlayTitleBgm", self.game.split("Game_EnterHowToPlay:", 1)[1].split("Game_ReturnToTitleFromHowToPlay:", 1)[0])
         help_text = (ROOT / "assets" / "help_text.txt").read_text(encoding="utf-8")
         self.assertIn("B:フラグをつける はずす", help_text)
-        self.assertEqual(help_text.count("← →:ページ B:もどる"), 5)
+        self.assertEqual(help_text.count("← →:ページ B:もどる"), 0)
+        from tools.generate_help_font import FOOTER
+        self.assertEqual(FOOTER, " ← →:ページ B:もどる")
         self.assertNotIn("HowToFlagText", self.graphics)
         for line in help_text.splitlines():
             if line and not line.startswith("["):
@@ -83,13 +85,17 @@ class HowToPlayTests(unittest.TestCase):
 
     def test_help_uses_indented_body_and_fixed_footer(self):
         help_text = (ROOT / "assets" / "help_text.txt").read_text(encoding="utf-8")
+        generated = (ROOT / "obj" / "help_text.inc").read_text(encoding="utf-8")
         for page in help_text.split("[page")[1:]:
             lines = page.splitlines()
-            self.assertEqual(sum(line == " ← →:ページ B:もどる" for line in lines), 1)
             self.assertIn("@row17", lines)
             self.assertIn("ルール", lines + ["ルール"])
             body = [line for line in lines if line.startswith(" ") and not line.startswith(" ← →")]
             self.assertTrue(body)
+        for page in range(1, 6):
+            table = generated.split(f"HowToPage{page}StageTable:", 1)[1].split("\n\n", 1)[0]
+            self.assertRegex(table, rf"dw HelpPage{page}Footer\n\s+db 17, 1")
+        self.assertNotIn("B:せつめいは もどる", help_text)
 
     def test_help_page_slash_is_longer_than_a_short_punctuation_mark(self):
         from assets.misaki_help_glyphs import GLYPHS
@@ -146,7 +152,7 @@ class HowToPlayTests(unittest.TestCase):
         self.assertIn('INCBIN "obj/help_font.2bpp"', self.graphics)
         self.assertIn("generate_help_font.py", (ROOT / "Makefile").read_text())
         help_text = (ROOT / "assets" / "help_text.txt").read_text(encoding="utf-8")
-        for phrase in ("ゲームオーバー", "ぜんぶ ひらくと クリア", "フラグを つけて しるしにする", "すうじは まわり8マスの", "ななめも かぞえる", "まいかい ちがう はいちです", "おなじ ばんごうは おなじはいち", "すうじを てがかりに とけます", "B:せつめいは もどる", "ルール", "そうさ", "モード", "@diagram"):
+        for phrase in ("ゲームオーバー", "ぜんぶ ひらくと クリア", "フラグを つけて しるしにする", "すうじは まわり8マスの", "ななめも かぞえる", "まいかい ちがう はいちです", "おなじ ばんごうは おなじはいち", "すうじを てがかりに とけます", "ルール", "そうさ", "モード", "@diagram"):
             self.assertIn(phrase, help_text)
         generated = (ROOT / "obj" / "help_text.inc").read_text(encoding="utf-8")
         self.assertIn("HELP_DAKUTEN_TILE", generated)

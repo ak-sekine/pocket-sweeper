@@ -32,6 +32,7 @@ ASCII_TILES = {
     ":": "TILE_COLON",
 }
 VOICED = "がぎぐげござじずぜぞだぢづでどばびぶべぼぱぴぷぺぽ"
+FOOTER = " ← →:ページ B:もどる"
 
 
 def parse():
@@ -109,6 +110,16 @@ def main():
             page_records.append((label, cells, row, 1, marks))
             last_text_row = row
             row += 2
+        # The navigation hint is one shared definition, always staged on the
+        # last visible text row for every page.
+        cells, marks = visual_line(FOOTER)
+        for char in cells:
+            if expression(char) is None:
+                if char not in GLYPHS or char in VOICED:
+                    raise ValueError(f"Misaki source has no unvoiced glyph for {char!r}")
+                if char not in chars:
+                    chars.append(char)
+        page_records.append((f"HelpPage{page_number}Footer", cells, 17, 1, marks))
         occupied = set()
         for _, values, r, c, _ in page_records:
             for cell in ((r, column) for column in range(c, c + len(values))):

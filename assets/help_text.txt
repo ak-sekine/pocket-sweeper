@@ -7,7 +7,6 @@ HOW TO PLAY 1/5
  じらいだと おもう マスに
  フラグを つけて しるしにする
 @row17
- ← →:ページ B:もどる
 
 [page2]
 HOW TO PLAY 2/5
@@ -17,7 +16,6 @@ HOW TO PLAY 2/5
  ななめも かぞえる
 @diagram
 @row17
- ← →:ページ B:もどる
 
 [page3]
 HOW TO PLAY 3/5
@@ -26,9 +24,7 @@ HOW TO PLAY 3/5
  A:マスをひらく
  B:フラグをつける はずす
  START:ポーズ
- B:せつめいは もどる
 @row17
- ← →:ページ B:もどる
 
 [page4]
 HOW TO PLAY 4/5
@@ -38,7 +34,6 @@ RANDOM MODE
 @row7
  まいかい ちがう はいちです
 @row17
- ← →:ページ B:もどる
 
 [page5]
 HOW TO PLAY 5/5
@@ -52,4 +47,3 @@ PUZZLE MODE
 @row11
  すうじを てがかりに とけます
 @row17
- ← →:ページ B:もどる
