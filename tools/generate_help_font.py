@@ -76,8 +76,6 @@ def main():
                 page_records.extend((f"HelpPage{page_number}Diagram{i}", values, r, c, []) for i, (values, r, c) in enumerate(DIAGRAM, 1))
                 row = 11
                 continue
-            if source == "B:もどる" and row > 17:
-                row = 17
             cells, marks = visual_line(source)
             if len(cells) > 20:
                 raise ValueError(f"line exceeds 20 tiles: {source}")
@@ -142,7 +140,7 @@ def main():
             lines.append(f"{label}: db {', '.join(rendered)}, $FF")
             for mark_number, (mark_column, mark_name) in enumerate(marks, 1):
                 mark_label = f"{label}Mark{mark_number}"
-                lines.append(f"{mark_label}: db {', '.join(['TILE_BLANK'] * (col + mark_column))}, {mark_name}, $FF")
+                lines.append(f"{mark_label}: db {mark_name}, $FF")
                 stage_entries.append((mark_label, row - 1, col + mark_column))
             stage_entries.insert(len(stage_entries) - len(marks), (label, row, col))
         lines.append(f"DEF HELP_PAGE{page_number}_STAGE_COUNT EQU {len(stage_entries)}")

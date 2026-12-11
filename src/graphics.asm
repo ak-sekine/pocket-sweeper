@@ -308,9 +308,9 @@ Graphics_StageHowToPlay::
 .lineFromTable:
     ld b, a
     ld a, [wGameHowToStageRow]
+    sub 18
     cp b
     jr nc, .finish
-    sub 18
     add a, a
     add a, a
     ld e, a
