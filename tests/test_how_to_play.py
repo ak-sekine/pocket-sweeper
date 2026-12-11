@@ -53,7 +53,7 @@ class HowToPlayTests(unittest.TestCase):
     def test_help_rows_do_not_overlap(self):
         help_text = (ROOT / "assets" / "help_text.txt").read_text(encoding="utf-8")
         pages = help_text.split("[page")[1:]
-        self.assertEqual(len(pages), 3)
+        self.assertEqual(len(pages), 4)
         self.assertTrue(all(len([line for line in page.splitlines() if line]) <= 12 for page in pages))
 
     def test_help_is_prepared_in_the_alternate_bg_map(self):
@@ -93,11 +93,16 @@ class HowToPlayTests(unittest.TestCase):
         self.assertIn('INCBIN "obj/help_font.2bpp"', self.graphics)
         self.assertIn("generate_help_font.py", (ROOT / "Makefile").read_text())
         help_text = (ROOT / "assets" / "help_text.txt").read_text(encoding="utf-8")
-        for phrase in ("なんいどを えらびます", "まいかい ちがう はいちです", "おなじばんごうは おなじはいち", "すうじを てがかりに とけます", "ルール", "そうさ"):
+        for phrase in ("すうじは まわり8ますの", "ななめも かぞえる", "まいかい ちがう はいちです", "おなじ ばんごうは おなじはいち", "すうじを てがかりに とけます", "ルール", "そうさ", "モード", "@diagram"):
             self.assertIn(phrase, help_text)
-        self.assertIn("HelpPage1Line3", self.graphics)
-        self.assertIn("HelpPage2Line3", self.graphics)
-        self.assertIn("HelpPage3Line3", self.graphics)
+        generated = (ROOT / "obj" / "help_text.inc").read_text(encoding="utf-8")
+        self.assertIn("HELP_DAKUTEN_TILE", generated)
+        self.assertIn("HELP_HANDAKUTEN_TILE", generated)
+        self.assertIn("HowToPage4StageTable", generated)
+        self.assertIn("TILE_MINE", generated)
+        self.assertNotIn("'が'", generated)
+        self.assertNotIn("'ば'", generated)
+        self.assertIn("TILE_LETTER_A + 'R' - 'A'", generated)
 
 
 if __name__ == "__main__":

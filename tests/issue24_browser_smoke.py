@@ -114,7 +114,19 @@ class Issue24BrowserSmoke(unittest.TestCase):
                 text = (ROOT / "obj" / "help_text.inc").read_text(encoding="utf-8")
                 line = next(x for x in text.splitlines() if x.startswith(label + ":"))
                 values = line.split("db ", 1)[1].split(", $FF", 1)[0].split(", ")
-                return [14 if value == "TILE_BLANK" else int(value) for value in values]
+                def tile(value):
+                    if value == "TILE_BLANK":
+                        return 14
+                    if value == "TILE_COLON":
+                        return 31
+                    match = re.fullmatch(r"TILE_LETTER_A \+ '([A-Z])' - 'A'", value)
+                    if match:
+                        return 32 + ord(match.group(1)) - ord("A")
+                    match = re.fullmatch(r"TILE_DIGIT_0 \+ (\d+)", value)
+                    if match:
+                        return 21 + int(match.group(1))
+                    return int(value)
+                return [tile(value) for value in values]
 
             wait_value("wGameTitleStageRow", 255)
             wait_value("wGameTitle", 1)
@@ -131,9 +143,9 @@ class Issue24BrowserSmoke(unittest.TestCase):
             wait_value("wGameHowToPlay", 1)
             help_map = 0x9C00
             wait_value("wGameHowToStageRow", 255)
-            wait_vram_values(help_map + 1 * 32 + 2, generated("HelpPage1Line1"))
+            wait_vram_values(help_map + 1 * 32 + 1, generated("HelpPage1Line1"))
             wait_vram_values(help_map + 4 * 32 + 1, generated("HelpPage1Line3"))
-            wait_vram_values(help_map + 10 * 32 + 1, generated("HelpPage1Line8"))
+            wait_vram_values(help_map + 14 * 32 + 1, generated("HelpPage1Line8"))
             tap("z")
             wait_value("wGameHowToPlay", 0)
             wait_value("wGameTitleFromHowToStageRow", 255)

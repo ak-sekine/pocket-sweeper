@@ -289,16 +289,22 @@ Graphics_StageHowToPlay::
     jr z, .page2
     cp 3
     jr z, .page3
+    cp 4
+    jr z, .page4
     ld hl, HowToPage1StageTable
-    ld a, 29
+    ld a, HELP_PAGE1_STAGE_COUNT
     jr .lineFromTable
 .page2:
     ld hl, HowToPage2StageTable
-    ld a, 26
+    ld a, HELP_PAGE2_STAGE_COUNT
     jr .lineFromTable
 .page3:
     ld hl, HowToPage3StageTable
-    ld a, 26
+    ld a, HELP_PAGE3_STAGE_COUNT
+    jr .lineFromTable
+.page4:
+    ld hl, HowToPage4StageTable
+    ld a, HELP_PAGE4_STAGE_COUNT
 .lineFromTable:
     ld b, a
     ld a, [wGameHowToStageRow]
@@ -380,93 +386,58 @@ Graphics_DrawHowToPlayScreen::
 DrawJapaneseHelpPage:
     ld a, [wGameHowToPage]
     cp 2
-    jp z, .page2
+    jr z, .page2
     cp 3
-    jp z, .page3
+    jr z, .page3
+    cp 4
+    jr z, .page4
 .page1:
-    ld hl, HelpPage1Line1
-    ld de, BG_MAP_ALT + 1 * BG_MAP_WIDTH + 2
-    call DrawText
-    ld hl, HelpPage1Line2
-    ld de, BG_MAP_ALT + 3 * BG_MAP_WIDTH + 1
-    call DrawText
-    ld hl, HelpPage1Line3
-    ld de, BG_MAP_ALT + 4 * BG_MAP_WIDTH + 1
-    call DrawText
-    ld hl, HelpPage1Line4
-    ld de, BG_MAP_ALT + 5 * BG_MAP_WIDTH + 1
-    call DrawText
-    ld hl, HelpPage1Line5
-    ld de, BG_MAP_ALT + 7 * BG_MAP_WIDTH + 1
-    call DrawText
-    ld hl, HelpPage1Line6
-    ld de, BG_MAP_ALT + 8 * BG_MAP_WIDTH + 1
-    call DrawText
-    ld hl, HelpPage1Line7
-    ld de, BG_MAP_ALT + 9 * BG_MAP_WIDTH + 1
-    call DrawText
-    ld hl, HelpPage1Line8
-    ld de, BG_MAP_ALT + 10 * BG_MAP_WIDTH + 1
-    call DrawText
-    ld hl, HelpPage1Line9
-    ld de, BG_MAP_ALT + 11 * BG_MAP_WIDTH + 1
-    call DrawText
-    ld hl, HelpPage1Line10
-    ld de, BG_MAP_ALT + 16 * BG_MAP_WIDTH + 1
-    call DrawText
-    ld hl, HelpPage1Line11
-    ld de, BG_MAP_ALT + 17 * BG_MAP_WIDTH + 1
-    jp DrawText
-.page2:
-    ld hl, HelpPage2Line1
-    ld de, BG_MAP_ALT + 1 * BG_MAP_WIDTH + 2
-    call DrawText
-    ld hl, HelpPage2Line2
-    ld de, BG_MAP_ALT + 3 * BG_MAP_WIDTH + 7
-    call DrawText
-    ld hl, HelpPage2Line3
-    ld de, BG_MAP_ALT + 5 * BG_MAP_WIDTH
-    call DrawText
-    ld hl, HelpPage2Line4
-    ld de, BG_MAP_ALT + 7 * BG_MAP_WIDTH + 2
-    call DrawText
-    ld hl, HelpPage2Line5
-    ld de, BG_MAP_ALT + 9 * BG_MAP_WIDTH
-    call DrawText
-    ld hl, HelpPage2Line6
-    ld de, BG_MAP_ALT + 11 * BG_MAP_WIDTH + 2
-    call DrawText
-    ld hl, HelpPage2Line7
-    ld de, BG_MAP_ALT + 16 * BG_MAP_WIDTH + 1
-    call DrawText
-    ld hl, HelpPage2Line8
-    ld de, BG_MAP_ALT + 17 * BG_MAP_WIDTH + 1
-    jp DrawText
+    ld hl, HowToPage1StageTable
+    ld b, HELP_PAGE1_STAGE_COUNT
+    jr .draw
+.page4:
+    ld hl, HowToPage4StageTable
+    ld b, HELP_PAGE4_STAGE_COUNT
+    jr .draw
 .page3:
-    ld hl, HelpPage3Line1
-    ld de, BG_MAP_ALT + 1 * BG_MAP_WIDTH + 2
+    ld hl, HowToPage3StageTable
+    ld b, HELP_PAGE3_STAGE_COUNT
+    jr .draw
+.page2:
+    ld hl, HowToPage2StageTable
+    ld b, HELP_PAGE2_STAGE_COUNT
+    jr .draw
+.draw:
+    push bc
+    ld e, [hl]
+    inc hl
+    ld d, [hl]
+    inc hl
+    ld a, [hli]
+    ld c, a
+    ld a, [hli]
+    ld b, a
+    push hl
+    push de
+    ld h, 0
+    ld l, c
+    rept 5
+        add hl, hl
+    endr
+    ld e, b
+    ld d, 0
+    add hl, de
+    ld de, BG_MAP_ALT
+    add hl, de
+    push hl
+    pop de
+    pop hl
     call DrawText
-    ld hl, HelpPage3Line2
-    ld de, BG_MAP_ALT + 3 * BG_MAP_WIDTH + 7
-    call DrawText
-    ld hl, HelpPage3Line3
-    ld de, BG_MAP_ALT + 5 * BG_MAP_WIDTH + 3
-    call DrawText
-    ld hl, HelpPage3Line4
-    ld de, BG_MAP_ALT + 7 * BG_MAP_WIDTH + 3
-    call DrawText
-    ld hl, HelpPage3Line5
-    ld de, BG_MAP_ALT + 9 * BG_MAP_WIDTH + 3
-    call DrawText
-    ld hl, HelpPage3Line6
-    ld de, BG_MAP_ALT + 11 * BG_MAP_WIDTH + 2
-    call DrawText
-    ld hl, HelpPage3Line7
-    ld de, BG_MAP_ALT + 16 * BG_MAP_WIDTH + 1
-    call DrawText
-    ld hl, HelpPage3Line8
-    ld de, BG_MAP_ALT + 17 * BG_MAP_WIDTH + 1
-    jp DrawText
+    pop hl
+    pop bc
+    dec b
+    jr nz, .draw
+    ret
 
 Graphics_ShowTitleMap::
     call ClearOAM
@@ -986,64 +957,6 @@ DrawTitleScreen:
 
 DrawHowToPlayScreenAlt:
     jp DrawJapaneseHelpPage
-
-HowToPage1StageTable:
-    dw HelpPage1Line1
-db 1, 2
-    dw HelpPage1Line2
-db 3, 1
-    dw HelpPage1Line3
-db 4, 1
-    dw HelpPage1Line4
-db 5, 1
-    dw HelpPage1Line5
-db 7, 1
-    dw HelpPage1Line6
-db 8, 1
-    dw HelpPage1Line7
-db 9, 1
-    dw HelpPage1Line8
-db 10, 1
-    dw HelpPage1Line9
-    db 11, 1
-    dw HelpPage1Line10
-    db 16, 1
-    dw HelpPage1Line11
-    db 17, 1
-HowToPage2StageTable:
-    dw HelpPage2Line1
-db 1, 2
-    dw HelpPage2Line2
-db 3, 7
-    dw HelpPage2Line3
-db 5, 0
-    dw HelpPage2Line4
-db 7, 2
-    dw HelpPage2Line5
-db 9, 0
-    dw HelpPage2Line6
-db 11, 2
-    dw HelpPage2Line7
-db 16, 1
-    dw HelpPage2Line8
-db 17, 1
-HowToPage3StageTable:
-    dw HelpPage3Line1
-db 1, 2
-    dw HelpPage3Line2
-db 3, 7
-    dw HelpPage3Line3
-db 5, 3
-    dw HelpPage3Line4
-db 7, 3
-    dw HelpPage3Line5
-db 9, 3
-    dw HelpPage3Line6
-db 11, 2
-    dw HelpPage3Line7
-db 16, 1
-    dw HelpPage3Line8
-db 17, 1
 
 ClearBGMapAlt:
     ld hl, BG_MAP_ALT

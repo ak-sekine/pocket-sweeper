@@ -1,17 +1,34 @@
 #!/usr/bin/env python3
+"""Build Japanese help tiles and staged BG-map records."""
 from pathlib import Path
 import sys
-
+import unicodedata
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from assets.misaki_help_glyphs import GLYPHS
+
 TEXT = ROOT / "assets" / "help_text.txt"
 PNG = ROOT / "obj" / "help_font.png"
 INC = ROOT / "obj" / "help_text.inc"
 BASE_TILE = 138
 MAX_TILES = 118
+MARKS = {
+    "\u3099": ("HELP_DAKUTEN_TILE", (0x00, 0x48, 0x24, 0x00, 0x00, 0x00, 0x00, 0x00)),
+    "\u309a": ("HELP_HANDAKUTEN_TILE", (0x00, 0x30, 0x48, 0x30, 0x00, 0x00, 0x00, 0x00)),
+}
+DIAGRAM = [
+    (["TILE_OPEN_0 + 1", "TILE_MINE", "TILE_OPEN_0 + 1"], 8, 8),
+    (["TILE_OPEN_0 + 1", "TILE_OPEN_0 + 2", "TILE_OPEN_0 + 1"], 9, 8),
+    (["TILE_OPEN_0 + 1", "TILE_OPEN_0 + 1", "TILE_OPEN_0 + 1"], 10, 8),
+]
+ASCII_TILES = {
+    **{chr(ord("A") + i): f"TILE_LETTER_A + '{chr(ord('A') + i)}' - 'A'" for i in range(26)},
+    **{str(i): f"TILE_DIGIT_0 + {i}" for i in range(10)},
+    ":": "TILE_COLON",
+}
+VOICED = "がぎぐげござじずぜぞだぢづでどばびぶべぼぱぴぷぺぽ"
 
 
 def parse():
@@ -22,46 +39,102 @@ def parse():
             page = []
             pages.append(page)
         elif line:
-            if len(line) > 20:
-                raise ValueError(f"line exceeds 20 tiles: {line}")
             page.append(line)
     return pages
 
 
+def visual_line(line):
+    cells, marks = [], []
+    for char in unicodedata.normalize("NFD", line):
+        if char in MARKS:
+            if not cells:
+                raise ValueError("combining mark without a base")
+            marks.append((len(cells) - 1, MARKS[char][0]))
+        else:
+            cells.append(char)
+    return cells, marks
+
+
+def expression(char):
+    if char == " ":
+        return "TILE_BLANK"
+    if char in ASCII_TILES:
+        return ASCII_TILES[char]
+    return None
+
+
 def main():
     pages = parse()
-    chars = "".join(dict.fromkeys("".join("".join(page) for page in pages)))
-    if len(chars) > MAX_TILES:
-        raise ValueError(f"help glyph count exceeds VRAM budget: {len(chars)} > {MAX_TILES}")
-    for ch in chars:
-        if ch != " " and ch not in GLYPHS:
-            raise ValueError(f"Misaki source has no glyph for {ch!r}")
-    if GLYPHS["あ"] == GLYPHS["ん"]:
-        raise ValueError("distinct Japanese glyphs are identical")
+    records, chars = [], []
+    for page_number, page in enumerate(pages, 1):
+        page_records, row = [], 1
+        for source in page:
+            if source == "@diagram":
+                page_records.extend((f"HelpPage{page_number}Diagram{i}", values, r, c, []) for i, (values, r, c) in enumerate(DIAGRAM, 1))
+                row = 11
+                continue
+            cells, marks = visual_line(source)
+            if len(cells) > 20:
+                raise ValueError(f"line exceeds 20 tiles: {source}")
+            if marks and row == 1:
+                raise ValueError(f"no row above voiced line: {source}")
+            if marks and page_records and page_records[-1][2] == row - 1:
+                row += 1
+            for char in cells:
+                if expression(char) is None:
+                    if char not in GLYPHS or char in VOICED:
+                        raise ValueError(f"Misaki source has no unvoiced glyph for {char!r}")
+                    if char not in chars:
+                        chars.append(char)
+            label = f"HelpPage{page_number}Line{len(page_records) + 1}"
+            page_records.append((label, cells, row, 1, marks))
+            row += 2 if marks else 1
+        occupied = {(r, c) for _, values, r, c, _ in page_records for c in range(c, c + len(values))}
+        for _, _, r, c, marks in page_records:
+            for mark_column, _ in marks:
+                if (r - 1, c + mark_column) in occupied:
+                    raise ValueError("dakuten would overwrite an earlier row")
+        records.append(page_records)
 
-    image = Image.new("P", (len(chars) * 8, 8), 0)
+    if len(chars) + len(MARKS) > MAX_TILES:
+        raise ValueError(f"help glyph count exceeds VRAM budget: {len(chars) + len(MARKS)} > {MAX_TILES}")
+    all_chars = chars + list(MARKS)
+    image = Image.new("P", (len(all_chars) * 8, 8), 0)
     image.putpalette([0xE0, 0xF8, 0xD0, 0x88, 0xC0, 0x70, 0x34, 0x68, 0x56, 0x08, 0x18, 0x20] + [0] * 756)
     pixels = image.load()
-    for index, ch in enumerate(chars):
-        if ch == " ":
-            continue
-        for y, row in enumerate(GLYPHS[ch]):
+    for index, char in enumerate(all_chars):
+        bitmap = MARKS[char][1] if char in MARKS else GLYPHS[char]
+        for y, bits in enumerate(bitmap):
             for x in range(8):
-                if row & (0x80 >> x):
+                if bits & (0x80 >> x):
                     pixels[index * 8 + x, y] = 3
     PNG.parent.mkdir(parents=True, exist_ok=True)
     image.save(PNG, optimize=False)
 
-    lookup = {ch: BASE_TILE + i for i, ch in enumerate(chars)}
     lines = [
         "; generated from assets/help_text.txt and Misaki bitmaps; do not edit",
-        f"DEF HELP_FONT_TILE_COUNT EQU {len(chars)}",
+        f"DEF HELP_FONT_TILE_COUNT EQU {len(all_chars)}",
+        f"DEF HELP_DAKUTEN_TILE EQU {BASE_TILE + len(chars)}",
+        f"DEF HELP_HANDAKUTEN_TILE EQU {BASE_TILE + len(chars) + 1}",
     ]
-    for page_index, page in enumerate(pages, 1):
-        for line_index, line in enumerate(page, 1):
-            values = [str(lookup[ch]) if ch != " " else "TILE_BLANK" for ch in line]
-            lines.append(f"HelpPage{page_index}Line{line_index}: db {', '.join(values)}, $FF")
-    INC.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    lookup = {char: str(BASE_TILE + index) for index, char in enumerate(chars)}
+    for page_number, page_records in enumerate(records, 1):
+        stage_entries = []
+        for label, values, row, col, marks in page_records:
+            rendered = values if values and values[0].startswith("TILE_") else [expression(char) or lookup[char] for char in values]
+            lines.append(f"{label}: db {', '.join(rendered)}, $FF")
+            for mark_number, (mark_column, mark_name) in enumerate(marks, 1):
+                mark_label = f"{label}Mark{mark_number}"
+                lines.append(f"{mark_label}: db {', '.join(['TILE_BLANK'] * (col + mark_column))}, {mark_name}, $FF")
+                stage_entries.append((mark_label, row - 1, col + mark_column))
+            stage_entries.insert(len(stage_entries) - len(marks), (label, row, col))
+        lines.append(f"DEF HELP_PAGE{page_number}_STAGE_COUNT EQU {len(stage_entries)}")
+        lines.append(f"HowToPage{page_number}StageTable:")
+        for label, row, col in stage_entries:
+            lines.append(f"    dw {label}")
+            lines.append(f"    db {row}, {col}")
+        lines.append("")
+    INC.write_text("\n".join(lines), encoding="utf-8")
 
 
 if __name__ == "__main__":
