@@ -220,20 +220,20 @@ DrawTargetTitleCursor:
     ld b, TITLE_MENU_START_Y
 .address:
     ld c, TITLE_MENU_CURSOR_X
-    ld a, [wGameHowToTargetMain]
-    and a
-    jr nz, .main
-    ld hl, BG_MAP_ALT
-    jr .base
-.main:
-    ld hl, BG_MAP
-.base:
     ld a, b
-    ld d, 0
-    ld e, a
+    ld l, a
+    ld h, 0
     rept 5
         add hl, hl
     endr
+    ld a, [wGameHowToTargetMain]
+    and a
+    jr nz, .mapBaseMain
+    ld de, BG_MAP_ALT
+    jr .mapBaseAdded
+.mapBaseMain:
+    ld de, BG_MAP
+.mapBaseAdded:
     add hl, de
     ld e, c
     ld d, 0
