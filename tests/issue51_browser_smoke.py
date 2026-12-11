@@ -29,11 +29,18 @@ class Issue51HowToPlayBrowserSmoke(unittest.TestCase):
             def read(address):
                 return page.evaluate("(a) => { const e=window.eval('emulator'); return e.module._emulator_read_mem(e.e,a)&255; }", address)
 
+            key_masks = {
+                "ArrowRight": 0x01, "ArrowLeft": 0x02, "ArrowUp": 0x04,
+                "ArrowDown": 0x08, "x": 0x10, "z": 0x20, "Enter": 0x80,
+            }
+
             def tap(key):
+                mask = key_masks[key]
+                page.wait_for_function("(a) => { const e=window.eval('emulator'); return (e.module._emulator_read_mem(e.e,a)&255)===0; }", arg=s["wJoyCurrent"])
                 page.keyboard.down(key)
-                page.wait_for_timeout(80)
+                page.wait_for_function("(x) => { const e=window.eval('emulator'); return (e.module._emulator_read_mem(e.e,x[0])&x[1])===x[1]; }", arg=[s["wJoyCurrent"], mask])
                 page.keyboard.up(key)
-                page.wait_for_timeout(100)
+                page.wait_for_function("(a) => { const e=window.eval('emulator'); return (e.module._emulator_read_mem(e.e,a)&255)===0; }", arg=s["wJoyCurrent"])
 
             def wait_value(name, value):
                 try:
