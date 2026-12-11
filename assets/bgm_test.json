@@ -2,6 +2,14 @@
   "version": 1,
   "type": "bgm",
   "title": "Pocket Sweeper TestBgm (lossless source manifest)",
+  "tempo": 1,
+  "instruments": [],
+  "order": ["lossless_source"],
+  "patterns": {
+    "lossless_source": {
+      "channels": {"pulse1": [], "pulse2": [], "wave": [], "noise": []}
+    }
+  },
   "source_asm": "src/bgm_test.asm",
   "encoding": "gzip+base64",
   "asm_sha256": "73bd1a78d6d5a0d800b28df10fa2349c45be5ddb9393d236201ebed38d2b16da",
