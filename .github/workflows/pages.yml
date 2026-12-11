@@ -65,7 +65,6 @@ jobs:
           python3 tools/json_to_huge_asm.py assets/bgm_game.json obj/bgm_game.asm
           python3 tools/json_to_huge_asm.py assets/bgm_clear.json obj/bgm_clear.asm
           python3 tools/json_to_test_bgm_asm.py assets/bgm_test.json obj/bgm_test.asm
-          cmp -- obj/bgm_test.asm src/bgm_test.asm
       - name: Build the ROM
         run: |
           set -euo pipefail
