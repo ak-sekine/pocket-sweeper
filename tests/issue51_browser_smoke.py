@@ -59,6 +59,9 @@ class Issue51HowToPlayBrowserSmoke(unittest.TestCase):
 
             def scan_map(tile):
                 base = active_map()
+                return scan_map_base(base, tile)
+
+            def scan_map_base(base, tile):
                 return page.evaluate("(x) => { const e=window.eval('emulator'); const out=[]; for(let r=0;r<18;r++) for(let c=0;c<20;c++) if((e.module._emulator_read_mem(e.e,x[0]+r*32+c)&255)===x[1]) out.push([r,c]); return out; }", [base, tile])
 
             def assert_marks_above_kana(tile):
@@ -75,7 +78,8 @@ class Issue51HowToPlayBrowserSmoke(unittest.TestCase):
             wait("wGameHowToPage", 1)
             wait("wGameHowToStageRow", 255)
             help = active_map()
-            self.assertTrue(any(value != 14 for value in map_bytes(help, 1, 0, 20)), "displayed help map must contain content")
+            dakuten_maps = [base for base in (0x9800, 0x9C00) if scan_map_base(base, dakuten)]
+            self.assertEqual(dakuten_maps, [help], "dakuten must be on the displayed help map")
             self.assertTrue(scan_map(dakuten), "page 1 must display a shared dakuten tile")
             assert_marks_above_kana(dakuten)
 
