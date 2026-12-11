@@ -1852,26 +1852,14 @@ Game_DrawPauseFrameAlt::
     ld d, TILE_PAUSE_TOP_LEFT
     ld e, TILE_PAUSE_TOP_RIGHT
     call Game_DrawPauseHorizontalBorder
-    ld hl, BG_MAP_ALT + (PAUSE_MENU_Y + PAUSE_RESUME_ROW) * BG_MAP_WIDTH + PAUSE_MENU_X
-    call Game_DrawPauseFrameMiddleRow
-    ld hl, BG_MAP_ALT + (PAUSE_MENU_Y + 2) * BG_MAP_WIDTH + PAUSE_MENU_X
-    call Game_DrawPauseFrameMiddleRow
-    ld hl, BG_MAP_ALT + (PAUSE_MENU_Y + PAUSE_RESTART_ROW) * BG_MAP_WIDTH + PAUSE_MENU_X
-    call Game_DrawPauseFrameMiddleRow
-    ld hl, BG_MAP_ALT + (PAUSE_MENU_Y + 4) * BG_MAP_WIDTH + PAUSE_MENU_X
-    call Game_DrawPauseFrameMiddleRow
-    ret
+    ld hl, BG_MAP_ALT + (PAUSE_MENU_Y + 1) * BG_MAP_WIDTH + PAUSE_MENU_X
+    ld b, 4
+    jp Game_DrawPauseFrameMiddleRows
 
 Game_DrawPauseFrameLowerAlt::
-    ld hl, BG_MAP_ALT + (PAUSE_MENU_Y + PAUSE_TITLE_ROW) * BG_MAP_WIDTH + PAUSE_MENU_X
-    call Game_DrawPauseFrameMiddleRow
-    ld hl, BG_MAP_ALT + (PAUSE_MENU_Y + 6) * BG_MAP_WIDTH + PAUSE_MENU_X
-    call Game_DrawPauseFrameMiddleRow
-    ld hl, BG_MAP_ALT + (PAUSE_MENU_Y + 7) * BG_MAP_WIDTH + PAUSE_MENU_X
-    call Game_DrawPauseFrameMiddleRow
-    ld hl, BG_MAP_ALT + (PAUSE_MENU_Y + 8) * BG_MAP_WIDTH + PAUSE_MENU_X
-    call Game_DrawPauseFrameMiddleRow
-    ld hl, BG_MAP_ALT + (PAUSE_MENU_Y + PAUSE_MENU_HEIGHT - 1) * BG_MAP_WIDTH + PAUSE_MENU_X
+    ld hl, BG_MAP_ALT + (PAUSE_MENU_Y + 5) * BG_MAP_WIDTH + PAUSE_MENU_X
+    ld b, PAUSE_MENU_HEIGHT - 6
+    call Game_DrawPauseFrameMiddleRows
     ld d, TILE_PAUSE_BOTTOM_LEFT
     ld e, TILE_PAUSE_BOTTOM_RIGHT
     jp Game_DrawPauseHorizontalBorder
@@ -1881,26 +1869,24 @@ Game_DrawPauseFrame:
     ld d, TILE_PAUSE_TOP_LEFT
     ld e, TILE_PAUSE_TOP_RIGHT
     call Game_DrawPauseHorizontalBorder
-    ld hl, BG_MAP + (PAUSE_MENU_Y + PAUSE_RESUME_ROW) * BG_MAP_WIDTH + PAUSE_MENU_X
-    call Game_DrawPauseFrameMiddleRow
-    ld hl, BG_MAP + (PAUSE_MENU_Y + 2) * BG_MAP_WIDTH + PAUSE_MENU_X
-    call Game_DrawPauseFrameMiddleRow
-    ld hl, BG_MAP + (PAUSE_MENU_Y + PAUSE_RESTART_ROW) * BG_MAP_WIDTH + PAUSE_MENU_X
-    call Game_DrawPauseFrameMiddleRow
-    ld hl, BG_MAP + (PAUSE_MENU_Y + 4) * BG_MAP_WIDTH + PAUSE_MENU_X
-    call Game_DrawPauseFrameMiddleRow
-    ld hl, BG_MAP + (PAUSE_MENU_Y + PAUSE_TITLE_ROW) * BG_MAP_WIDTH + PAUSE_MENU_X
-    call Game_DrawPauseFrameMiddleRow
-    ld hl, BG_MAP + (PAUSE_MENU_Y + 6) * BG_MAP_WIDTH + PAUSE_MENU_X
-    call Game_DrawPauseFrameMiddleRow
-    ld hl, BG_MAP + (PAUSE_MENU_Y + 7) * BG_MAP_WIDTH + PAUSE_MENU_X
-    call Game_DrawPauseFrameMiddleRow
-    ld hl, BG_MAP + (PAUSE_MENU_Y + 8) * BG_MAP_WIDTH + PAUSE_MENU_X
-    call Game_DrawPauseFrameMiddleRow
-    ld hl, BG_MAP + (PAUSE_MENU_Y + PAUSE_MENU_HEIGHT - 1) * BG_MAP_WIDTH + PAUSE_MENU_X
+    ld hl, BG_MAP + (PAUSE_MENU_Y + 1) * BG_MAP_WIDTH + PAUSE_MENU_X
+    ld b, PAUSE_MENU_HEIGHT - 2
+    call Game_DrawPauseFrameMiddleRows
     ld d, TILE_PAUSE_BOTTOM_LEFT
     ld e, TILE_PAUSE_BOTTOM_RIGHT
     jp Game_DrawPauseHorizontalBorder
+
+; Fill consecutive interior rows, including the spacer/diacritic rows.
+; HL enters at the left edge and returns at the next left edge.
+Game_DrawPauseFrameMiddleRows:
+    push bc
+    call Game_DrawPauseFrameMiddleRow
+    ld de, BG_MAP_WIDTH - (PAUSE_MENU_WIDTH - 1)
+    add hl, de
+    pop bc
+    dec b
+    jr nz, Game_DrawPauseFrameMiddleRows
+    ret
 
 Game_DrawPauseHorizontalBorder:
     ld a, d

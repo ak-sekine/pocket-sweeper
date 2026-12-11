@@ -221,14 +221,18 @@ class Issue24BrowserSmoke(unittest.TestCase):
                     pause_map = 0x9C00
                     wait_vram_values(pause_map + 4 * 32 + 1, [15] + [19] * 17 + [16])
                     wait_vram_values(pause_map + 13 * 32 + 1, [17] + [19] * 17 + [18])
+                    interiors = {row: [20] + [14] * 17 + [20] for row in range(5, 13)}
                     for label, row in (("PauseMenuHeading", 6), ("PauseResumeText", 8),
                                       ("PauseRestartText", 10), ("PauseBackToTitleText", 12)):
                         expected = generated(label)
                         self.assertTrue(all(tile >= 138 for tile in expected), label)
-                        wait_vram_values(pause_map + row * 32 + 5, expected)
+                        interiors[row][4:4 + len(expected)] = expected
                     for label, row in (("PauseMenuHeading", 6), ("PauseResumeText", 8)):
-                        wait_vram_values(pause_map + (row - 1) * 32 + 5, generated(label + "Marks"))
-                    wait_vram_values(pause_map + 8 * 32 + 3, [59])
+                        marks = generated(label + "Marks")
+                        interiors[row - 1][4:4 + len(marks)] = marks
+                    interiors[8][2] = 59
+                    for row, expected in interiors.items():
+                        wait_vram_values(pause_map + row * 32 + 1, expected)
                     tap("ArrowDown")
                     wait_vram_values(pause_map + 8 * 32 + 3, [14])
                     wait_vram_values(pause_map + 10 * 32 + 3, [59])
