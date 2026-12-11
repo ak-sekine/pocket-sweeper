@@ -106,9 +106,10 @@ function expected(puzzle) {
     module._emulator_read_mem(e, sym.wBoard + i) & 255);
   const display = (puzzle) => {
     const result = module._emulator_read_mem;
-    // Keep STAT, LCDC, WRAM origins, queue state, HUD and board reads in one
-    // callback-equivalent synchronous sample; mode 3 reads are rejected.
-    if ((result(e, 0xff41) & 3) === 3) return null;
+    // Sample in HBlank or VBlank only. At a mode 2/3 boundary binjgb can
+    // report STAT mode 2 while CPU reads of VRAM already return 0xff.
+    const mode = result(e, 0xff41) & 3;
+    if (mode !== 0 && mode !== 1) return null;
     const lcdc = result(e, 0xff40) & 255;
     const base = (lcdc & 8) ? 0x9c00 : 0x9800;
     const x = result(e, sym.wBoardBgX) & 255;
@@ -131,8 +132,15 @@ function expected(puzzle) {
         frame();
         if (read('wGamePlayfieldStageRow') !== 255 || read('wGameDrawHead') !== read('wGameDrawTail'))
           continue;
-        const sampled = display(puzzle);
-        if (sampled && sampled.base === 0x9800) return sampled;
+        // Whole-frame steps can keep landing on the same LCD phase. Probe
+        // timing, not tile values, to get the first accessible sample.
+        for (let probe = 0; probe < 8; probe++) {
+          if (read('wGamePlayfieldStageRow') !== 255 || read('wGameDrawHead') !== read('wGameDrawTail'))
+            break;
+          const sampled = display(puzzle);
+          if (sampled && sampled.base === 0x9800) return sampled;
+          runUntil(module._emulator_get_ticks_f64(e) + 64);
+        }
       }
       frame();
     }
