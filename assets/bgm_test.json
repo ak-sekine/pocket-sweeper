@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "type": "bgm",
+  "title": "Pocket Sweeper TestBgm (lossless source manifest)",
+  "source_asm": "src/bgm_test.asm",
+  "encoding": "gzip+base64",
+  "asm_sha256": "73bd1a78d6d5a0d800b28df10fa2349c45be5ddb9393d236201ebed38d2b16da",
+  "descriptor": {
+    "driver_version": 1,
+    "order_count": 30,
+    "channels": 4,
+    "patterns": 18,
+    "rows_per_pattern": 64,
+    "loop_metadata": [0, 14, 63],
+    "effects": ["E00", "C08"]
+  },
+  "payload": "H4sIAJ3UG2sC/+1c32+bMBB+569AKY/WhPmN3yCBaA9bq7aT9mZlBXWRWrIlZNX++50hjU2aelnaQer6AdVn+767z76zQ7E8r27u1kVpjr5/mWYf5tXNyDCusvH1x/PP5ui6XNXp7b15tahuzcmsno2QeXn+6athbFoIMYpvJjaKB3NTQxfLolzSm6p+UolRV3Z2ZHdH9kSEYl3/pvNqVS/X92VVr3jfh9mvcn9LtZivOk0i4HKxrudV2aljUJ2Ku8XiB70v61kB5LesOUdiAn3X7jZgqOUQFzbaFjEvOrzo8qLHiz4vBrwY8mLEi7FgQjQn2MOCQSxYxF7XeafrPBbcOO1yl4a7Q0MYwtMud2l4OzSE6T/tMs+VC5sYZlGZlFJkIyuzbVG0tfhScXrmIdyHocmZ34+hoQiO6TAEhxrYg0WezJi8fDqp6vHaF8Gkr8R4a/GqxYOS2SGDOJHpHVLvkHrFeZU9gyezS/QOqXdIVcVM9RnMOsnsEUU3kJQOk5AZ7X86lY9XTfCgndknOiF1QipHsMfNyR36rYonc0AUTchpX/E6PVOcYEp9PYMnbJcnc0h0Qg75bznlEzJgdsd2pIqh4X4CPEeQJ3NE1GerCeqBlb90BP2sdDn9H4Z4MsfkoK8RQV/fdYJBNpCcBop/9lD9/+TJ+33pEA6N2OTNjutQS47yGTnUSPZGMFFqbROyef8ZsOk7+eSZ6T1Sr21vnaCQzQ7R86njaKBvVzkd6mecr9CJQCGb958CG2qY1Tu/Mtx7pOLnAXqbwaGOBB685AjZ7BGdkad6JFn5gNWL9yvvzT7RL2Fa1KIa2RzobNaiFhXJ5lBnsxa1qEQ2714VRLYt8/rq53q2LFkjbq4uipr7i5z2Txiwu3/sxyrjuRuGOOCTG4Z40+P9QryGsiuW6GVbT22hoayKJ43LsjaeUcUyVSxVdWSqjlTVlam6UlVPpupJVX2Zqi9VDWSqgVQ1lKmGUtVIphpJVWOZaiwPCWk44b/Ekzyg5BGFpSGF5TGFpUGF5VGFpWGF5XGFpYGFdyOruRmsWTFgrUHNk+fHPB2I46D2Qvwb5EEQckgOgZGFHWQ5LrJcD1mejyw/QFYQIiuMkBXFyIoTZCUpstIxssYTZE0yZGUtRA7FCVSn0CWG7iGo+gDjAiS2W2gGyyAZHINiMAxi40WYbFDBQgjWHeYReBNA93TSwsfgjYdbbz0oxwwC2tKoJQKcjn+2RHJAzcGbHCzn4HAOjudAILc3f71NfbTpx/pzIs1YgFNjNh5AJmFjAsMXsXEBp6OkJZQDCYeNiVCXZQ1EBNUYmgN4sknbhfH12QwwaDCRwNhgNjtxa85hs+iyfkfFRffREALE3nsEm0sDbYQ9FLjGH0e+u3OAUQAA"
+}

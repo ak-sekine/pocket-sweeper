@@ -5,12 +5,13 @@ INCLUDE_DIR := include
 OBJ_DIR := obj
 BUILD_DIR := build
 
-SOURCES := $(wildcard $(SRC_DIR)/*.asm)
+SOURCES := $(filter-out $(SRC_DIR)/bgm_test.asm,$(wildcard $(SRC_DIR)/*.asm))
 SFX_ASM := $(OBJ_DIR)/se_cursor_sfx.asm
 SFX_OBJECTS := $(patsubst $(OBJ_DIR)/%.asm,$(OBJ_DIR)/%.o,$(SFX_ASM))
 BGM_ASM := $(OBJ_DIR)/bgm_title.asm $(OBJ_DIR)/bgm_game.asm $(OBJ_DIR)/bgm_clear.asm
+BGM_TEST_ASM := $(OBJ_DIR)/bgm_test.asm
 PUZZLE_BIN := $(OBJ_DIR)/puzzles.bin
-BGM_OBJECTS := $(patsubst $(OBJ_DIR)/%.asm,$(OBJ_DIR)/%.o,$(BGM_ASM))
+BGM_OBJECTS := $(patsubst $(OBJ_DIR)/%.asm,$(OBJ_DIR)/%.o,$(BGM_ASM) $(BGM_TEST_ASM))
 OBJECTS := $(patsubst $(SRC_DIR)/%.asm,$(OBJ_DIR)/%.o,$(SOURCES)) $(SFX_OBJECTS) $(BGM_OBJECTS)
 
 ROM := $(BUILD_DIR)/$(PROJECT).gb
@@ -50,8 +51,14 @@ $(ROM): $(OBJECTS) | $(BUILD_DIR) $(OBJ_DIR)
 $(OBJ_DIR)/%.o: $(SRC_DIR)/%.asm | $(OBJ_DIR)
 	$(RGBASM) $(RGBASMFLAGS) -o $@ $<
 
+$(OBJ_DIR)/bgm_test.o: $(BGM_TEST_ASM) | $(OBJ_DIR)
+	$(RGBASM) $(RGBASMFLAGS) -o $@ $<
+
 $(OBJ_DIR)/%.o: $(OBJ_DIR)/%.asm | $(OBJ_DIR)
 	$(RGBASM) $(RGBASMFLAGS) -o $@ $<
+
+$(BGM_TEST_ASM): assets/bgm_test.json tools/json_to_test_bgm_asm.py | $(OBJ_DIR)
+	$(PYTHON) tools/json_to_test_bgm_asm.py $< $@
 
 $(SFX_ASM): assets/se_cursor.json assets/se_game_over.json assets/se_decision.json assets/se_cancel.json assets/se_open.json assets/se_flag_on.json assets/se_flag_off.json tools/json_to_sfx_asm.py tools/json_to_uge.py | $(OBJ_DIR)
 	$(PYTHON) tools/json_to_sfx_asm.py assets/se_cursor.json assets/se_game_over.json assets/se_decision.json assets/se_cancel.json assets/se_open.json assets/se_flag_on.json assets/se_flag_off.json $@
