@@ -152,7 +152,7 @@ class HowToPlayTests(unittest.TestCase):
         self.assertIn('INCBIN "obj/help_font.2bpp"', self.graphics)
         self.assertIn("generate_help_font.py", (ROOT / "Makefile").read_text())
         help_text = (ROOT / "assets" / "help_text.txt").read_text(encoding="utf-8")
-        for phrase in ("ゲームオーバー", "ぜんぶ ひらくと クリア", "フラグを つけて しるしにする", "すうじは まわり8マスの", "ななめも かぞえる", "じらいの はいちが", "なんいどで じらいの かずと", "きまっています", "ひらいた ヒントだけで", "RANDOM MODE", "PUZZLE MODE", "@diagram"):
+        for phrase in ("ゲームオーバー", "ぜんぶ ひらくと クリア", "フラグを つけて しるしにする", "すうじは まわり8マスの", "ななめも かぞえる", "じらいの はいちが", "なんいどで じらいの かずと", "いくつかの マスが ひらいた", "じょうたいから はじまります", "すうじだけで", "かんに たよらず クリアできます", "RANDOM MODE", "PUZZLE MODE", "@diagram"):
             self.assertIn(phrase, help_text)
         self.assertNotIn("モード\n@row5", help_text)
         generated = (ROOT / "obj" / "help_text.inc").read_text(encoding="utf-8")
