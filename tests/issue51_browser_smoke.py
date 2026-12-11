@@ -57,6 +57,10 @@ class Issue51HowToPlayBrowserSmoke(unittest.TestCase):
             def active_map():
                 return 0x9C00 if read(0xFF40) & 8 else 0x9800
 
+            def assert_header(base, page_number):
+                expected = [39, 46, 54, 14, 51, 46, 14, 47, 43, 32, 56, 21 + page_number, 138, 21 + 4]
+                self.assertEqual(map_bytes(base, 1, 1, len(expected)), expected)
+
             def scan_map(tile):
                 base = active_map()
                 return scan_map_base(base, tile)
@@ -85,6 +89,7 @@ class Issue51HowToPlayBrowserSmoke(unittest.TestCase):
             wait("wGameHowToPage", 1)
             wait("wGameHowToStageRow", 255)
             help = active_map()
+            assert_header(help, 1)
             dakuten_maps = [base for base in (0x9800, 0x9C00) if scan_map_base(base, dakuten)]
             self.assertEqual(dakuten_maps, [help], "dakuten must be on the displayed help map")
             self.assertTrue(scan_map(dakuten), "page 1 must display a shared dakuten tile")
@@ -94,6 +99,7 @@ class Issue51HowToPlayBrowserSmoke(unittest.TestCase):
             wait("wGameHowToPage", 2)
             wait("wGameHowToStageRow", 255)
             help = active_map()
+            assert_header(help, 2)
             mines = {(0, 1)}
             expected_diagram = []
             for row in range(3):
@@ -106,12 +112,13 @@ class Issue51HowToPlayBrowserSmoke(unittest.TestCase):
                         expected_row.append(1 + nearby)
                 expected_diagram.append(expected_row)
             for row, expected in enumerate(expected_diagram):
-                self.assertEqual(map_bytes(help, 8 + row, 8, 3), expected)
+                self.assertEqual(map_bytes(help, 9 + row, 8, 3), expected)
 
             tap("ArrowRight")
             wait("wGameHowToPage", 3)
             wait("wGameHowToStageRow", 255)
             help = active_map()
+            assert_header(help, 3)
             marks = scan_map(handakuten)
             self.assertTrue(marks, "page 3 must display a shared handakuten tile")
             assert_marks_above_kana(handakuten)
@@ -120,6 +127,7 @@ class Issue51HowToPlayBrowserSmoke(unittest.TestCase):
             wait("wGameHowToPage", 4)
             wait("wGameHowToStageRow", 255)
             help = active_map()
+            assert_header(help, 4)
             tap("ArrowRight")
             wait("wGameHowToPage", 4)
             tap("ArrowLeft")

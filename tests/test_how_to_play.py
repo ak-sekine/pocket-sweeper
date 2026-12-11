@@ -93,7 +93,7 @@ class HowToPlayTests(unittest.TestCase):
         self.assertIn('INCBIN "obj/help_font.2bpp"', self.graphics)
         self.assertIn("generate_help_font.py", (ROOT / "Makefile").read_text())
         help_text = (ROOT / "assets" / "help_text.txt").read_text(encoding="utf-8")
-        for phrase in ("すうじは まわり8ますの", "ななめも かぞえる", "まいかい ちがう はいちです", "おなじ ばんごうは おなじはいち", "すうじを てがかりに とけます", "ルール", "そうさ", "モード", "@diagram"):
+        for phrase in ("じらいを ひらくと まけ", "ぜんぶ ひらくと せいこう", "はたを つけて しるしにする", "すうじは まわり8ますの", "ななめも かぞえる", "まいかい ちがう はいちです", "おなじ ばんごうは おなじはいち", "すうじを てがかりに とけます", "B:せつめいは もどる", "ルール", "そうさ", "モード", "@diagram"):
             self.assertIn(phrase, help_text)
         generated = (ROOT / "obj" / "help_text.inc").read_text(encoding="utf-8")
         self.assertIn("HELP_DAKUTEN_TILE", generated)
@@ -105,6 +105,7 @@ class HowToPlayTests(unittest.TestCase):
         self.assertIn("TILE_LETTER_A + 'R' - 'A'", generated)
         self.assertNotIn("db 19,", generated)
         self.assertIn("HelpPage2Diagram1", generated)
+        self.assertRegex(generated, r"HelpPage1Line3Mark1: db HELP_DAKUTEN_TILE, \$FF")
 
 
 if __name__ == "__main__":

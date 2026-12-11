@@ -19,9 +19,9 @@ MARKS = {
     "\u309a": ("HELP_HANDAKUTEN_TILE", (0x00, 0x30, 0x48, 0x30, 0x00, 0x00, 0x00, 0x00)),
 }
 DIAGRAM = [
-    (["TILE_OPEN_0 + 1", "TILE_MINE", "TILE_OPEN_0 + 1"], 8, 8),
-    (["TILE_OPEN_0 + 1", "TILE_OPEN_0 + 1", "TILE_OPEN_0 + 1"], 9, 8),
-    (["TILE_OPEN_0", "TILE_OPEN_0", "TILE_OPEN_0"], 10, 8),
+    (["TILE_OPEN_0 + 1", "TILE_MINE", "TILE_OPEN_0 + 1"], 9, 8),
+    (["TILE_OPEN_0 + 1", "TILE_OPEN_0 + 1", "TILE_OPEN_0 + 1"], 10, 8),
+    (["TILE_OPEN_0", "TILE_OPEN_0", "TILE_OPEN_0"], 11, 8),
 ]
 ASCII_TILES = {
     **{chr(ord("A") + i): f"TILE_LETTER_A + '{chr(ord('A') + i)}' - 'A'" for i in range(26)},
@@ -74,7 +74,7 @@ def main():
                 continue
             if source == "@diagram":
                 page_records.extend((f"HelpPage{page_number}Diagram{i}", values, r, c, []) for i, (values, r, c) in enumerate(DIAGRAM, 1))
-                row = 11
+                row = 12
                 continue
             cells, marks = visual_line(source)
             if len(cells) > 20:
@@ -88,6 +88,8 @@ def main():
                 if not any((row - 1, 1 + mark_column) in occupied_now for mark_column, _ in marks):
                     break
                 row += 1
+            if row > 17:
+                raise ValueError(f"line or mark does not fit 18-row DMG screen: row {row}: {source}")
             for char in cells:
                 if expression(char) is None:
                     if char not in GLYPHS or char in VOICED:
@@ -97,7 +99,12 @@ def main():
             label = f"HelpPage{page_number}Line{len(page_records) + 1}"
             page_records.append((label, cells, row, 1, marks))
             row += 2 if marks else 1
-        occupied = {(r, c) for _, values, r, c, _ in page_records for c in range(c, c + len(values))}
+        occupied = set()
+        for _, values, r, c, _ in page_records:
+            for cell in ((r, column) for column in range(c, c + len(values))):
+                if cell in occupied:
+                    raise ValueError(f"本文セルが重複しています on page {page_number}: row {r}, column {cell[1]}")
+                occupied.add(cell)
         mark_cells = set()
         for _, _, r, c, marks in page_records:
             for mark_column, _ in marks:
