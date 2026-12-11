@@ -37,11 +37,11 @@ VOICED = "がぎぐげござじずぜぞだぢづでどばびぶべぼぱぴぷ�
 def parse():
     pages, page = [], None
     for raw in TEXT.read_text(encoding="utf-8").splitlines():
-        line = raw.strip()
+        line = raw.rstrip()
         if line.startswith("["):
             page = []
             pages.append(page)
-        elif line:
+        elif line.strip():
             page.append(line)
     return pages
 
