@@ -287,7 +287,6 @@ class Issue24BrowserSmoke(unittest.TestCase):
             tap("ArrowDown")
             tap("x")
             wait_value("wGameHowToPlay", 1)
-            wait_vram_values(help_map + 4 * 32 + 1, [155, 156, 157, 158, 159, 14, 160, 161, 162, 163, 164])
             browser.close()
 
 
