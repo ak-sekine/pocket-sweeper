@@ -29,6 +29,7 @@ jobs:
       artifact_digest: ${{ steps.upload.outputs.artifact-digest }}
       artifact_name: ${{ steps.stage.outputs.artifact_name }}
       rom_sha: ${{ steps.stage.outputs.rom_sha }}
+      en_rom_sha: ${{ steps.stage.outputs.en_rom_sha }}
       source_sha: ${{ github.sha }}
     runs-on: ubuntu-24.04
     steps:
@@ -114,15 +115,27 @@ jobs:
           mkdir -p staging/rom
           cp build/pocket-sweeper.gb staging/rom/pocket-sweeper.gb
           cp -R web/. staging/
+          mkdir -p staging/en/rom
+          cp -R web/. staging/en/
+          cp build/pocket-sweeper-en.gb staging/en/rom/pocket-sweeper.gb
+          EN_ROM_SHA=$(sha256sum staging/en/rom/pocket-sweeper.gb | cut -d' ' -f1)
           ROM_SHA=$(sha256sum staging/rom/pocket-sweeper.gb | cut -d' ' -f1)
           ARTIFACT_NAME="pocket-sweeper-pages-${GITHUB_SHA}-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
-          python3 - "$SOURCE_SHA" "$ROM_SHA" <<'PY'
+          python3 - "$SOURCE_SHA" "$ROM_SHA" "$EN_ROM_SHA" <<'PY'
           import json, sys
           from datetime import datetime, timezone
-          source_sha, rom_sha = sys.argv[1:]
-          with open('staging/build-info.json', 'w', encoding='utf-8') as f:
-              json.dump({'source_sha': source_sha, 'rom_sha256': rom_sha,
-                         'build_utc': datetime.now(timezone.utc).isoformat().replace('+00:00', 'Z')}, f)
+          from pathlib import Path
+          source_sha, jp_sha, en_sha = sys.argv[1:]
+          build_utc = datetime.now(timezone.utc).isoformat().replace('+00:00', 'Z')
+          for path, sha in [('staging', jp_sha), ('staging/en', en_sha)]:
+              (Path(path) / 'build-info.json').write_text(json.dumps({
+                  'source_sha': source_sha, 'rom_sha256': sha, 'build_utc': build_utc,
+              }) + '\n', encoding='utf-8')
+          html = Path('staging/en/index.html')
+          html.write_text(html.read_text(encoding='utf-8').replace(
+              'Pocket Sweeper — Development Build', 'Pocket Sweeper — English Preview'
+          ).replace('<head>', '<head>\n  <meta name="robots" content="noindex">', 1),
+              encoding='utf-8')
           PY
           python3 - "$SOURCE_SHA" "$ROM_SHA" "$ARTIFACT_NAME" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" <<'PY'
           import json, sys
@@ -132,7 +145,9 @@ jobs:
                          'artifact_name': artifact_name, 'run_id': run_id,
                          'run_attempt': attempt}, f, sort_keys=True)
           PY
+          test "$ROM_SHA" != "$EN_ROM_SHA"
           echo "rom_sha=$ROM_SHA" >> "$GITHUB_OUTPUT"
+          echo "en_rom_sha=$EN_ROM_SHA" >> "$GITHUB_OUTPUT"
           echo "artifact_name=$ARTIFACT_NAME" >> "$GITHUB_OUTPUT"
           test -s staging/rom/pocket-sweeper.gb
           test "$(find staging/rom -maxdepth 1 -type f | wc -l)" -eq 1
@@ -198,29 +213,13 @@ jobs:
           node tests/issue25_binjgb_runtime.js build/pocket-sweeper.gb | tee issue25-binjgb-runtime.log
 
 
-      - name: Verify the English ROM in an isolated Web preview
+      - name: Verify the English ROM at the Pages preview path
         env:
-          POCKET_SWEEPER_WEB_URL: http://127.0.0.1:4174/pocket-sweeper/
+          POCKET_SWEEPER_WEB_URL: http://127.0.0.1:4173/pocket-sweeper/en/
           POCKET_SWEEPER_SYM: obj/en/pocket-sweeper.sym
         run: |
           set -euo pipefail
-          cp -R staging staging-en
-          cp build/pocket-sweeper-en.gb staging-en/rom/pocket-sweeper.gb
-          python3 - <<'PYTHON'
-          from pathlib import Path
-          import hashlib, json
-          root = Path("staging-en")
-          info = root / "build-info.json"
-          metadata = json.loads(info.read_text())
-          metadata["rom_sha256"] = hashlib.sha256((root / "rom/pocket-sweeper.gb").read_bytes()).hexdigest()
-          info.write_text(json.dumps(metadata) + "\n")
-          PYTHON
-          python3 tools/serve_pages_preview.py --root staging-en --port 4174 >/tmp/pocket-sweeper-pages-en.log 2>&1 &
-          trap 'kill $! 2>/dev/null || true' EXIT
-          for i in $(seq 1 20); do
-            curl --fail --silent "$POCKET_SWEEPER_WEB_URL" >/dev/null && break
-            sleep 1
-          done
+          cmp build/pocket-sweeper-en.gb staging/en/rom/pocket-sweeper.gb
           python3 -m unittest tests.issue54_en_browser_smoke
           node tests/issue25_binjgb_runtime.js build/pocket-sweeper-en.gb > issue54-en-binjgb-runtime.log
       - name: Package both verified ROMs
@@ -296,6 +295,10 @@ jobs:
           test "$(sha256sum staging/rom/pocket-sweeper.gb | cut -d' ' -f1)" = "${{ needs.verify.outputs.rom_sha }}"
           test "$(sha256sum staging/rom/pocket-sweeper.gb | cut -d' ' -f1)" = "$(python3 -c 'import json; print(json.load(open("staging/build-info.json"))["rom_sha256"])')"
           test "$(find staging/rom -maxdepth 1 -type f | wc -l)" -eq 1
+          test "$(find staging/en/rom -maxdepth 1 -type f | wc -l)" -eq 1
+          test "$(sha256sum staging/en/rom/pocket-sweeper.gb | cut -d' ' -f1)" = "${{ needs.verify.outputs.en_rom_sha }}"
+          test "$(python3 -c 'import json; print(json.load(open("staging/en/build-info.json"))["source_sha"])')" = "${{ github.sha }}"
+          test "$(python3 -c 'import json; print(json.load(open("staging/en/build-info.json"))["rom_sha256"])')" = "${{ needs.verify.outputs.en_rom_sha }}"
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
@@ -314,6 +317,7 @@ jobs:
           PAGE_URL: ${{ steps.deployment.outputs.page_url }}
           EXPECTED_SOURCE: ${{ github.sha }}
           EXPECTED_ROM: ${{ needs.verify.outputs.rom_sha }}
+          EXPECTED_EN_ROM: ${{ needs.verify.outputs.en_rom_sha }}
         run: |
           set -euo pipefail
           PAGE_URL="${PAGE_URL%/}/"
@@ -323,3 +327,10 @@ jobs:
           test "$(python3 -c 'import json; print(json.load(open("/tmp/live-build-info.json"))["source_sha"])')" = "$EXPECTED_SOURCE"
           curl --fail --retry 8 --retry-max-time 120 --retry-delay 5 --silent "${PAGE_URL}rom/pocket-sweeper.gb" -o /tmp/live-pocket-sweeper.gb
           test "$(sha256sum /tmp/live-pocket-sweeper.gb | cut -d' ' -f1)" = "$EXPECTED_ROM"
+          curl --fail --retry 8 --retry-max-time 120 --retry-delay 5 --silent "${PAGE_URL}en/" -o /tmp/live-en-index.html
+          grep -Fq 'Pocket Sweeper — English Preview' /tmp/live-en-index.html
+          curl --fail --retry 8 --retry-max-time 120 --retry-delay 5 --silent "${PAGE_URL}en/build-info.json" -o /tmp/live-en-build-info.json
+          test "$(python3 -c 'import json; print(json.load(open("/tmp/live-en-build-info.json"))["source_sha"])')" = "$EXPECTED_SOURCE"
+          test "$(python3 -c 'import json; print(json.load(open("/tmp/live-en-build-info.json"))["rom_sha256"])')" = "$EXPECTED_EN_ROM"
+          curl --fail --retry 8 --retry-max-time 120 --retry-delay 5 --silent "${PAGE_URL}en/rom/pocket-sweeper.gb" -o /tmp/live-pocket-sweeper-en.gb
+          test "$(sha256sum /tmp/live-pocket-sweeper-en.gb | cut -d' ' -f1)" = "$EXPECTED_EN_ROM"

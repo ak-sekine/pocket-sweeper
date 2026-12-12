@@ -21,6 +21,6 @@ make PYTHON=python3 roms
 - `build/pocket-sweeper-en.gb`：英語版。
 - `build/pocket-sweeper.gb`：従来互換の日本語版。通常のWeb開発版は従来通りこれを同梱します。
 
-英語版のゲーム・描画用オブジェクトとシンボルは `obj/en/` に分離し、言語を切り替えても古いオブジェクトを誤使用しません。CIでは日本語版と、同じWebプレイヤーに英語版を載せた公開されない確認用プレビューを別々に検証します。成功した実行の候補成果物 `pocket-sweeper-roms-<commit SHA>` には、2本のROM、`SHA256SUMS` と `source-sha.txt` が入ります。
+英語版のゲーム・描画用オブジェクトとシンボルは `obj/en/` に分離し、言語を切り替えても古いオブジェクトを誤使用しません。CIでは日本語版と、同じWebプレイヤーに英語版を載せた確認ページを別々に検証します。英語版の確認先は [Webプレビュー](https://ak-sekine.github.io/pocket-sweeper/en/) です。通常の日本語版URLは変わりません。成功した実行の候補成果物 `pocket-sweeper-roms-<commit SHA>` には、2本のROM、`SHA256SUMS` と `source-sha.txt` が入ります。
 
 この成果物は正式なGitHub Releaseではありません。公開中のWeb版に言語選択は追加しません。

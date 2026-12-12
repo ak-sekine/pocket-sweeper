@@ -7,7 +7,7 @@ from playwright.sync_api import sync_playwright
 from tests.issue24_browser_smoke import symbols
 
 
-BASE_URL = os.environ.get("POCKET_SWEEPER_WEB_URL", "http://127.0.0.1:4174/pocket-sweeper/")
+BASE_URL = os.environ.get("POCKET_SWEEPER_WEB_URL", "http://127.0.0.1:4173/pocket-sweeper/en/")
 
 
 def text_tiles(text):
@@ -30,6 +30,7 @@ class Issue54EnglishBrowserSmoke(unittest.TestCase):
             browser = p.chromium.launch(headless=True)
             page = browser.new_page(viewport={"width": 960, "height": 720})
             page.goto(BASE_URL, wait_until="networkidle")
+            self.assertIn("English Preview", page.title())
             page.wait_for_function("window.__pocketSweeperStartup && ['started', 'waiting-for-user'].includes(window.__pocketSweeperStartup.state)")
             if page.evaluate("window.__pocketSweeperStartup.state") == "waiting-for-user":
                 page.locator("#mainCanvas").click(position={"x": 80, "y": 72})
