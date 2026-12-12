@@ -8,7 +8,7 @@ const root = process.cwd();
 const romPath = process.argv[2] || 'build/pocket-sweeper.gb';
 const puzzles = JSON.parse(fs.readFileSync('assets/puzzles.json', 'utf8')).puzzles;
 const sym = {};
-for (const line of fs.readFileSync('obj/pocket-sweeper.sym', 'utf8').split(/\r?\n/)) {
+for (const line of fs.readFileSync(process.env.POCKET_SWEEPER_SYM || 'obj/pocket-sweeper.sym', 'utf8').split(/\r?\n/)) {
   const m = line.match(/^[0-9a-fA-F]{2}:([0-9a-fA-F]{4}) (\w+)$/);
   if (m) sym[m[2]] = parseInt(m[1], 16);
 }

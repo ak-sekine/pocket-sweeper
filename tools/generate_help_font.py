@@ -10,6 +10,7 @@ sys.path.insert(0, str(ROOT))
 from assets.misaki_help_glyphs import GLYPHS
 
 TEXT = ROOT / "assets" / "help_text.txt"
+TEXT_EN = ROOT / "assets" / "help_text_en.txt"
 PNG = ROOT / "obj" / "help_font.png"
 INC = ROOT / "obj" / "help_text.inc"
 BASE_TILE = 138
@@ -43,9 +44,9 @@ VOICED = "がぎぐげござじずぜぞだぢづでどばびぶべぼぱぴぷ�
 FOOTER = " ← →:ページ B:もどる"
 
 
-def parse():
+def parse(path):
     pages, page = [], None
-    for raw in TEXT.read_text(encoding="utf-8").splitlines():
+    for raw in path.read_text(encoding="utf-8").splitlines():
         line = raw.rstrip()
         if line.startswith("["):
             page = []
@@ -75,9 +76,11 @@ def expression(char):
     return None
 
 
-def main():
-    pages = parse()
-    records, chars = [], []
+def compile_pages(path, footer, chars):
+    pages = parse(path)
+    if len(pages) != 5:
+        raise ValueError(f"{path.name}: expected five help pages")
+    records = []
     for page_number, page in enumerate(pages, 1):
         page_records, row = [], 1
         last_text_row = None
@@ -93,8 +96,8 @@ def main():
                 last_text_row = None
                 continue
             cells, marks = visual_line(source)
-            if len(cells) > 20:
-                raise ValueError(f"line exceeds 20 tiles: {source}")
+            if len(cells) > 19:
+                raise ValueError(f"line exceeds 19 tiles: {source}")
             if row < 1 or row > 17:
                 raise ValueError(f"line does not fit 18-row DMG screen: row {row}: {source}")
             if marks and row == 1:
@@ -120,7 +123,7 @@ def main():
             row += 2
         # The navigation hint is one shared definition, always staged on the
         # last visible text row for every page.
-        cells, marks = visual_line(FOOTER)
+        cells, marks = visual_line(footer)
         for char in cells:
             if expression(char) is None:
                 if char not in GLYPHS or char in VOICED:
@@ -147,6 +150,12 @@ def main():
                 mark_cells.add(cell)
         records.append(page_records)
 
+    return records
+
+
+def main():
+    chars = []
+    records = compile_pages(TEXT, FOOTER, chars)
     menu_rows = {}
     for label, (source, width) in MENU_TEXT.items():
         cells, marks = visual_line(source)
@@ -159,6 +168,13 @@ def main():
                 if char not in chars:
                     chars.append(char)
         menu_rows[label] = (cells, marks)
+
+    # The English layout reuses the established shared font tiles. Compile
+    # after JP so the current ROM keeps exactly the same tile ordering.
+    jp_chars = chars.copy()
+    records_en = compile_pages(TEXT_EN, " ← →:PAGE B:BACK", chars)
+    if chars != jp_chars:
+        raise ValueError("English help must use the shared font tiles")
 
     # Reserve $FF as the DrawText terminator, even if another glyph is added.
     if len(chars) + len(MARKS) >= MAX_TILES:
@@ -177,12 +193,28 @@ def main():
     image.save(PNG, optimize=False)
 
     lines = [
-        "; generated from assets/help_text.txt and Misaki bitmaps; do not edit",
+        "; generated from assets/help_text*.txt and Misaki bitmaps; do not edit",
         f"DEF HELP_FONT_TILE_COUNT EQU {len(all_chars)}",
         f"DEF HELP_DAKUTEN_TILE EQU {BASE_TILE + len(chars)}",
         f"DEF HELP_HANDAKUTEN_TILE EQU {BASE_TILE + len(chars) + 1}",
     ]
     lookup = {char: str(BASE_TILE + index) for index, char in enumerate(chars)}
+    lines.append("IF !DEF(POCKET_SWEEPER_EN)")
+    lines.extend(assemble_pages(records, lookup))
+    for label, (cells, marks) in menu_rows.items():
+        mark_map = dict(marks)
+        mark_row = [mark_map.get(i, "TILE_BLANK") for i in range(len(cells))] if marks else []
+        lines.append(f"{label}Marks:: db {', '.join(mark_row + ['$FF'])}")
+        values = [expression(char) or lookup[char] for char in cells]
+        lines.append(f"{label}:: db {', '.join(values + ['$FF'])}")
+    lines.append("ELSE")
+    lines.extend(assemble_pages(records_en, lookup))
+    lines.append("ENDC")
+    INC.write_text("\n".join(lines), encoding="utf-8")
+
+
+def assemble_pages(records, lookup):
+    lines = []
     for page_number, page_records in enumerate(records, 1):
         stage_entries = []
         for label, values, row, col, marks in page_records:
@@ -199,15 +231,7 @@ def main():
             lines.append(f"    dw {label}")
             lines.append(f"    db {row}, {col}")
         lines.append("")
-    lines.append("IF !DEF(POCKET_SWEEPER_EN)")
-    for label, (cells, marks) in menu_rows.items():
-        mark_map = dict(marks)
-        mark_row = [mark_map.get(i, "TILE_BLANK") for i in range(len(cells))] if marks else []
-        lines.append(f"{label}Marks:: db {', '.join(mark_row + ['$FF'])}")
-        values = [expression(char) or lookup[char] for char in cells]
-        lines.append(f"{label}:: db {', '.join(values + ['$FF'])}")
-    lines.append("ENDC")
-    INC.write_text("\n".join(lines), encoding="utf-8")
+    return lines
 
 
 if __name__ == "__main__":

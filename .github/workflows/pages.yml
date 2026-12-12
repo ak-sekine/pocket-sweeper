@@ -68,7 +68,7 @@ jobs:
       - name: Build the ROM
         run: |
           set -euo pipefail
-          if ! make -j1 PYTHON=python3 2>&1 | tee build.log; then
+          if ! make -j1 PYTHON=python3 roms 2>&1 | tee build.log; then
             summary=$(tail -100 build.log | tr '\n' ' ' | cut -c1-6000)
             echo "::error::$summary"
             exit 1
@@ -196,6 +196,49 @@ jobs:
         run: |
           set -euo pipefail
           node tests/issue25_binjgb_runtime.js build/pocket-sweeper.gb | tee issue25-binjgb-runtime.log
+
+
+      - name: Verify the English ROM in an isolated Web preview
+        env:
+          POCKET_SWEEPER_WEB_URL: http://127.0.0.1:4174/pocket-sweeper/
+          POCKET_SWEEPER_SYM: obj/en/pocket-sweeper.sym
+        run: |
+          set -euo pipefail
+          cp -R staging staging-en
+          cp build/pocket-sweeper-en.gb staging-en/rom/pocket-sweeper.gb
+          python3 - <<'PYTHON'
+          from pathlib import Path
+          import hashlib, json
+          root = Path("staging-en")
+          info = root / "build-info.json"
+          metadata = json.loads(info.read_text())
+          metadata["rom_sha256"] = hashlib.sha256((root / "rom/pocket-sweeper.gb").read_bytes()).hexdigest()
+          info.write_text(json.dumps(metadata) + "\n")
+          PYTHON
+          python3 tools/serve_pages_preview.py --root staging-en --port 4174 >/tmp/pocket-sweeper-pages-en.log 2>&1 &
+          trap 'kill $! 2>/dev/null || true' EXIT
+          for i in $(seq 1 20); do
+            curl --fail --silent "$POCKET_SWEEPER_WEB_URL" >/dev/null && break
+            sleep 1
+          done
+          python3 -m unittest tests.issue54_en_browser_smoke
+          node tests/issue25_binjgb_runtime.js build/pocket-sweeper-en.gb > issue54-en-binjgb-runtime.log
+      - name: Package both verified ROMs
+        run: |
+          set -euo pipefail
+          cmp build/pocket-sweeper-ja.gb staging/rom/pocket-sweeper.gb
+          mkdir -p rom-candidates
+          cp build/pocket-sweeper-ja.gb build/pocket-sweeper-en.gb rom-candidates/
+          cd rom-candidates
+          printf '%s\n' "$GITHUB_SHA" > source-sha.txt
+          sha256sum pocket-sweeper-ja.gb pocket-sweeper-en.gb > SHA256SUMS
+      - name: Upload bilingual ROM candidates
+        uses: actions/upload-artifact@v4
+        with:
+          name: pocket-sweeper-roms-${{ github.sha }}
+          path: rom-candidates/
+          if-no-files-found: error
+          retention-days: 30
 
   publish:
     needs: verify

@@ -17,6 +17,11 @@ OBJECTS := $(patsubst $(SRC_DIR)/%.asm,$(OBJ_DIR)/%.o,$(SOURCES)) $(SFX_OBJECTS)
 ROM := $(BUILD_DIR)/$(PROJECT).gb
 MAP := $(OBJ_DIR)/$(PROJECT).map
 SYM := $(OBJ_DIR)/$(PROJECT).sym
+JP_ROM := $(BUILD_DIR)/$(PROJECT)-ja.gb
+EN_ROM := $(BUILD_DIR)/$(PROJECT)-en.gb
+EN_OBJ_DIR := $(OBJ_DIR)/en
+LOCALIZED_OBJECTS := $(OBJ_DIR)/game.o $(OBJ_DIR)/graphics.o
+EN_OBJECTS := $(foreach obj,$(OBJECTS),$(if $(filter $(obj),$(LOCALIZED_OBJECTS)),$(patsubst $(OBJ_DIR)/%,$(EN_OBJ_DIR)/%,$(obj)),$(obj)))
 
 GRAPHICS := $(OBJ_DIR)/tiles.2bpp $(OBJ_DIR)/cursor.2bpp $(OBJ_DIR)/font.2bpp $(OBJ_DIR)/help_font.2bpp
 TITLE_TILES_PNG := $(OBJ_DIR)/title_tiles.png
@@ -40,9 +45,29 @@ RGBGFX_CURSOR_COLORS := \#88C070,\#E0F8D0,\#346856,\#081820
 .DELETE_ON_ERROR:
 .SECONDARY: $(SFX_ASM) $(BGM_ASM)
 
-.PHONY: all clean run
+.PHONY: all clean run roms
 
 all: $(ROM)
+
+roms: $(JP_ROM) $(EN_ROM)
+
+$(JP_ROM): $(ROM)
+	cp $< $@
+
+$(EN_ROM): $(EN_OBJECTS) | $(BUILD_DIR) $(EN_OBJ_DIR)
+	$(RGBLINK) -m $(EN_OBJ_DIR)/$(PROJECT).map -n $(EN_OBJ_DIR)/$(PROJECT).sym -o $@ $(EN_OBJECTS)
+	$(RGBFIX) $(RGBFIXFLAGS) $@
+
+$(EN_OBJ_DIR)/%.o: $(SRC_DIR)/%.asm | $(EN_OBJ_DIR)
+	$(RGBASM) $(RGBASMFLAGS) -D POCKET_SWEEPER_EN=1 -o $@ $<
+
+$(EN_OBJ_DIR)/graphics.o: $(GRAPHICS) $(OBJ_DIR)/title_tiles.2bpp $(TITLE_MAP) $(OBJ_DIR)/help_text.inc $(INCLUDE_DIR)/graphics.inc $(INCLUDE_DIR)/hardware.inc
+$(EN_OBJ_DIR)/game.o: $(INCLUDE_DIR)/graphics.inc $(INCLUDE_DIR)/input.inc $(INCLUDE_DIR)/hardware.inc
+
+$(OBJ_DIR)/bgm_%.asm: assets/bgm_%.json tools/json_to_huge_asm.py tools/json_to_uge.py tools/patch_title_loop.py | $(OBJ_DIR)
+	$(PYTHON) tools/json_to_huge_asm.py $< $@
+	$(if $(filter title,$*),$(PYTHON) tools/patch_title_loop.py $@)
+
 
 $(ROM): $(OBJECTS) | $(BUILD_DIR) $(OBJ_DIR)
 	$(RGBLINK) $(RGBLINKFLAGS) -o $@ $(OBJECTS)
@@ -84,7 +109,7 @@ $(OBJ_DIR)/game.o: $(INCLUDE_DIR)/graphics.inc $(INCLUDE_DIR)/input.inc
 $(OBJ_DIR)/font.2bpp: assets/font.png | $(OBJ_DIR)
 	$(RGBGFX) -c "$(RGBGFX_BG_COLORS)" -L 0,0:16,3 -o $@ $<
 
-$(OBJ_DIR)/help_font.png $(OBJ_DIR)/help_text.inc: assets/help_text.txt assets/misaki_help_glyphs.py assets/misaki-font-provenance.md tools/generate_help_font.py | $(OBJ_DIR)
+$(OBJ_DIR)/help_font.png $(OBJ_DIR)/help_text.inc &: assets/help_text.txt assets/help_text_en.txt assets/misaki_help_glyphs.py assets/misaki-font-provenance.md tools/generate_help_font.py | $(OBJ_DIR)
 	$(PYTHON) tools/generate_help_font.py
 
 $(OBJ_DIR)/help_font.2bpp: $(OBJ_DIR)/help_font.png | $(OBJ_DIR)
@@ -105,7 +130,7 @@ $(TITLE_CONVERT_STAMP): assets/title.png tools/convert_bg_image.py | $(OBJ_DIR)
 $(OBJ_DIR)/title_tiles.2bpp: $(TITLE_TILES_PNG) | $(OBJ_DIR)
 	$(RGBGFX) -c "$(RGBGFX_BG_COLORS)" -o $@ $<
 
-$(OBJ_DIR) $(BUILD_DIR):
+$(OBJ_DIR) $(BUILD_DIR) $(EN_OBJ_DIR):
 	mkdir -p $@
 
 run: $(ROM)
