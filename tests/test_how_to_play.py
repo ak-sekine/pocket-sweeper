@@ -97,6 +97,24 @@ class HowToPlayTests(unittest.TestCase):
             self.assertRegex(table, rf"dw HelpPage{page}Footer\n\s+db 17, 1")
         self.assertNotIn("B:せつめいは もどる", help_text)
 
+    def test_shared_q_body_is_aligned_with_o(self):
+        from PIL import Image
+        from tools.generate_font_png import CHARS, COLS, TILE_SIZE
+
+        with Image.open(ROOT / "assets" / "font.png") as atlas:
+            def ink_rows(char):
+                i = CHARS.index(char)
+                x, y = i % COLS * TILE_SIZE, i // COLS * TILE_SIZE
+                return [
+                    any(atlas.getpixel((x + dx, y + dy)) != 0 for dx in range(TILE_SIZE))
+                    for dy in range(TILE_SIZE)
+                ]
+
+            o, q = ink_rows("O"), ink_rows("Q")
+            self.assertEqual(q[:-1], o[:-1])
+            self.assertTrue(q[-1])
+            self.assertFalse(o[-1])
+
     def test_help_page_slash_is_longer_than_a_short_punctuation_mark(self):
         from assets.misaki_help_glyphs import GLYPHS
 

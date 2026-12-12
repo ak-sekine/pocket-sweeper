@@ -90,7 +90,8 @@ class Issue54EnglishBrowserSmoke(unittest.TestCase):
             tap("x")
             wait("wPuzzleSelect", 1)
             wait("wPuzzleSelectStageRow", 255)
-            check(12, 1, text_tiles("UP DOWN: 1 STEP"))
+            check(12, 1, [205, 206] + text_tiles(": 1 STEP"))
+            check(14, 1, [174, 175] + text_tiles(": 10 STEPS"))
             tap("ArrowRight")
             wait("wPuzzleNumber", 11)
             tap("ArrowLeft")
@@ -101,8 +102,10 @@ class Issue54EnglishBrowserSmoke(unittest.TestCase):
             tap("Enter")
             wait("wGamePaused", 1)
             wait("wGamePauseStageRow", 255)
-            check(6, 5, text_tiles("PAUSE"))
-            for row, label in ((8, "RESUME"), (10, "RESTART"), (12, "BACK TO TITLE")):
+            check(5, 1, [15] + [19] * 16 + [16])
+            check(6, 1, [20] + [14] * 16 + [20])
+            check(12, 1, [17] + [19] * 16 + [18])
+            for row, label in ((7, "RESUME"), (9, "RESTART"), (11, "BACK TO TITLE")):
                 check(row, 5, text_tiles(label))
             tap("z")
             wait("wGamePaused", 0)

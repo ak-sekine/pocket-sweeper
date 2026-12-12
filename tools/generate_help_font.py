@@ -40,6 +40,11 @@ MENU_TEXT = {
     "PuzzleSelectHelpLine2": ("←→:ばんごうを　10ずつ　かえる", 19),
     "PuzzleSelectHelpLine3": ("A:はじめる B:もどる", 19),
 }
+MENU_TEXT_EN = {
+    "PuzzleSelectHelpLine1": ("↑↓: 1 STEP", 19),
+    "PuzzleSelectHelpLine2": ("←→: 10 STEPS", 19),
+    "PuzzleSelectHelpLine3": ("A: START B: BACK", 19),
+}
 VOICED = "がぎぐげござじずぜぞだぢづでどばびぶべぼぱぴぷぺぽ"
 FOOTER = " ← →:ページ B:もどる"
 
@@ -153,11 +158,9 @@ def compile_pages(path, footer, chars):
     return records
 
 
-def main():
-    chars = []
-    records = compile_pages(TEXT, FOOTER, chars)
+def compile_menu(text, chars):
     menu_rows = {}
-    for label, (source, width) in MENU_TEXT.items():
+    for label, (source, width) in text.items():
         cells, marks = visual_line(source)
         if len(cells) > width:
             raise ValueError(f"menu text exceeds its tile width: {source}")
@@ -168,11 +171,30 @@ def main():
                 if char not in chars:
                     chars.append(char)
         menu_rows[label] = (cells, marks)
+    return menu_rows
+
+
+def assemble_menu(rows, lookup):
+    lines = []
+    for label, (cells, marks) in rows.items():
+        mark_map = dict(marks)
+        mark_row = [mark_map.get(i, "TILE_BLANK") for i in range(len(cells))] if marks else []
+        lines.append(f"{label}Marks:: db {', '.join(mark_row + ['$FF'])}")
+        values = [expression(char) or lookup[char] for char in cells]
+        lines.append(f"{label}:: db {', '.join(values + ['$FF'])}")
+    return lines
+
+
+def main():
+    chars = []
+    records = compile_pages(TEXT, FOOTER, chars)
+    menu_rows = compile_menu(MENU_TEXT, chars)
 
     # The English layout reuses the established shared font tiles. Compile
     # after JP so the current ROM keeps exactly the same tile ordering.
     jp_chars = chars.copy()
     records_en = compile_pages(TEXT_EN, " ← →:PAGE B:BACK", chars)
+    menu_en = compile_menu(MENU_TEXT_EN, chars)
     if chars != jp_chars:
         raise ValueError("English help must use the shared font tiles")
 
@@ -201,14 +223,10 @@ def main():
     lookup = {char: str(BASE_TILE + index) for index, char in enumerate(chars)}
     lines.append("IF !DEF(POCKET_SWEEPER_EN)")
     lines.extend(assemble_pages(records, lookup))
-    for label, (cells, marks) in menu_rows.items():
-        mark_map = dict(marks)
-        mark_row = [mark_map.get(i, "TILE_BLANK") for i in range(len(cells))] if marks else []
-        lines.append(f"{label}Marks:: db {', '.join(mark_row + ['$FF'])}")
-        values = [expression(char) or lookup[char] for char in cells]
-        lines.append(f"{label}:: db {', '.join(values + ['$FF'])}")
+    lines.extend(assemble_menu(menu_rows, lookup))
     lines.append("ELSE")
     lines.extend(assemble_pages(records_en, lookup))
+    lines.extend(assemble_menu(menu_en, lookup))
     lines.append("ENDC")
     INC.write_text("\n".join(lines), encoding="utf-8")
 

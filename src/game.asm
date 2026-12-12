@@ -26,24 +26,19 @@ ENDC
 DEF DEBUG_INITIAL_TIME_LOW EQU DEBUG_INITIAL_TIME_CLAMPED & $FF
 DEF DEBUG_INITIAL_TIME_HIGH EQU DEBUG_INITIAL_TIME_CLAMPED >> 8
 IF DEF(POCKET_SWEEPER_EN)
+; The full BACK TO TITLE label needs two more columns than the Japanese text.
 DEF PAUSE_MENU_X       EQU 1
-DEF PAUSE_MENU_Y       EQU 4
-DEF PAUSE_MENU_WIDTH   EQU 19
-DEF PAUSE_MENU_HEIGHT  EQU 10
-DEF PAUSE_HEADING_ROW  EQU 2
-DEF PAUSE_RESUME_ROW   EQU 4
-DEF PAUSE_RESTART_ROW  EQU 6
-DEF PAUSE_TITLE_ROW    EQU 8
+DEF PAUSE_MENU_WIDTH   EQU 18
 ELSE
-; Keep the upper blank row for the detached dakuten on the first item.
 DEF PAUSE_MENU_X       EQU 2
-DEF PAUSE_MENU_Y       EQU 5
 DEF PAUSE_MENU_WIDTH   EQU 16
+ENDC
+; The first inner row also holds detached dakuten when applicable.
+DEF PAUSE_MENU_Y       EQU 5
 DEF PAUSE_MENU_HEIGHT  EQU 8
 DEF PAUSE_RESUME_ROW   EQU 2
 DEF PAUSE_RESTART_ROW  EQU 4
 DEF PAUSE_TITLE_ROW    EQU 6
-ENDC
 DEF PAUSE_MENU_RESUME  EQU 0
 DEF PAUSE_MENU_RESTART EQU 1
 DEF PAUSE_MENU_TITLE   EQU 2
@@ -1803,22 +1798,12 @@ Game_UpdateTimeDisplay:
 
 Game_DrawPauseMenu:
     call Game_DrawPauseFrame
-IF DEF(POCKET_SWEEPER_EN)
-    ld de, BG_MAP + (PAUSE_MENU_Y + PAUSE_HEADING_ROW) * BG_MAP_WIDTH + PAUSE_MENU_X + 4
-    call .Heading
-ENDC
     ld de, BG_MAP + (PAUSE_MENU_Y + PAUSE_RESUME_ROW) * BG_MAP_WIDTH + PAUSE_MENU_X + 2
     call .Resume
     ld de, BG_MAP + (PAUSE_MENU_Y + PAUSE_RESTART_ROW) * BG_MAP_WIDTH + PAUSE_MENU_X + 2
     call .Restart
     ld de, BG_MAP + (PAUSE_MENU_Y + PAUSE_TITLE_ROW) * BG_MAP_WIDTH + PAUSE_MENU_X + 2
     jp .Title
-IF DEF(POCKET_SWEEPER_EN)
-.Heading:
-    ld hl, PauseMenuHeadingMarks
-    ld bc, PauseMenuHeading
-    jp DrawMenuTextWithMarks
-ENDC
 .Resume:
     ld c, PAUSE_MENU_RESUME
     call Game_DrawPauseMenuItemMarker
@@ -1841,18 +1826,9 @@ ENDC
 Game_DrawPauseMenuAlt::
     call Game_DrawPauseFrameAlt
     call Game_DrawPauseFrameLowerAlt
-IF DEF(POCKET_SWEEPER_EN)
-    call Game_DrawPauseHeadingAlt
-ENDC
     call Game_DrawPauseResumeAlt
     call Game_DrawPauseRestartAlt
     jp Game_DrawPauseTitleAlt
-
-IF DEF(POCKET_SWEEPER_EN)
-Game_DrawPauseHeadingAlt::
-    ld de, BG_MAP_ALT + (PAUSE_MENU_Y + PAUSE_HEADING_ROW) * BG_MAP_WIDTH + PAUSE_MENU_X + 4
-    jp Game_DrawPauseMenu.Heading
-ENDC
 
 Game_DrawPauseResumeAlt::
     ld de, BG_MAP_ALT + (PAUSE_MENU_Y + PAUSE_RESUME_ROW) * BG_MAP_WIDTH + PAUSE_MENU_X + 2
@@ -2130,8 +2106,6 @@ ClearText:
     db TILE_LETTER_A + 'R' - 'A'
 
 IF DEF(POCKET_SWEEPER_EN)
-PauseMenuHeadingMarks: db $FF
-PauseMenuHeading: db TILE_LETTER_A + 'P' - 'A', TILE_LETTER_A, TILE_LETTER_U, TILE_LETTER_A + 'S' - 'A', TILE_LETTER_A + 'E' - 'A', $FF
 PauseResumeTextMarks: db $FF
 PauseResumeText:
     db TILE_LETTER_A + 'R' - 'A', TILE_LETTER_A + 'E' - 'A'

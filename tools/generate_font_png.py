@@ -67,6 +67,10 @@ def draw_char(draw: ImageDraw.ImageDraw, font: ImageFont.FreeTypeFont, ch: str, 
     px = x + (TILE_SIZE - w) // 2 - left
     py = y + (TILE_SIZE - h) // 2 - top
 
+    # Qの丸い胴をOと同じ高さに揃え、しっぽは最下段に置く。
+    if ch == "Q":
+        py += 1
+
     # 文字は黒(Index 3)で描画
     draw.text((px, py), ch, font=font, fill=3)
 

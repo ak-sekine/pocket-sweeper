@@ -52,7 +52,6 @@ class PuzzleRuntimeTests(unittest.TestCase):
         expected = {
             "PuzzleModeMenuText:": "db TILE_LETTER_A + 'P' - 'A', TILE_LETTER_U\n    db TILE_LETTER_Z, TILE_LETTER_Z",
             "PuzzleSelectTitleText:": "db TILE_LETTER_A + 'P' - 'A', TILE_LETTER_U\n    db TILE_LETTER_Z, TILE_LETTER_Z",
-            "PuzzleSelectHelpLine1:": "db TILE_LETTER_U, TILE_LETTER_A + 'P' - 'A', TILE_BLANK",
             "PuzzleResultGuideText:": "db TILE_LETTER_A + 'E' - 'A', TILE_LETTER_X, TILE_LETTER_A + 'T' - 'A'",
             "PuzzleResultRetryGuideText:": "db TILE_LETTER_Y, TILE_BLANK, TILE_LETTER_A + 'B' - 'A'",
         }

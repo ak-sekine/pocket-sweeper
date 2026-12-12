@@ -648,23 +648,10 @@ Graphics_StagePause::
     cp 19
     jr nz, .stageMenuText
     call Game_DrawPauseFrameLowerAlt
-IF DEF(POCKET_SWEEPER_EN)
-    ld a, 20
-ELSE
     ld a, 21
-ENDC
     ld [wGamePauseStageRow], a
     ret
 .stageMenuText:
-IF DEF(POCKET_SWEEPER_EN)
-    cp 20
-    jr nz, .stageResume
-    call Game_DrawPauseHeadingAlt
-    ld a, 21
-    ld [wGamePauseStageRow], a
-    ret
-.stageResume:
-ENDC
     cp 21
     jr nz, .stageRestart
     call Game_DrawPauseResumeAlt
@@ -1208,11 +1195,7 @@ Graphics_StagePuzzleSelect::
     jr nz, .helpLine3
     ld hl, PuzzleSelectHelpLine2Marks
     ld bc, PuzzleSelectHelpLine2
-IF DEF(POCKET_SWEEPER_EN)
-    ld de, BG_MAP_ALT + 14 * BG_MAP_WIDTH
-ELSE
     ld de, BG_MAP_ALT + 14 * BG_MAP_WIDTH + 1
-ENDC
     call DrawMenuTextWithMarks
     ld a, 22
     ld [wPuzzleSelectStageRow], a
@@ -1485,24 +1468,6 @@ PuzzleSelectTitleText:
     db TILE_BLANK, TILE_LETTER_A + 'S' - 'A', TILE_LETTER_A + 'E' - 'A'
     db TILE_LETTER_A + 'L' - 'A', TILE_LETTER_A + 'E' - 'A', TILE_LETTER_A + 'C' - 'A'
     db TILE_LETTER_A + 'T' - 'A', $FF
-IF DEF(POCKET_SWEEPER_EN)
-PuzzleSelectHelpLine1Marks: db $FF
-PuzzleSelectHelpLine1:
-    db TILE_LETTER_U, TILE_LETTER_A + 'P' - 'A', TILE_BLANK
-    db TILE_LETTER_A + 'D' - 'A', TILE_LETTER_A + 'O' - 'A', TILE_LETTER_A + 'W' - 'A', TILE_LETTER_A + 'N' - 'A'
-    db TILE_COLON, TILE_BLANK, TILE_DIGIT_0 + 1, TILE_BLANK
-    db TILE_LETTER_A + 'S' - 'A', TILE_LETTER_A + 'T' - 'A', TILE_LETTER_A + 'E' - 'A', TILE_LETTER_A + 'P' - 'A', $FF
-PuzzleSelectHelpLine2Marks: db $FF
-PuzzleSelectHelpLine2:
-    db TILE_LETTER_A + 'L' - 'A', TILE_LETTER_A + 'E' - 'A', TILE_LETTER_A + 'F' - 'A', TILE_LETTER_A + 'T' - 'A', TILE_BLANK
-    db TILE_LETTER_A + 'R' - 'A', TILE_LETTER_A + 'I' - 'A', TILE_LETTER_A + 'G' - 'A', TILE_LETTER_A + 'H' - 'A', TILE_LETTER_A + 'T' - 'A'
-    db TILE_COLON, TILE_BLANK, TILE_DIGIT_0 + 1, TILE_DIGIT_0, TILE_BLANK
-    db TILE_LETTER_A + 'S' - 'A', TILE_LETTER_A + 'T' - 'A', TILE_LETTER_A + 'E' - 'A', TILE_LETTER_A + 'P' - 'A', TILE_LETTER_A + 'S' - 'A', $FF
-PuzzleSelectHelpLine3Marks: db $FF
-PuzzleSelectHelpLine3:
-    db TILE_LETTER_A + 'A' - 'A', TILE_COLON, TILE_BLANK, TILE_LETTER_A + 'S' - 'A', TILE_LETTER_A + 'T' - 'A', TILE_LETTER_A + 'A' - 'A', TILE_LETTER_A + 'R' - 'A', TILE_LETTER_A + 'T' - 'A'
-    db TILE_BLANK, TILE_LETTER_A + 'B' - 'A', TILE_COLON, TILE_BLANK, TILE_LETTER_A + 'B' - 'A', TILE_LETTER_A + 'A' - 'A', TILE_LETTER_A + 'C' - 'A', TILE_LETTER_A + 'K' - 'A', $FF
-ENDC
 PuzzleResultGuideText:
     db TILE_LETTER_A + 'A' - 'A', TILE_BLANK, TILE_LETTER_A + 'N' - 'A'
     db TILE_LETTER_A + 'E' - 'A', TILE_LETTER_X, TILE_LETTER_A + 'T' - 'A'
