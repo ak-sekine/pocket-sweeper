@@ -118,14 +118,14 @@ class Issue9BrowserSmoke(unittest.TestCase):
                     page.wait_for_function("(a) => window.eval('emulator').module._emulator_read_mem(window.eval('emulator').e, a) === 255", arg=s["wGamePauseStageRow"])
                     page.wait_for_function("() => (window.eval('emulator').module._emulator_read_mem(window.eval('emulator').e, 0xff40) & 8) !== 0")
                     initial_pause_map = read_map(0x9c00)
-                    self.assertEqual(initial_pause_map[4 * 32 + 1], 15, "initial pause top-left frame missing")
-                    self.assertEqual(initial_pause_map[4 * 32 + 19], 16, "initial pause top-right frame missing")
-                    self.assertEqual(initial_pause_map[13 * 32 + 1], 17, "initial pause bottom-left frame missing")
-                    self.assertEqual(initial_pause_map[13 * 32 + 19], 18, "initial pause bottom-right frame missing")
+                    self.assertEqual(initial_pause_map[5 * 32 + 2], 15, "initial pause top-left frame missing")
+                    self.assertEqual(initial_pause_map[5 * 32 + 17], 16, "initial pause top-right frame missing")
+                    self.assertEqual(initial_pause_map[12 * 32 + 2], 17, "initial pause bottom-left frame missing")
+                    self.assertEqual(initial_pause_map[12 * 32 + 17], 18, "initial pause bottom-right frame missing")
                     self.assertEqual(initial_pause_map[8 * 32 + 10], 14, "initial pause interior background missing")
                     for row in range(18):
                         for col in range(20):
-                            if not (1 <= col <= 19 and 4 <= row <= 13):
+                            if not (2 <= col <= 17 and 5 <= row <= 12):
                                 self.assertEqual(initial_pause_map[row * 32 + col], initial_map[row * 32 + col],
                                                  f"initial pause changed outside menu at {col},{row}")
                     tap("Enter")

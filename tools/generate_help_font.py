@@ -33,7 +33,7 @@ ASCII_TILES = {
 }
 MENU_TEXT = {
     "PauseResumeText": ("つづける", 14),
-    "PauseRestartText": ("やりなおす", 14),
+    "PauseRestartText": ("はじめから　やりなおす", 11),
     "PauseBackToTitleText": ("タイトルへ", 14),
     "PuzzleSelectHelpLine1": ("↑↓:ばんごうを　1ずつ　かえる", 19),
     "PuzzleSelectHelpLine2": ("←→:ばんごうを　10ずつ　かえる", 19),

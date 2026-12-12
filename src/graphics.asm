@@ -2,6 +2,9 @@ INCLUDE "hardware.inc"
 INCLUDE "graphics.inc"
 
 DEF PUZZLE_COUNT EQU 50
+ASSERT PUZZLE_COUNT <= 99, "Puzzle selector displays two digits"
+DEF PUZZLE_NUMBER_X EQU 9
+DEF PUZZLE_NUMBER_Y EQU 7
 
 SECTION "Graphics", ROM0
 
@@ -1145,9 +1148,6 @@ Graphics_DrawPuzzleSelectScreen::
     ld hl, PuzzleSelectTitleText
     ld de, BG_MAP_ALT + 2 * BG_MAP_WIDTH + 4
     call DrawText
-    ld hl, PuzzleNumberText
-    ld de, BG_MAP_ALT + 7 * BG_MAP_WIDTH + 7
-    call DrawText
     call Graphics_UpdatePuzzleNumber
     ldh a, [rLCDC]
     or LCDCF_BG9C00
@@ -1189,9 +1189,6 @@ Graphics_StagePuzzleSelect::
 .drawNumber:
     cp 19
     jr nz, .helpLine1
-    ld hl, PuzzleNumberText
-    ld de, BG_MAP_ALT + 7 * BG_MAP_WIDTH + 7
-    call DrawText
     call Graphics_UpdatePuzzleNumber
     ld a, 20
     ld [wPuzzleSelectStageRow], a
@@ -1237,24 +1234,9 @@ ENDC
     ret
 
 Graphics_UpdatePuzzleNumber::
-    ld a, [wPuzzleNumber]
-    ld b, a
-    ld a, b
-    cp 100
-    jr nz, .not100
-    ld a, TILE_DIGIT_0 + 1
-    ld [BG_MAP_ALT + 7 * BG_MAP_WIDTH + 7], a
-    ld a, TILE_DIGIT_0
-    ld [BG_MAP_ALT + 7 * BG_MAP_WIDTH + 8], a
-    ld a, TILE_DIGIT_0
-    ld [BG_MAP_ALT + 7 * BG_MAP_WIDTH + 9], a
-    jr .numberDone
-.not100:
-    ld hl, BG_MAP_ALT + 7 * BG_MAP_WIDTH + 7
-    ld a, TILE_DIGIT_0
-    ld [hli], a
+    ld hl, BG_MAP_ALT + PUZZLE_NUMBER_Y * BG_MAP_WIDTH + PUZZLE_NUMBER_X
     ld c, 0
-    ld a, b
+    ld a, [wPuzzleNumber]
 .tens:
     cp 10
     jr c, .ones
@@ -1269,7 +1251,6 @@ Graphics_UpdatePuzzleNumber::
     pop af
     add TILE_DIGIT_0
     ld [hl], a
-.numberDone:
     ret
 
 Graphics_DrawPuzzleResultGuide::
@@ -1504,9 +1485,6 @@ PuzzleSelectTitleText:
     db TILE_BLANK, TILE_LETTER_A + 'S' - 'A', TILE_LETTER_A + 'E' - 'A'
     db TILE_LETTER_A + 'L' - 'A', TILE_LETTER_A + 'E' - 'A', TILE_LETTER_A + 'C' - 'A'
     db TILE_LETTER_A + 'T' - 'A', $FF
-PuzzleNumberText:
-    db TILE_LETTER_A + 'N' - 'A', TILE_LETTER_A + 'O' - 'A'
-    db TILE_BLANK, $FF
 IF DEF(POCKET_SWEEPER_EN)
 PuzzleSelectHelpLine1Marks: db $FF
 PuzzleSelectHelpLine1:

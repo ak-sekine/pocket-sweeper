@@ -168,8 +168,8 @@ class Issue24BrowserSmoke(unittest.TestCase):
                                 ("ArrowRight", 11), ("ArrowLeft", 1)):
                 tap(key)
                 wait_value("wPuzzleNumber", number)
-                wait_vram_values(0x9C00 + 7 * 32 + 7,
-                                 [21 + int(digit) for digit in f"{number:03}"])
+                wait_vram_values(0x9C00 + 7 * 32 + 8,
+                                 [14, *[21 + int(digit) for digit in f"{number:02}"], 14])
             oam_hidden = page.wait_for_function("""() => {
                 const e=window.eval('emulator'); const read=a => e.module._emulator_read_mem(e.e,a)&255;
                 if ((read(0xff41)&3)!==1) return false;
@@ -180,7 +180,7 @@ class Issue24BrowserSmoke(unittest.TestCase):
             tap("ArrowUp")
             tap("ArrowLeft")
             self.assertEqual((read(s["wCursorX"]), read(s["wCursorY"])), selector_cursor)
-            self.assertEqual(read_vram_block(0x9C00 + 7 * 32 + 7, 3), [21, 21, 22])
+            self.assertEqual(read_vram_block(0x9C00 + 7 * 32 + 8, 4), [14, 21, 22, 14])
             self.assertEqual(read(s["wPuzzleNumber"]), 1)
 
             for puzzle_id, right_presses in ((1, 0), (11, 1), (21, 1), (31, 1), (41, 1), (50, 1)):
@@ -190,6 +190,8 @@ class Issue24BrowserSmoke(unittest.TestCase):
                     for _ in range(right_presses):
                         tap("ArrowRight")
                 self.assertEqual(read(s["wPuzzleNumber"]), puzzle_id)
+                wait_vram_values(0x9C00 + 7 * 32 + 8,
+                                 [14, *[21 + int(digit) for digit in f"{puzzle_id:02}"], 14])
                 tap("x")
                 wait_value("wPuzzleSelect", 0)
                 wait_value("wGamePlayfieldStageRow", 255)
@@ -225,23 +227,26 @@ class Issue24BrowserSmoke(unittest.TestCase):
                     wait_value("wGamePaused", 1)
                     wait_value("wGamePauseStageRow", 255)
                     pause_map = 0x9C00
-                    wait_vram_values(pause_map + 4 * 32 + 1, [15] + [19] * 17 + [16])
-                    wait_vram_values(pause_map + 13 * 32 + 1, [17] + [19] * 17 + [18])
-                    interiors = {row: [20] + [14] * 17 + [20] for row in range(5, 13)}
-                    # The former heading and its marks must stay blank.
-                    for label, row in (("PauseResumeText", 8), ("PauseRestartText", 10),
-                                      ("PauseBackToTitleText", 12)):
+                    wait_vram_values(pause_map + 5 * 32 + 2, [15] + [19] * 14 + [16])
+                    wait_vram_values(pause_map + 12 * 32 + 2, [17] + [19] * 14 + [18])
+                    interiors = {row: [20] + [14] * 14 + [20] for row in range(6, 12)}
+                    for label, row in (("PauseResumeText", 7), ("PauseRestartText", 9),
+                                      ("PauseBackToTitleText", 11)):
                         expected = generated(label)
-                        self.assertTrue(all(tile >= 138 for tile in expected), label)
+                        if label == "PauseRestartText":
+                            self.assertEqual(len(expected), 11)
+                            self.assertEqual(expected[5], 14)
+                        self.assertTrue(all(tile >= 138 or tile == 14 for tile in expected), label)
                         interiors[row][4:4 + len(expected)] = expected
-                    marks = generated("PauseResumeTextMarks")
-                    interiors[7][4:4 + len(marks)] = marks
-                    interiors[8][2] = 59
+                        if row != 11:
+                            marks = generated(label + "Marks")
+                            interiors[row - 1][4:4 + len(marks)] = marks
+                    interiors[7][2] = 59
                     for row, expected in interiors.items():
-                        wait_vram_values(pause_map + row * 32 + 1, expected)
+                        wait_vram_values(pause_map + row * 32 + 2, expected)
                     tap("ArrowDown")
-                    wait_vram_values(pause_map + 8 * 32 + 3, [14])
-                    wait_vram_values(pause_map + 10 * 32 + 3, [59])
+                    wait_vram_values(pause_map + 7 * 32 + 4, [14])
+                    wait_vram_values(pause_map + 9 * 32 + 4, [59])
                     tap("x")
                     wait_value("wGamePaused", 0)
                     wait_value("wGamePlayfieldStageRow", 255)
