@@ -20,7 +20,7 @@ Web版はゲーム画面をタップまたはクリックすると、音とと�
 ## 動作確認と配布
 
 - **Web開発版**は検証を通過した `main` からGitHub Pagesに更新されます。公開版で読み込まれるROMを上のリンクから取得できます。配信のソースとROMの照合は[日本語版ビルド情報](https://ak-sekine.github.io/pocket-sweeper/build-info.json)・[英語版ビルド情報](https://ak-sekine.github.io/pocket-sweeper/en/build-info.json)を参照してください。
-- **正式なGame Boy ROMリリース**は未公開です。GitHub Releasesからの正式配布はWeb版の更新とは別で、バージョン・タグ・日英ROM・変更内容を確定し、承認後に行います。
+- **正式なGame Boy ROMリリース（v1.0.0）**：[GitHub Releases（日英ROM・SHA-256）](https://github.com/ak-sekine/pocket-sweeper/releases/tag/v1.0.0)と[itch.io（日英ROM・無料、寄付は任意）](https://ak-sekine.itch.io/pocket-sweeper)で配布しています。上のWeb開発版とは別の配布先です。
 - **最終検証（2026-12-12）**：日英両ROMで全50問をクリアできること、操作・勝敗・再挑戦、遊び方の表示、音の開始・停止を確認しました。[検証結果とROMのSHA-256（#44）](https://github.com/ak-sekine/pocket-sweeper/issues/44#issuecomment-7642250976)に、使用した環境と確認範囲を記録しています。
 - **確認範囲**：Web版はiPhone Safari／PC Edgeでのユーザー確認とChromium／WebKitの自動検証を使用しています。ROMはDMG向けで、今回の最終検証では初代実機での追加確認は行っていません。実機や別エミュレーターとの表示・音の完全一致は未確認です。
 
