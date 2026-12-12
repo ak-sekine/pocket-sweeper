@@ -1,99 +1,60 @@
 # Pocket Sweeper
 
-Game Boy向けマインスイーパーです。
+初代ゲームボーイ（DMG）向けのマインスイーパーです。開いたマスの数字は周囲8マスの地雷の数を示します。その数字を手がかりに、地雷のないマスをすべて開けばクリアです。
 
-RGBDSを使用して開発しています。
+## 遊ぶ
 
-## 開発環境
+| 言語 | Web開発版 | Web版に同梱のROM（.gb） |
+| --- | --- | --- |
+| 日本語 | [ブラウザーで遊ぶ](https://ak-sekine.github.io/pocket-sweeper/) | [日本語ROM](https://ak-sekine.github.io/pocket-sweeper/rom/pocket-sweeper.gb) |
+| English | [Play in browser](https://ak-sekine.github.io/pocket-sweeper/en/) | [English ROM](https://ak-sekine.github.io/pocket-sweeper/en/rom/pocket-sweeper.gb) |
 
-* WSL2 (Ubuntu)
-* RGBDS
-* Python 3
-* VS Code
-* SameBoy
+Web版はゲーム画面をタップまたはクリックすると、音とともに起動します。ROMの選択やインストールは不要です。日英版でルール・操作・問題・音源は共通で、遊び方、ポーズメニュー、パズル選択の操作案内が異なります。
 
-## セットアップ
+- **RANDOM MODE**：地雷の配置が毎回変わります。EASY／NORMAL／HARDで盤面サイズと地雷数が変わり、最初に開くマスとその周囲は安全です。
+- **PUZZLE MODE**：固定の50問（01〜50）から選びます。一部のマスが開いた状態で始まり、数字を手がかりに勘に頼らず解けます。地雷を踏んでも他の地雷は表示されず、同じ問題に再挑戦できます。
+- **HOW TO PLAY**：ゲーム内でルール・操作方法・各モードを確認できます。
 
-### リポジトリを取得
+プレイ中は十字キーで移動、Aで開く、Bでフラグの設置・解除、STARTでポーズです。SELECTにゲーム内機能は割り当てていません。
+
+## 動作確認と配布
+
+- **Web開発版**は検証を通過した `main` からGitHub Pagesに更新されます。公開版で読み込まれるROMを上のリンクから取得できます。配信のソースとROMの照合は[日本語版ビルド情報](https://ak-sekine.github.io/pocket-sweeper/build-info.json)・[英語版ビルド情報](https://ak-sekine.github.io/pocket-sweeper/en/build-info.json)を参照してください。
+- **正式なGame Boy ROMリリース**は未公開です。GitHub Releasesからの正式配布はWeb版の更新とは別で、バージョン・タグ・日英ROM・変更内容を確定し、承認後に行います。
+- **最終検証（2026-12-12）**：日英両ROMで全50問をクリアできること、操作・勝敗・再挑戦、遊び方の表示、音の開始・停止を確認しました。[検証結果とROMのSHA-256（#44）](https://github.com/ak-sekine/pocket-sweeper/issues/44#issuecomment-7642250976)に、使用した環境と確認範囲を記録しています。
+- **確認範囲**：Web版はiPhone Safari／PC Edgeでのユーザー確認とChromium／WebKitの自動検証を使用しています。ROMはDMG向けで、今回の最終検証では初代実機での追加確認は行っていません。実機や別エミュレーターとの表示・音の完全一致は未確認です。
+
+Webエミュレーターの第三者ライセンス：[binjgb](web/vendor/BINJGB-LICENSE.txt)、[GB Studio関連](web/vendor/GB-STUDIO-LICENSE.txt)。
+
+## ソースからビルドする
+
+検証に使用した環境はRGBDS 1.0.4、GNU Make 4.3以降、Python 3です。Ubuntu（WSL2を含む）では、RGBDSをインストールしてPATHに通し、次を実行します。
 
 ```bash
-git clone <repository>
+git clone https://github.com/ak-sekine/pocket-sweeper.git
 cd pocket-sweeper
-```
-
-### Python仮想環境
-
-```bash
 python3 -m venv .venv
 source .venv/bin/activate
+python -m pip install -r requirements.txt
+make PYTHON=python3 roms
 ```
 
-### ライブラリをインストール
+- `build/pocket-sweeper-ja.gb`：日本語版
+- `build/pocket-sweeper-en.gb`：英語版
+- `build/pocket-sweeper.gb`：日本語版の互換ファイル
 
-```bash
-pip install -r requirements.txt
-```
+SameBoyをインストール済みなら、生成した `.gb` を直接開けます。`sameboy` コマンドが使える環境では、`make run` で日本語版を起動できます。[言語別ROMのビルド詳細](docs/rom-languages.md)も参照してください。
 
-### RGBDS
+### 開発ツール
 
-RGBDSをインストールしてください。
+VS CodeではRGBDS拡張を使用し、`rgbdsz80.includePath` にワークスペース相対の `include` と `src` を設定します。`.vscode` はGit管理対象外です。Pythonツールは[開発ツールの手順](tools/README.md)を参照してください。
 
-## ビルド
+## 開発管理と仕様
 
-```bash
-make
-```
+進捗は[GitHub Issues](https://github.com/ak-sekine/pocket-sweeper/issues)で管理し、`main` を開発基準とします。[正本の切替記録（#7）](https://github.com/ak-sekine/pocket-sweeper/issues/7#issuecomment-7336662245)、[作業ガイド](AGENTS.md)、[プロジェクト概要](PROJECT.md)を参照してください。旧WBSは[固定履歴](wbs/README.md)として保存し、旧IDは[WBS移行対応表](reports/wbs-github-issues-mapping.csv)から追跡できます。
 
-## 実行
-
-```bash
-make run
-```
-
-## VS Code
-
-RGBDS拡張を使用してください。
-
-includePath はワークスペース相対で設定します。
-
-```json
-{
-  "rgbdsz80.includePath": [
-    "include",
-    "src"
-  ]
-}
-```
-
-※ `.vscode` は Git 管理対象外です。
-
-## 開発ツール
-
-Pythonツールは `tools/` にあります。セットアップと各コマンドは [`tools/README.md`](tools/README.md) を参照してください。
-
-## 開発管理
-
-Issue #7にユーザー承認済みの正本切替成立記録と進捗更新再開日時の両方が記録された時点から、GitHub Issuesを進捗管理の唯一の正本とします。それまでは現在のWBS正本とIssue進捗freezeを維持し、GitHub Issuesによる進捗更新を開始しません。
-
-成立後の標準作業依頼は `Issue #NNを実施してください。` です。未確定仕様はIssueで判断を記録し、確定した詳細仕様は [`docs/*.md`](docs/) へ反映します。Issue checklist、作業結果コメント、commit・検証記録、必要なHuman結果で進捗を追跡します。作業ガイドは [`AGENTS.md`](AGENTS.md)、プロジェクト概要は [`PROJECT.md`](PROJECT.md) を参照してください。
-
-### 旧WBS履歴
-
-`wbs/tasks/*.md`、`wbs/schema.md`、`reports/wbs.md`を現在のpathで保持し、切替時点の固定履歴として参照します。切替後は進捗を更新しません。旧IDは[WBS移行対応表](reports/wbs-github-issues-mapping.csv)から移行先へ追跡できます。完了642 IDは履歴参照、未完了131 IDは対応Issue・checklistの参照に使います。対応表・登録台帳も履歴・監査記録であり、進捗表ではありません。詳細は [`wbs/README.md`](wbs/README.md) を参照してください。
-
-### ブランチ
-
-Issue #7成立後は `main` を唯一の恒常的な開発基準、通常の作業・自動検証・buildの起点とします。必要な検証成功後に通常commit/pushまたは規則に沿ったreview経由でmainへ反映します。一時branch・隔離worktreeは利用できます。`work`は旧開発branchとして通常運用から廃止する方針ですが、全成果の統合・監査とユーザー承認前に削除しません。mainへのpushは正式ROMリリースを承認する操作ではありません。
-
-### Web開発版と正式ROM版
-
-Web版は固定ROMを同梱した開発版・動作確認環境としてGitHub Pagesで配信しています。確認URL、画面タップ起動方法、公開commit/ROM SHA、未確認範囲は [`docs/web-pages.md`](docs/web-pages.md) に記録します。正式ROMの公開資格や受入を意味しません。
-
-正式リリース対象はGame Boy ROMで、GitHub Releasesを配布先の基本案とします。公開には対象commit、必要な検証とHuman確認、version/tag、ROM SHA-256、release notesの固定とユーザーの明示承認が必要です。mainへのpushだけで正式リリースしません。ゲーム全体の説明・build方法等は保持し、Web開発版と正式ROM版それぞれの公開先・更新・動作環境・既知制限を区別します。Issue #46のREADME最終作業は、ゲーム全体の別受入作業として未完了のまま管理します。
-
-詳細仕様:
 - [ゲーム仕様](docs/game-spec.md)
 - [システム設計](docs/system-design.md)
-- [サウンド仕様](docs/sound-spec.md)
-- [楽曲定義JSON仕様](docs/json-format.md)
 - [画像・描画仕様](docs/graphics-spec.md)
+- [サウンド仕様](docs/sound-spec.md)・[楽曲定義JSON仕様](docs/json-format.md)
+- [Web版の構成と運用](docs/web-pages.md)
